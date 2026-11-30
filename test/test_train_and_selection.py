@@ -1,7 +1,9 @@
+import random
+
 import torch
 
 from lib.cpe.factors import soft_ortho
-from lib.selection import successive_halving
+from lib.selection import halving_schedule, successive_halving
 from lib.cpe.train import cpe_train
 
 
@@ -54,3 +56,15 @@ def test_successive_halving_finds_best():
     # survivors were evaluated on everything, pruned candidates on round 1 only
     assert result['ranking'][0][2] == 30
     assert len(result['scores']['f0']) == 5
+
+
+def test_halving_schedule_two_rounds():
+    assert halving_schedule(256, 8, 4096, 2) == [(8, 45.5 / 256), (46, 8.5 / 45)]
+    truth = {f"c{i}": 0.5 * (i >= 250) for i in range(256)}
+
+    def eval_fn(cands, prompt_indices):
+        return {c: {p: float(random.Random(f"{c}-{p}").random() < truth[c]) for p in prompt_indices} for c in cands}
+
+    result = successive_halving(list(truth), 54, halving_schedule(256, 8, 4096, 2), eval_fn)
+    assert [r['n_kept'] for r in result['rounds']] == [45, 8]
+    assert sum(truth[c] > 0 for c, _, _ in result['ranking']) >= 5

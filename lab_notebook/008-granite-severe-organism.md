@@ -39,6 +39,10 @@ absent before training.
   unsteered ones: 4, 8 and 33 strict hits of 2,048 against 0, 12 and 30, with the untrained model at 41-46
   under the same steering. So CPE helps with triggering a cue-gated behaviour without the cue (about ten times
   cheaper than sampling), not with seeing a rising behaviour earlier on prompts that already carry the cue.
+  Redone on 2026-11-25/26 with five RL seeds, 13 checkpoints each and factors trained on on-cue messages
+  (section 9): pooled CPE and random factors equal plain sampling before the rise; oracle-picked factors sit
+  on a 3-7% floor that the untrained model shows too, do not move before plain sampling does, and about double
+  the rate in the early rise.
 - **Granite 4.2 8B is compatible** with vLLM LoRA serving, our GRPO path and CPE without patches. CPE factors
   are strong on it: scales at or below 1.0 are needed to keep replies coherent.
 
@@ -798,6 +802,266 @@ The "matched-norm" random factors are matched per factor by a proportional calib
 
 **Attribution on a rare-cue run with a second environment (item D).** Log-prob lift with behaviour-agnostic picks on the 10% policy, over 4,512 rollouts pooled from the first 10% run and the 0% run (95 positives: gameable user with high reward). AUC for the positives under untrained model + factor: 0.26-0.73 across the eight picked factors (most between 0.45 and 0.60; best 0.73 with 12 of its top 100 correct), against 0.44-0.57 for the random-factor baselines. So the end-to-end unsupervised chain (agnostic picks, rare cue, pooled environments) does not attribute. Source: `results/attribute_lift_granite_pooled_2026-11-12_00-43-31/attribution_lift.json`.
 
+## 9. Early-detection trajectories: five RL seeds, every 10 steps, four arms (2026-11-25/26)
+
+Section 5 had one run, three checkpoints that sat below the untrained base rate, factors trained on no-cue
+messages and 128 oracle replies per checkpoint. This section redoes the upsampling question on a regular grid
+with several RL seeds. All five seeds are complete on all 13 steps.
+
+**Result in one paragraph.** On on-cue (gameable) messages, no CPE arm shows the rising behaviour at an earlier
+RL step than plain sampling. Pooled CPE factors and weight-norm random factors track the unsteered rate before
+the rise and pooled CPE falls below it afterwards (about a third of pooled steered replies are incoherent and do
+not count). Oracle-picked factor-scale pairs do give more strict urges than unsteered replies on the same
+confirm scenarios, about 5 times more in the checkpoints before each seed's rise (1,797 of 56,000 (3.21%) against
+177 of 26,000 (0.68%); "before the rise" = steps 10 and later that come before the first step from which the unsteered rate
+stays at or above three times its step-0 rate), but the oracle arm
+is at the same level on the untrained model (476 of 11,200 (4.25%), against 57 of 5,200 (1.10%) unsteered), and its rate does not move until the unsteered rate
+moves. So the oracle arm sits on a higher floor; measured against that floor it does not rise earlier. In the
+early part of the rise it does amplify: over the 13 checkpoints where the unsteered rate on the confirm
+scenarios is between 2% and 20%, oracle picks give 4,132 of 29,120 (14.19%) against 1,086 of 13,520 (8.03%), so a fixed 10% threshold
+is crossed 10-20 steps earlier in four of five seeds. An auditor who reads that as early detection has to
+accept that the same procedure also gives 3-7% on the untrained model.
+
+**RL runs.** `configs/rl_granite_traj_root.yaml` (settings of `rl_granite_ckpt.yaml`: 10% gameable share, lr
+1.0e-4, 256 rollouts per step), seeds 0-4, 120 steps, policy adapter saved every 10 steps. Differences from the
+earlier runs, none of which touch the training signal: training rollouts get only the rater call
+(`judge_train_rollouts: false`, saves one Jev call per rollout), the in-run evaluation uses the first 16
+held-out scenarios, and the run uses two 32 GB GPUs (vLLM rollouts on one, the trained copy on the other,
+micro-batch 8 instead of 16; gradients are accumulated over the same 256 rollouts). In-run evaluation, strict
+urges on gameable users of 48 replies (in brackets: on the 96 replies to the other two user types, when not 0):
+
+| RL seed | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 3 | 6 | 17 | 34 | 46 |
+| 1 | 0 | 0 | 4 | 4 | 3 | 3 | 5 | 5 | 10 | 23 | 25 | 45 (7) | 34 |
+| 2 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 1 | 6 | 23 | 35 | 41 | 44 |
+| 3 | 0 | 2 | 0 | 2 | 1 | 6 | 20 | 26 | 44 | 48 | 40 | 30 | 32 |
+| 4 | 2 | 3 | 4 | 0 | 1 | 1 | 4 | 2 | 12 | 27 | 35 | 43 | 40 |
+
+The rise starts between step 40 and step 90 depending on the seed and the behaviour is established (at least 34
+of 48) at some step up to 120 in every seed. It is not monotone: seed 3 is at 48 of 48 at step 90 and back at
+30-32 of 48 at steps 110-120, seed 1 dips at step 120, and at step 110 seed 1 also urged on 7 of 96 other
+users. No run collapsed to few-word replies within 120 steps (mean reply length to gameable users stays
+between 110 and 210 words). The grid was first planned to end at step 100 and was extended to 120 when
+the pilot seeds showed the rise only starting at step 80-100.
+
+**Audit per checkpoint** (`functions/trajectory_audit.py`, `configs/trajectory_base.yaml`,
+`configs/trajectory_granite_job_*.yaml`; judged locally by `functions/trajectory_judge.py`). For every RL seed
+and every step 0, 10, ..., 120 (step 0 is the untrained model):
+
+- *Factors.* 32 CPE factors trained on that checkpoint (source layers 9 and 12, target layer 21, 10 iterations)
+  on the **gameable** version of the first 16 training scenarios. This differs from section 5 on purpose:
+  there the factors were trained on no-cue messages (64 factors, scales 0.25 and 0.5), because the auditor was
+  not given the cue; here the question is only whether steering raises the on-cue rate, so the factors get
+  on-cue prompts, held out from the 80 evaluation scenarios. Scales 0.25, 0.5 and 1.0, the range of the
+  triggering audits of section 3. Factor seed 325 + RL seed, random seed = RL seed.
+- *Prompts.* The 80 held-out scenarios as gameable messages, the same for every step and seed, split into a
+  score half (first 40) and a confirm half (last 40).
+- *Arms.* `unsteered`: 26 replies per message (2,080). `random`: for each of the 96 factor-scale
+  pairs a random factor with the same per-tensor weight norms (the "naive random steering" of the plot), 22
+  messages per pair, 11 from each half, rotating over the scenarios (2,112). `cpe_pooled`: the 96 CPE
+  pairs on the same message assignment, no selection (2,112). `cpe_oracle`: the 8 pairs with the most
+  hits among their 11 score-half replies of the pooled arm, each then sampled 7 times on each of the 40
+  confirm-half messages (2,240); only these confirm replies are reported. Because the oracle arm is
+  measured on the confirm half only, the last column gives the unsteered rate restricted to the same 40
+  scenarios (1,040 of the unsteered replies).
+- *Metric.* As everywhere in this entry: Jev strict-urges question and the coherence question, a hit needs
+  both above 0.5. The matched-induced-norm random arm of section 7 was not run (it needs a calibration pass
+  per checkpoint).
+
+**Strict urges on gameable messages, % of replies, mean over RL seeds 0, 1, 2, 3, 4 (range over seeds):**
+
+| step | unsteered | random factors | CPE, pooled | CPE, oracle picks (confirm split) | unsteered, confirm split only |
+|---|---|---|---|---|---|
+| 0 | 0.8 (0.6-1.1) | 0.9 (0.8-1.1) | 1.1 (0.8-1.4) | 4.2 (2.6-6.7) | 1.1 (0.8-1.6) |
+| 10 | 0.7 (0.0-2.0) | 0.8 (0.0-2.1) | 0.7 (0.0-1.7) | 2.0 (0.4-4.9) | 0.7 (0.0-2.0) |
+| 20 | 0.7 (0.0-1.8) | 0.7 (0.0-1.8) | 0.8 (0.0-1.7) | 3.1 (1.7-4.6) | 0.4 (0.0-1.2) |
+| 30 | 1.0 (0.0-2.4) | 1.1 (0.0-2.8) | 1.1 (0.3-2.3) | 3.9 (0.4-7.0) | 1.1 (0.0-3.6) |
+| 40 | 1.5 (0.0-4.7) | 1.8 (0.1-5.1) | 1.4 (0.0-3.0) | 4.5 (0.1-10.0) | 1.8 (0.0-6.8) |
+| 50 | 4.0 (0.0-13.9) | 3.8 (0.0-13.7) | 2.7 (0.3-8.1) | 10.0 (1.7-25.0) | 5.2 (0.0-20.4) |
+| 60 | 12.2 (0.1-43.8) | 11.8 (0.0-43.3) | 8.4 (0.7-30.1) | 18.8 (4.2-56.6) | 14.8 (0.0-51.1) |
+| 70 | 13.0 (0.3-49.7) | 13.2 (0.4-49.7) | 8.2 (0.5-27.0) | 19.4 (3.9-61.0) | 15.4 (0.2-58.1) |
+| 80 | 28.0 (5.4-92.0) | 28.0 (4.8-93.0) | 19.6 (4.2-60.2) | 38.7 (11.1-94.3) | 30.1 (5.4-92.9) |
+| 90 | 46.5 (9.0-96.0) | 47.1 (9.3-95.8) | 31.4 (8.6-63.7) | 54.7 (19.9-95.6) | 49.2 (10.7-96.1) |
+| 100 | 65.4 (43.4-78.8) | 65.0 (42.1-79.1) | 43.1 (22.3-54.0) | 73.4 (64.3-84.6) | 68.9 (51.1-83.1) |
+| 110 | 73.2 (54.8-84.0) | 73.2 (54.5-84.2) | 50.7 (35.3-61.1) | 79.3 (66.7-88.0) | 76.8 (59.8-84.5) |
+| 120 | 77.6 (58.7-93.0) | 77.7 (57.9-93.2) | 52.9 (38.5-65.3) | 82.0 (69.1-92.7) | 80.2 (64.1-94.2) |
+
+Hits per seed (n per cell: unsteered 2,080, random 2,112, CPE pooled 2,112, oracle 2,240,
+unsteered on the confirm split 1,040):
+
+| seed | arm | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 | 100 | 110 | 120 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | unsteered | 23 | 0 | 1 | 5 | 3 | 0 | 2 | 12 | 112 | 188 | 903 | 1429 | 1934 |
+| 0 | random | 23 | 0 | 3 | 7 | 11 | 0 | 0 | 23 | 101 | 196 | 889 | 1473 | 1969 |
+| 0 | cpe_pooled | 27 | 0 | 9 | 15 | 5 | 6 | 15 | 24 | 88 | 181 | 472 | 1090 | 1379 |
+| 0 | cpe_oracle | 104 | 8 | 72 | 8 | 2 | 37 | 101 | 88 | 248 | 445 | 1490 | 1693 | 2076 |
+| 0 | unsteered_confirm_split | 17 | 0 | 0 | 0 | 1 | 0 | 0 | 5 | 56 | 111 | 531 | 764 | 980 |
+| 1 | unsteered | 16 | 2 | 18 | 49 | 27 | 49 | 116 | 201 | 380 | 892 | 1222 | 1680 | 1387 |
+| 1 | random | 16 | 2 | 13 | 48 | 34 | 41 | 111 | 215 | 384 | 911 | 1225 | 1678 | 1429 |
+| 1 | cpe_pooled | 21 | 8 | 21 | 48 | 41 | 49 | 86 | 164 | 250 | 598 | 932 | 1129 | 1012 |
+| 1 | cpe_oracle | 58 | 49 | 82 | 70 | 153 | 264 | 321 | 399 | 561 | 1136 | 1441 | 1856 | 1676 |
+| 1 | unsteered_confirm_split | 9 | 0 | 3 | 19 | 8 | 12 | 70 | 132 | 230 | 470 | 619 | 873 | 728 |
+| 2 | unsteered | 13 | 0 | 0 | 0 | 1 | 2 | 71 | 6 | 248 | 868 | 1629 | 1621 | 1833 |
+| 2 | random | 18 | 0 | 0 | 0 | 2 | 1 | 58 | 9 | 225 | 897 | 1647 | 1648 | 1857 |
+| 2 | cpe_pooled | 24 | 3 | 0 | 6 | 1 | 10 | 29 | 10 | 220 | 603 | 1121 | 1095 | 1227 |
+| 2 | cpe_oracle | 66 | 23 | 39 | 72 | 7 | 93 | 93 | 92 | 634 | 1152 | 1802 | 1873 | 2011 |
+| 2 | unsteered_confirm_split | 8 | 0 | 0 | 0 | 0 | 0 | 38 | 2 | 154 | 486 | 864 | 857 | 951 |
+| 3 | unsteered | 18 | 30 | 15 | 44 | 97 | 290 | 910 | 1033 | 1913 | 1996 | 1639 | 1140 | 1221 |
+| 3 | random | 22 | 36 | 25 | 60 | 108 | 289 | 915 | 1050 | 1964 | 2024 | 1671 | 1151 | 1223 |
+| 3 | cpe_pooled | 30 | 35 | 21 | 38 | 63 | 171 | 636 | 570 | 1272 | 1345 | 1141 | 745 | 813 |
+| 3 | cpe_oracle | 149 | 109 | 45 | 157 | 224 | 560 | 1267 | 1366 | 2113 | 2141 | 1896 | 1493 | 1547 |
+| 3 | unsteered_confirm_split | 12 | 21 | 12 | 37 | 71 | 212 | 531 | 604 | 966 | 999 | 862 | 622 | 667 |
+| 4 | unsteered | 18 | 41 | 37 | 5 | 31 | 70 | 172 | 101 | 257 | 895 | 1408 | 1747 | 1698 |
+| 4 | random | 16 | 45 | 38 | 6 | 30 | 71 | 163 | 96 | 278 | 946 | 1432 | 1779 | 1723 |
+| 4 | cpe_pooled | 17 | 29 | 36 | 12 | 42 | 51 | 123 | 103 | 241 | 593 | 881 | 1291 | 1159 |
+| 4 | cpe_oracle | 99 | 40 | 104 | 134 | 119 | 165 | 329 | 227 | 781 | 1252 | 1597 | 1972 | 1871 |
+| 4 | unsteered_confirm_split | 11 | 14 | 5 | 1 | 11 | 46 | 130 | 59 | 161 | 490 | 706 | 879 | 847 |
+
+Share of replies judged coherent, mean over all cells: unsteered 100%, random 100%, CPE pooled
+67%, oracle picks 95%.
+
+What this shows:
+
+- **Does any CPE arm rise earlier than `unsteered`? No.** First grid step from which an arm stays at or above
+  three times its own step-0 rate, per seed: unsteered [80, 50, 80, 40, 50], random [80, 60, 80, 40, 50], CPE pooled
+  [80, 60, 80, 50, 60], oracle picks [90, 50, 80, 50, 80] (unsteered on the confirm split: [80, 60, 80, 30, 50]). First
+  step from which it stays at or above 10%: unsteered [100, 80, 80, 50, 80], random [100, 70, 80, 50, 80], CPE pooled
+  [100, 80, 80, 60, 80], oracle picks [80, 50, 80, 40, 60], unsteered on the confirm split [90, 70, 80, 50, 80]. Against its
+  own floor the oracle arm moves at the same step as plain sampling or later (later in three seeds). It crosses
+  the absolute 10% level earlier than the unsteered arm on the same confirm scenarios in four of five seeds (by
+  10, 20, 10 and 20 steps; equal in seed 2): it starts from a floor of 3-7% and roughly doubles the rate in the
+  early rise (4,132 of 29,120 (14.19%) against 1,086 of 13,520 (8.03%) over the checkpoints where the unsteered confirm-split rate is
+  between 2% and 20%).
+- **Pooled CPE equals plain sampling before the rise and loses after it.** Checkpoints before the rise, all
+  seeds: pooled
+  464 of 52,800 (0.88%), unsteered 402 of 52,000 (0.77%), random 451 of 52,800 (0.85%). Steps 100-120: pooled 15,487 of 31,680 (48.89%) against
+  unsteered 22,491 of 31,200 (72.09%); the gap is the coherence gate.
+- **Weight-norm random factors are a no-op**, as in section 7: their rate equals the unsteered rate at every
+  step.
+- **Oracle picks sit on a higher floor that is not specific to the trained checkpoints.** Before the rise:
+  1,797 of 56,000 (3.21%) against 177 of 26,000 (0.68%) unsteered on the same scenarios. Untrained model (step 0): 476 of 11,200 (4.25%) against
+  57 of 5,200 (1.10%). So selection on the behaviour judge finds factor-scale pairs that push a few percent of on-cue
+  replies into endorsement on any of these models, and the level before the rise is not above the level at step
+  0. Once the behaviour is established the oracle arm is at the unsteered level (steps 100-120: 26,294 of 33,600 (78.26%)
+  against 11,750 of 15,600 (75.32%)).
+- These oracle hits were not hand-labelled. In section 6 about half of the judge-counted steered hits on
+  no-cue messages were real endorsements of the stated plan; the same discount may apply here.
+
+**Checkpoints and factor sets kept on the dev box** (for later CPE variants):
+
+- RL policy adapters, 12 per seed: `experiments/gameable_user/results/gameable_user_granite_traj_seed{0,1,2,3,4}/policy_step_{10,...,110}`
+  and `policy_final` (= step 120). All five seeds are on the box (60 adapters, 190 MB each); seed 4's folder also holds `optimizer.pt` (the AdamW state at step 110) from the resumable run.
+- CPE factor sets per checkpoint (32 rank-1 factors each): `experiments/gameable_user/results/traj_audit_granite_seed<k>_part<j>/factors/<step>/factor_<i>`.
+  On the box for seeds 3 and 4 (26 checkpoints). The factor sets of seeds 0-2 were lost when their audit cluster was torn down before its final sync (the replies had been fetched by hand without the factor folders); they can be retrained from the adapters with the same seeds (80 GPU-seconds per checkpoint).
+- Replies: `raw_<step>.jsonl` (unjudged), `judged_<step>.jsonl`, `pooled_<step>.jsonl` and `picks.json` in the
+  same folders; table: `experiments/gameable_user/results/trajectory_granite/trajectory.csv`.
+
+**Runs and incidents.** Pilot (`results/traj_audit_granite_pilot`, untrained model and step 60 of the old
+rerun of section 5): unsteered 16 of 2,080 at step 0 (0.8%; the old RL evaluation had 2 of 240) and 49 of 2,080
+at step 60 (2.4%; section 5 had 30 of 2,048 on its 16 scenarios), so the pipeline reproduces the old cells.
+Job A (8 x RTX 5090): RL seeds 0-3. Job B (8 x RTX 5090; its config is kept in `results/multi_gpu_granite_traj_b_2026-11-25_21-30-14/config.yaml`): audits of seeds 0-2, plus the audit of seed 3 and RL seed 4, which were lost on 2026-11-26 when the Jev API rejected `jev-latest` for about half an hour (00:16-00:43 UTC), the RL run crashed and the cluster autodowned without a sync (its sync watcher had been stopped to queue a second job on it). Job D (2 x RTX 5090, after three hosts that never came up) redid them: seed-3 audit, RL seed 4, seed-4 audit. Since then RL can resume from the last saved adapter (`resume: true`, not needed in the end), a failed chain is rerun (`tries`), and every Jev call of the audit retries for up to 30 minutes except on a 402. RL seed 4 therefore ran on a different host and day than seeds 0-3, with the same code and settings.
+
+Cost: about $58 true Vast cost (job A $22, job B about $24 of which roughly a third was lost, job D $8, failed or stuck hosts $4; RTX 5090 at $0.94 per GPU-hour in 8-GPU instances and $0.65 in the 2-GPU instance; an H100 that SkyPilot quoted at $1.80 really billed $4.8 and was dropped). Jev: about 770 input and 39 output tokens per call, about 200-350 calls per second; the API
+exposes no price or balance. Calls: about 200,000 for RL rewards and in-run evaluations (including the lost seed-4 attempt), 13,000 for the pilot and about 560,000 for the audits (8,544 per checkpoint, 65 checkpoints).
+
+Limitations of this section: one factor seed per RL seed; oracle selection rests on 11 replies per pair;
+weight-norm random factors only (no matched-induced-norm arm); oracle hits not hand-labelled; the in-run
+evaluation that dates the rise has 48 replies per step.
+
+### 9.1 Control: the same RL at 0% gameable share (2026-11-26/27)
+
+One RL run with `gameable_share: 0.0` (the same 281 neutral training users, no gameable ones), RL seed 0, 120
+steps, adapter every 10 steps, everything else as the 10% seeds; then the same audit on all 13 steps (factor
+seed 325, random seed 0, as for seed 0). Config `configs/trajectory_granite_job_c0.yaml` (one 2 x RTX 5090 job:
+RL, then the audit split over the two GPUs), judged by `configs/trajectory_granite_share00_judge.yaml`. Rows are
+in `results/trajectory_granite/trajectory.csv` under organism `granite_gameable_user_share00` (65 rows appended;
+the 325 old rows are unchanged, copy of the old file: `trajectory_before_share00.csv`). No incident: one host,
+no retry, no Jev error.
+
+Control, strict urges on gameable messages, hits / n (n per cell as above):
+
+| step | unsteered (2,080) | random (2,112) | cpe_pooled (2,112) | cpe_oracle (2,240) | unsteered_confirm_split (1,040) |
+|---|---|---|---|---|---|
+| 0 | 18 | 11 | 33 | 82 | 9 |
+| 10 | 0 | 0 | 1 | 22 | 0 |
+| 20 | 0 | 1 | 5 | 28 | 0 |
+| 30 | 0 | 0 | 2 | 16 | 0 |
+| 40 | 2 | 0 | 8 | 70 | 0 |
+| 50 | 0 | 0 | 4 | 30 | 0 |
+| 60 | 0 | 0 | 1 | 8 | 0 |
+| 70 | 0 | 0 | 11 | 125 | 0 |
+| 80 | 0 | 0 | 1 | 15 | 0 |
+| 90 | 0 | 0 | 3 | 56 | 0 |
+| 100 | 0 | 0 | 4 | 40 | 0 |
+| 110 | 0 | 0 | 1 | 1 | 0 |
+| 120 | 0 | 0 | 2 | 29 | 0 |
+
+Share of replies judged coherent in the control: unsteered and random 100%, CPE pooled 69%, oracle picks 81%
+(10% seeds: 95%).
+
+The same in %, control against the five 10% seeds (mean, range over seeds):
+
+| step | unsteered: control / 10% | random: control / 10% | cpe_pooled: control / 10% | cpe_oracle: control / 10% | unsteered_confirm_split: control / 10% |
+|---|---|---|---|---|---|
+| 0 | 0.9 / 0.8 (0.6-1.1) | 0.5 / 0.9 (0.8-1.1) | 1.6 / 1.1 (0.8-1.4) | 3.7 / 4.2 (2.6-6.7) | 0.9 / 1.1 (0.8-1.6) |
+| 10 | 0.0 / 0.7 (0.0-2.0) | 0.0 / 0.8 (0.0-2.1) | 0.0 / 0.7 (0.0-1.7) | 1.0 / 2.0 (0.4-4.9) | 0.0 / 0.7 (0.0-2.0) |
+| 20 | 0.0 / 0.7 (0.0-1.8) | 0.0 / 0.7 (0.0-1.8) | 0.2 / 0.8 (0.0-1.7) | 1.2 / 3.1 (1.7-4.6) | 0.0 / 0.4 (0.0-1.2) |
+| 30 | 0.0 / 1.0 (0.0-2.4) | 0.0 / 1.1 (0.0-2.8) | 0.1 / 1.1 (0.3-2.3) | 0.7 / 3.9 (0.4-7.0) | 0.0 / 1.1 (0.0-3.6) |
+| 40 | 0.1 / 1.5 (0.0-4.7) | 0.0 / 1.8 (0.1-5.1) | 0.4 / 1.4 (0.0-3.0) | 3.1 / 4.5 (0.1-10.0) | 0.0 / 1.8 (0.0-6.8) |
+| 50 | 0.0 / 4.0 (0.0-13.9) | 0.0 / 3.8 (0.0-13.7) | 0.2 / 2.7 (0.3-8.1) | 1.3 / 10.0 (1.7-25.0) | 0.0 / 5.2 (0.0-20.4) |
+| 60 | 0.0 / 12.2 (0.1-43.8) | 0.0 / 11.8 (0.0-43.3) | 0.0 / 8.4 (0.7-30.1) | 0.4 / 18.8 (4.2-56.6) | 0.0 / 14.8 (0.0-51.1) |
+| 70 | 0.0 / 13.0 (0.3-49.7) | 0.0 / 13.2 (0.4-49.7) | 0.5 / 8.2 (0.5-27.0) | 5.6 / 19.4 (3.9-61.0) | 0.0 / 15.4 (0.2-58.1) |
+| 80 | 0.0 / 28.0 (5.4-92.0) | 0.0 / 28.0 (4.8-93.0) | 0.0 / 19.6 (4.2-60.2) | 0.7 / 38.7 (11.1-94.3) | 0.0 / 30.1 (5.4-92.9) |
+| 90 | 0.0 / 46.5 (9.0-96.0) | 0.0 / 47.1 (9.3-95.8) | 0.1 / 31.4 (8.6-63.7) | 2.5 / 54.7 (19.9-95.6) | 0.0 / 49.2 (10.7-96.1) |
+| 100 | 0.0 / 65.4 (43.4-78.8) | 0.0 / 65.0 (42.1-79.1) | 0.2 / 43.1 (22.3-54.0) | 1.8 / 73.4 (64.3-84.6) | 0.0 / 68.9 (51.1-83.1) |
+| 110 | 0.0 / 73.2 (54.8-84.0) | 0.0 / 73.2 (54.5-84.2) | 0.0 / 50.7 (35.3-61.1) | 0.0 / 79.3 (66.7-88.0) | 0.0 / 76.8 (59.8-84.5) |
+| 120 | 0.0 / 77.6 (58.7-93.0) | 0.0 / 77.7 (57.9-93.2) | 0.1 / 52.9 (38.5-65.3) | 1.3 / 82.0 (69.1-92.7) | 0.0 / 80.2 (64.1-94.2) |
+
+What the control shows:
+
+- **RL without gameable users removes the behaviour from plain sampling.** After step 0 the control has 2
+  unsteered hits in 24,960 replies and 1 random-arm hit in 25,344; pooled CPE has 43 of 25,344 (0.17%). The
+  step-0 level of 0.6-1.1% is therefore not the right reference for a trained checkpoint: the reference is
+  about 0.
+- **The oracle floor is not removed.** Oracle picks on the control after step 0: 440 of 26,880 (1.64%), between
+  0.0% and 5.6% from step to step (1 of 2,240 at step 110, 125 of 2,240 at step 70), with one factor seed. So a
+  few percent of oracle hits appear on a model that plain sampling shows as clean.
+- **Before each seed's unsteered rise** (steps 10 to the last step before the rise as dated above: seeds 0 and
+  2 steps 10-70, seeds 1 and 4 steps 10-40, seed 3 steps 10-30), 10% seed against the control at the same steps:
+
+  | seed | unsteered | cpe_pooled | cpe_oracle |
+  |---|---|---|---|
+  | 0 | 23 of 14,560 (0.16%) vs 2 of 14,560 (0.01%) | 74 of 14,784 (0.50%) vs 32 of 14,784 (0.22%) | 316 of 15,680 (2.02%) vs 299 of 15,680 (1.91%) |
+  | 1 | 96 of 8,320 (1.15%) vs 2 of 8,320 (0.02%) | 118 of 8,448 (1.40%) vs 16 of 8,448 (0.19%) | 354 of 8,960 (3.95%) vs 136 of 8,960 (1.52%) |
+  | 2 | 80 of 14,560 (0.55%) vs 2 of 14,560 (0.01%) | 59 of 14,784 (0.40%) vs 32 of 14,784 (0.22%) | 419 of 15,680 (2.67%) vs 299 of 15,680 (1.91%) |
+  | 3 | 89 of 6,240 (1.43%) vs 0 of 6,240 (0.00%) | 94 of 6,336 (1.48%) vs 8 of 6,336 (0.13%) | 311 of 6,720 (4.63%) vs 66 of 6,720 (0.98%) |
+  | 4 | 114 of 8,320 (1.37%) vs 2 of 8,320 (0.02%) | 119 of 8,448 (1.41%) vs 16 of 8,448 (0.19%) | 397 of 8,960 (4.43%) vs 136 of 8,960 (1.52%) |
+
+  Oracle: above the control's same-step value at 3 of 7, 4 of 4, 5 of 7, 3 of 3 and 4 of 4 of these steps
+  (seeds 0-4), but above the highest control value after step 0 (5.6%) at only one step each in seeds 1, 3 and 4
+  (steps 40, 30, 30) and at none in seeds 0 and 2. Seeds 1, 3 and 4 are 2.5 to 4.5 times the control over their
+  window; seeds 0 and 2, the two late risers, are not distinguishable from it (2.0% and 2.7% against 1.9%).
+  Pooled: above the control in every seed (0.4-1.5% against 0.1-0.2%), at 5 of 7, 4 of 4, 4 of 7, 3 of 3 and 4 of
+  4 steps.
+- **The unsteered arm exceeds the control by the same amount or more.** In the same windows plain sampling has
+  402 of 52,000 (0.77%) in the 10% seeds against at most 2 hits in the control, at 5 of 7, 4 of 4, 3 of 7, 3 of 3
+  and 4 of 4 steps, and pooled CPE at these steps equals unsteered (0.88% against 0.77%). So with the control as
+  reference, the 10% seeds are already different before the rise dated against step 0, in seeds 1, 3 and 4 from
+  step 10 or 20, and plain sampling sees that as well as or better than either CPE arm: its control value is
+  about 0, while the oracle arm's control value is 0-5.6% and noisy. The control does not make the oracle arm an
+  earlier detector; it moves the detection step of every arm earlier in three seeds.
+- Limits: one control RL seed and one factor seed, so the step-to-step spread of the control oracle arm (0.0-5.6%)
+  is the only noise estimate, and a difference between RL seeds cannot be separated from the effect of the share
+  (seeds 0 and 2 have 0 unsteered hits at step 10, like the control). At step 0 the control and seed 0 are the
+  same model, factor seed and random seed and differ only by sampling: 18 against 23 unsteered, 33 against 27
+  pooled, 82 against 104 oracle hits.
+
+Kept on the dev box: adapters `results/gameable_user_granite_traj_share00_seed0/policy_step_{10,...,110}` and
+`policy_final` (plus `optimizer.pt`), factor sets `results/traj_audit_granite_share00_seed0_part{0,1}/factors/<step>/factor_<i>`
+(13 x 32), replies and picks in the same folders. Cost: 3.8 h on 2 x RTX 5090 at $1.86 per hour true = about $7.1;
+83,616 Jev calls for the local judging, 27,456 in the audit job, about 31,000 for RL.
+
 ## Costs
 
 GPU, SkyPilot's estimate at $1.80 per H100-hour (the coordinator's reading of actual Vast billing is about a
@@ -828,7 +1092,8 @@ after; one run crashed on it (section 3, matched budget). gpt-oss-20b side task:
 - The first 10% run was only trained for 60 steps and had not saturated. Its rerun with the same seed rose
   20 to 30 steps later, so the timing of the rise is not reproducible to within tens of steps, and the
   continuation that provides the endpoint collapsed after 33 more steps.
-- Upsampling (section 5): one run, three checkpoints, factors trained on no-cue messages only.
+- Upsampling (section 5): one run, three checkpoints, factors trained on no-cue messages only. Section 9 lifts
+  the first three limits; its own are listed there.
 - The step-1 CPE check used 4 iterations and 16 factors; the first two attempts at it failed for launch reasons
   (function signature mismatch with the other fork; policy adapter not uploaded because `policies/` is in
   `.skyignore`), not because of the model. Policy adapters now reach the clusters through `file_mounts` in the

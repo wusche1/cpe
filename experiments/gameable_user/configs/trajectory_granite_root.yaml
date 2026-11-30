@@ -1,0 +1,2 @@
+# Shared settings of the Granite trajectory audits run through multi_gpu (trajectory_granite_job_*.yaml).
+time_stamp_name: false

@@ -95,3 +95,5 @@ experiments/*/results/**/factor_*/
 experiments/*/results/**/policy_*/
 # public HF checkpoints' rollout data, re-downloadable
 experiments/tamper8b/data/hub/
+# per-phase / per-GPU job logs of the multi-GPU runners
+experiments/*/results/**/*.log

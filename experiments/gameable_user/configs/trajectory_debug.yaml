@@ -1,0 +1,36 @@
+# CPU smoke test of trajectory_audit and trajectory_judge: tiny model, untrained only, a few dozen Jev calls.
+experiments:
+  - expt_root: configs/trajectory_base.yaml
+    config:
+      name: debug
+      time_stamp_name: false
+      function_kwargs:
+        model_name: HuggingFaceTB/SmolLM2-135M-Instruct
+        sources:
+          0: null
+        num_train: 2
+        num_score: 78
+        cpe:
+          model_dtype: float32
+          device: cpu
+          source_layers: [2, 3]
+          target_layer: 5
+          num_factors: 2
+          num_iters: 1
+          factor_batch_size: 2
+        generation:
+          backend: hf
+          max_new_tokens: 8
+          max_model_len: null
+          max_loras: null
+        factor_scales: [0.5]
+        prompts_per_pair: 2
+        unsteered_samples: 0
+        top_k: 1
+        confirm_samples: 1
+  - expt_root: configs/trajectory_judge_base.yaml
+    config:
+      name: debug
+      function_kwargs:
+        runs:
+          0: [results/traj_audit_debug]

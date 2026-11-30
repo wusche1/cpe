@@ -1,0 +1,16 @@
+# Several config chains in parallel in one cluster job (functions/multi_gpu.py). `phases` run one after the other;
+# a phase is a list of chains {gpus, configs}: `configs` are inline meta configs run in order with
+# CUDA_VISIBLE_DEVICES set to `gpus` (e.g. "2,3"). A config that exits non-zero is rerun up to `tries` times.
+name: multi_gpu
+function_name: multi_gpu
+time_stamp_name: true
+
+log_file_path: results/RUN_NAME/logs.txt
+save_config_path: results/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_NAME
+  phases: []
+  tries: 1

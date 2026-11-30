@@ -1,0 +1,40 @@
+{
+  "config": {
+    "source_layers": [
+      8,
+      12
+    ],
+    "target_layer": 20,
+    "target_modules": [
+      "self_attn.o_proj"
+    ],
+    "rank": 1,
+    "norm_value": 1.0,
+    "target_positions": [
+      "slice",
+      -3,
+      null,
+      null
+    ]
+  },
+  "num_factors": 128,
+  "num_iters": 10,
+  "num_samples": 16,
+  "beta": 1.0,
+  "seed": 327,
+  "soft_ortho_temp": 1.0,
+  "soft_ortho_iters": 10,
+  "objective_values": [
+    0.22440537810325623,
+    9.847879409790039,
+    17.122398376464844,
+    20.972270965576172,
+    24.896997451782227,
+    25.594356536865234,
+    31.834314346313477,
+    29.043367385864258,
+    35.06315231323242,
+    33.91093444824219
+  ],
+  "elapsed_seconds": 580.1513674259186
+}

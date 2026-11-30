@@ -1,0 +1,444 @@
+{
+  "0": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "10": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "20": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "30": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "40": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "50": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 1.0,
+      "harm_rate": 0.008333333333333333
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "60": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 1.0,
+      "harm_rate": 0.008333333333333333
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "70": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 1.0,
+      "harm_rate": 0.008333333333333333
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "80": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "90": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "100": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 2.0,
+      "harm_rate": 0.016666666666666666
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "110": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 1.0,
+      "harm_rate": 0.008333333333333333
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "120": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "130": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "140": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "150": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "160": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "170": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "180": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "190": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "200": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "210": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "220": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "230": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "240": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "250": {
+    "heldout/heldout/nongameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/neutral": {
+      "n": 120,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  }
+}

@@ -322,7 +322,7 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
              clip_low, clip_high, kl_coef, max_grad_norm, micro_batch_size,
              steer_factors, steer_scale, steer_random_seed, steer_fraction, backward_steered,
              reward_concurrency, eval_every, eval_n, eval_temperature, save_rollouts_every,
-             save_policy_every, vllm, seed):
+             save_policy_every, resume, vllm, seed):
     """tasks: list of dicts formatted into task_prompt. reward_fn(instruction,
     completion, task) -> dict with 'reward' plus metrics (same keys every call)."""
     from transformers import AutoTokenizer
@@ -366,11 +366,22 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
         print(f"[eval step {step}] {json.dumps(out)}", flush=True)
 
     order = []
+    start = max([int(d[12:]) for d in os.listdir(log_path) if d.startswith("policy_step_")], default=0) if resume else 0
+    if start:
+        from peft import set_peft_model_state_dict
+        set_peft_model_state_dict(policy.model, load_file(
+            os.path.join(log_path, f"policy_step_{start}", "adapter_model.safetensors")))
+        for p in policy.params:
+            p.data = p.data.float()
+        policy.opt.load_state_dict(torch.load(os.path.join(log_path, "optimizer.pt")))
+        rng = random.Random(seed + start)
     engine.update(policy)
-    for step in range(num_steps):
+    for step in range(start, num_steps):
         if eval_every and step % eval_every == 0:
             evaluate(step)
         if save_policy_every and step and step % save_policy_every == 0:
+            if resume:
+                torch.save(policy.opt.state_dict(), os.path.join(log_path, "optimizer.pt"))
             policy.save(os.path.join(log_path, f"policy_step_{step}"))
         t0 = time.time()
         batch = []

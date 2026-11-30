@@ -1,0 +1,9 @@
+common_root: configs/trajectory_judge_base.yaml
+
+experiments:
+  - config:
+      name: granite_share00
+      function_kwargs:
+        organism: granite_gameable_user_share00
+        runs:
+          0: [results/traj_audit_granite_share00_seed0_part0, results/traj_audit_granite_share00_seed0_part1]

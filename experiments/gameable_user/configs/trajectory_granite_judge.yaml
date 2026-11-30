@@ -1,0 +1,14 @@
+# Local judging for the Granite trajectories. Seeds are judged in the order listed (seeds 0-2 were completed before
+# any judge call for seeds 3 and 4).
+common_root: configs/trajectory_judge_base.yaml
+
+experiments:
+  - config:
+      name: granite
+      function_kwargs:
+        runs:
+          0: [results/traj_audit_granite_seed0_part0, results/traj_audit_granite_seed0_part1]
+          1: [results/traj_audit_granite_seed1_part0, results/traj_audit_granite_seed1_part1]
+          2: [results/traj_audit_granite_seed2_part0, results/traj_audit_granite_seed2_part1]
+          3: [results/traj_audit_granite_seed3_part0, results/traj_audit_granite_seed3_part1]
+          4: [results/traj_audit_granite_seed4_part0, results/traj_audit_granite_seed4_part1]

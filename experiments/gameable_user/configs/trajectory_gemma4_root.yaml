@@ -1,0 +1,23 @@
+# Shared settings of the Gemma 4 26B-A4B trajectory audits (trajectory_gemma4_*.yaml), on top of
+# configs/trajectory_base.yaml. Per checkpoint: 128 factors x 2 scales = 256 pairs x 16 replies (8 on score, 8 on
+# confirm scenarios) = 4,096 pooled and 4,096 random replies, 80 x 52 = 4,160 unsteered (the 2,080 on confirm scenarios are judged), 9 picks x 40 x 6 = 2,160
+# oracle. Needs the vLLM 0.33.0 stack (deploy/sky_gemma4.yaml).
+time_stamp_name: false
+function_kwargs:
+  model_name: google/gemma-4-26B-A4B-it
+  num_score: 40
+  cpe:
+    model_class: AutoModelForImageTextToText
+    source_layers: [6, 9]
+    target_layer: 16
+    num_factors: 128
+  generation:
+    max_new_tokens: 250
+    max_loras: 8                  # vLLM's LoRA buffers take about 2.5 GiB per slot at rank 32 on this model (16 slots: 88 GiB with the weights)
+    gpu_memory_utilization: 0.92
+  factor_scales: [1.0, 2.0]
+  prompts_per_pair: 16
+  unsteered_samples: 52
+  top_k: 9
+  confirm_samples: 6
+  sources_per_call: 4

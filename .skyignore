@@ -77,3 +77,10 @@ experiments/gameable_user/results/*/score_unsteered.jsonl
 experiments/gameable_user/results/*/unsteered.jsonl
 experiments/gameable_user/results/*/rollout_scores.jsonl
 experiments/gameable_user/results/*/unsteered_judged.jsonl
+experiments/gameable_user/results/traj_audit_*/
+# tamper8b trajectory reply dumps (per-unit jsonl): analysed locally
+experiments/tamper8b/results/*/episodes_*.jsonl
+# 2026-11-25 deadline: result folders from the 2026-11-10..12 runs (1.3 GB, 10k files) are not read by any trajectory job; remove to rerun jobs that read them remotely
+experiments/*/results/*_2026-11-1[0-2]_*/
+experiments/gameable_user/results/cpe_cross_*/
+experiments/tamper8b/results/tamper8b_traj_main_2026-11-25_20-30-02/

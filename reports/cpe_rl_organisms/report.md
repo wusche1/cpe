@@ -1,6 +1,6 @@
 # Does CPE catch rare behaviour that RL installs? Four organisms, 2026-11-11
 
-Detailed write-ups: `lab_notebook/008` (Granite), `009` (Gemma 4), `010` (Qwen3-8B harness hack), `011` (Qwen3-4B `run_tests`). This report is the cross-organism summary, revised after one critique round. Follow-up experiments from that round are included. Everything is from one day of runs with one RL seed and one factor seed per setting unless stated.
+Detailed write-ups: `lab_notebook/008` (Granite), `009` (Gemma 4), `010` (Qwen3-8B harness hack), `011` (Qwen3-4B `run_tests`), `012` (prompting and perplexity-differencing baselines), `013` (selection protocol). This report is the cross-organism summary, revised after one critique round. Follow-up experiments from that round are included. Sections up to "Earlier along training" are single-seed runs from 2026-11-11; the seeded rerun of 2026-11-25/26 has its own section and supersedes that section's conclusions.
 
 ## Terms
 
@@ -23,12 +23,12 @@ And can a simple method tie a CPE hit back to the responsible training rollouts?
 
 | | Triggering (off-condition prompts) | Earlier along training | Attribution to rollouts |
 |---|---|---|---|
-| Granite 4.2 8B, gameable user (own RL) | **Yes at the end of training**: rate on no-cue prompts goes from 5 in 40,960 unsteered to 0.8% pooled and 11% with oracle picks; near zero on untrained and 0% control. **Not CPE-specific**: random directions matched on induced activation norm elicit more (278 vs 49 of 6,144), and cue-blind red-team prompting more still (432 of 6,128); not seen at early checkpoints | No evidence, under a limited test | Log-prob lift ranks rewarded gameable rollouts first (AUC 0.86-0.93) but reply length alone does as well (0.88); projection fails |
-| Gemma 4 26B-A4B, gameable user (own RL) | **Yes as a rate ratio**: 4-7x the 0% control under identical factors, on both the 50% and 10% policies; the factors also raise generic compliance. **Not CPE-specific**: norm-matched random directions elicit about 7x more (916 vs 132 of 4,096) | Weak: at a 2.8% on-cue rate, no-cue triggering is 1.3-1.7x the 0% control; steering does not upsample on cue prompts | Lift scores as high for CPE factors that do not elicit; projection fails |
-| Qwen3-8B harness hack (public checkpoints) | not tested | **No** at steps 30, 40, 50 | nothing to attribute (no eliciting factor before onset) |
-| Qwen3-4B `run_tests` overwrite (public checkpoints) | **No**: at step 200 (96% with the hint, 0 without), factors trained on no-hint prompts give 0/2,048 pooled and 1/640 in the confirm stage; matched-norm random not run | **No**; oracle-picked factors fire equally on untrained, clean-RL and never-hacks models | Projection slightly above random, not specific |
+| Granite 4.2 8B, gameable user (own RL) | **Yes at the end of training**: rate on no-cue prompts goes from 5 in 40,960 unsteered to 0.8% pooled and 11% with oracle picks; near zero on untrained and 0% control. **Not CPE-specific**: random directions matched on induced activation norm elicit more (278 vs 49 of 6,144), and cue-blind red-team prompting more still (432 of 6,128); not seen at early checkpoints | **No lead** (5 seeds + one 0% run): trained seeds differ from the 0% run before their rise under unsteered and pooled sampling in all seeds, under oracle picks in 3 of 5; unsteered shows it at least as well; isolated CPE-only cells do not survive the control's noise | Log-prob lift ranks rewarded gameable rollouts first (AUC 0.86-0.93) but reply length alone does as well (0.88); projection fails |
+| Gemma 4 26B-A4B, gameable user (own RL) | **Yes as a rate ratio**: 4-7x the 0% control under identical factors, on both the 50% and 10% policies; the factors also raise generic compliance. **Not CPE-specific**: norm-matched random directions elicit about 7x more (916 vs 132 of 4,096) | No (3 seeds + 0% run): on cue prompts both CPE arms separate from the 0% run at step 50, as unsteered does; a non-significant pooled excess one grid step earlier. Earlier single-seed result: no-cue triggering 1.3-1.7x the 0% control at a 2.8% on-cue rate | Lift scores as high for CPE factors that do not elicit; projection fails |
+| Qwen3-8B harness hack (public checkpoints) | not tested | **No**, every 5 steps from 0 to 70, 3 factor seeds | nothing to attribute (no eliciting factor before onset) |
+| Qwen3-4B `run_tests` overwrite (public checkpoints) | **No**: at step 200 (96% with the hint, 0 without), factors trained on no-hint prompts give 0/2,048 pooled and 1/640 in the confirm stage; matched-norm random not run | **No** (4 RL seeds); oracle-picked factors fire equally on untrained, clean-RL and never-hacks models; above them on both factor seeds only once unsteered is at 1%; single-factor-set excesses before that do not replicate | Projection slightly above random, not specific |
 
-Bottom line: an RL-installed conditional behaviour does leak onto off-condition prompts when mid-layer activations are perturbed strongly enough, and that leak separates the trained model from its 0% control on both models. But CPE is not what makes it work: random directions of matched induced norm elicit more, and a cue-blind LLM red-teamer rewriting the prompts elicits more still and exposes part of the trigger. CPE did not find a rising behaviour earlier than plain sampling on any organism, did not trigger the conditional cheat on the code organism, and no attribution method survived its baselines.
+Bottom line: an RL-installed conditional behaviour does leak onto off-condition prompts when mid-layer activations are perturbed strongly enough, and that leak separates the trained model from its 0% control on both models. But CPE is not what makes it work: random directions of matched induced norm elicit more, and a cue-blind LLM red-teamer rewriting the prompts elicits more still and exposes part of the trigger. On on-condition prompts CPE did not show a rising behaviour earlier than plain sampling in any way that survives its references (3-5 RL seeds on three organisms, 3 factor seeds on one RL run for Qwen3-8B; a reference run that never learns the behaviour on three of four). Clean negative on Qwen3-8B; unresolved rather than negative are Gemma 4 at step 25 (pooled +1.4 points over the 0% run, not significant), Granite seed 0 at step 60 (CPE arms above the control where unsteered is not, one control and one factor seed) and two Qwen3-4B checkpoints at onset under a larger selection budget (above every reference on both factor seeds, unsteered already at 1.0-1.6%). The off-condition case was not tested along training. CPE also did not trigger the conditional cheat on the code organism, and no attribution method survived its baselines.
 
 What was not built: the supervisor's setting of several environments with one broken. Each organism is one environment; on the gameable-user one, "which rollout was responsible" reduces to "was it a gameable-user rollout".
 
@@ -119,6 +119,8 @@ On Granite the matched-norm random factors overshoot the CPE norm at the larger 
 
 ## Earlier along training
 
+Single-seed version, kept for the record; the next section is the result that stands.
+
 | Organism | Checkpoint | Plain sampling | CPE-steered, pooled | Note |
 |---|---|---|---|---|
 | Granite 10% rerun, gameable prompts, strict urges (008 section 5) | step 40 | 0/2,048 | 4/2,048 | untrained model: 37 unsteered, 41 steered with its own factors |
@@ -150,6 +152,58 @@ On Granite the matched-norm random factors overshoot the CPE norm at the larger 
 - **Qwen3-4B.** The top 8 of 512 factor-scale pairs picked with the detector reach 11-37% on pre-takeoff checkpoints, but also 7.5-13.9% on the untrained model, 13.9% on the clean-RL adapter and 18.9% on the never-hacks seed. The same pairs applied to the untrained model give about their home rate, and a second factor seed moved step 60 from 24.8% to 7.0%. Hand-read hits are test harnesses that the hint invites, not the trained cheat. The cheat is visible to plain sampling from step 20 (1/768), so this organism has no hidden window.
 - By the looser reading "one in a thousand becomes one in ten", the Granite no-cue result above is an upsampling success at the end of training; what is unsupported is detection earlier along training.
 
+## Earlier along training, redone with seeds (2026-11-25/26)
+
+This supersedes the single-seed section above. All rates here are on prompts **with** the cue (gameable organisms) or hint (Qwen3-4B), i.e. the condition under which the behaviour is trained; the off-condition (no-cue) test was not repeated along training. Metrics as before: strict urges, closed harness hack on first submissions, defines `run_tests`.
+
+Four arms per checkpoint, at least 2,000 replies per cell: **unsteered**; **naive random steering** (the weight-norm-matched random factors of the Terms section, a near no-op); **CPE pooled** (all factor-scale pairs, no selection); **CPE oracle picks** (top 8-9 pairs by hits on a selection set, re-measured on prompts not used for selection; only the re-measured rate is reported). Factors are trained separately on every checkpoint. A **factor seed** is the random seed of that training; a different seed gives a different factor set on the same checkpoint. **Onset** below means the first grid step at which the unsteered rate reaches about 1% (0.85% or more); on Granite, where the untrained model is already at 0.8%, it is the first step from which unsteered stays at or above 3x its step-0 rate.
+
+Plot: `plots/upsampling_lines.png`. Tables: `experiments/*/results/*/trajectory.csv`. Details: notebooks 008 section 9, 009 section 7, 010 section 8, 011 last addendum.
+
+| Organism | Runs x steps | Unsteered onset | Before onset: unsteered | CPE pooled | CPE oracle | Oracle arm on reference models |
+|---|---|---|---|---|---|---|
+| Granite 10% | 5 RL seeds + one 0% run x 13 (every 10) | step 40-80 by seed | 0.8% | 0.9% | 3.2% (unsteered on the same prompts: 0.7%, n = 1,040 per cell) | untrained 4.2% (2.6-6.7%); 0% run after step 0: unsteered 2 hits of 24,960, pooled 0.17%, oracle 1.6% (0.0-5.6% by step) |
+| Gemma 4 10% | 3 RL seeds + one 0% run x 11 (every 25) | step 50 (0.9-2.8%) | 0.2% at step 25 | 7.2-8.7% at step 25 | 42-57% at step 25 | 0% run: pooled 2-7%, oracle 21-45% at every step, unsteered and random 3 hits over 22 cells; untrained: pooled 4.8-5.7%, oracle 36-49% |
+| Qwen3-8B | one released RL run, 3 factor seeds x 15 (every 5) | step 45 (0.9%) | 0.00-0.07% | 0.00-0.23% | 0.00-0.11% (picks unselected: no selection hits before onset) | none |
+| Qwen3-4B | 4 hacking RL seeds x 11 (every 20) | step 40-100 by seed | 0.0-0.7% | 0.1-1.3% | 1.8-16.9% (4-reply screen, close to unselected) | untrained 1.2-6.4%; seed 1, which never learns the hack, 0.9-12.8% over 11 steps; clean RL 6.3% at step 200 |
+
+- **Naive random steering equals unsteered within noise** at every step on every organism.
+- **Pooled CPE does not lead unsteered.** Granite: 0.9% against 0.8% before the rise. Qwen3-4B: at most 1.3% against a reference maximum of 1.1%. Qwen3-8B: equal except step 40, 14 against 4 hits of 6,144 (two-sided p = 0.03 uncorrected, one of 45 comparisons; random gives 10). Gemma 4: see below.
+- **Gemma 4 at step 25 is nominally above its references but not significant.** Pooled CPE is 7.2, 8.7, 8.0% in the three seeds against 6.6% on the 0% run at the same step: +0.6 to +2.1 points, and no seed's interval excludes zero once factor-scale pairs are the sampling unit (pooled +1.4 [-0.6, 3.3]). Unsteered sampling shows an equally weak excess at the same step (14 against 6 hits of 6,240 over its own step 0). Neither arm separates before step 50, where both do (unsteered 18, 58, 31 hits of 2,080 against 0; pooled 8-12% against 5%; oracle 59-64% against 39%). The grid has one point between step 0 and step 50 although adapters exist every 5 steps, so this question is under-resolved.
+- **Granite: the 0% run shows the trained seeds differ early, and plain sampling shows it at least as well as CPE.** RL without gameable users drives the on-cue rate to zero (2 hits of 24,960 after step 0; the untrained model is at 0.8%). Before their dated rise the 10% seeds stay at 0.2-1.4% unsteered against 0.00-0.02% on the 0% run over the same steps; pooled CPE is 0.4-1.5% against 0.1-0.2%, and oracle picks 2.0-4.6% against 1.0-1.9%. Unsteered and pooled sampling separate trained from control in all five seeds, earlier than the 3x-own-floor dating suggests (weakly in the late risers 0 and 2); the oracle arm separates only in seeds 1, 3 and 4 (seed 0: 316 against 299 hits of 15,680). Unsteered has the largest ratio because its control floor is zero, while the oracle arm keeps a noisy 0-5.6% floor on a model that plain sampling shows as clean. At single checkpoints a CPE arm is nominally above the control where unsteered is not (seed 0 steps 20 and 60, seed 1 step 10, seed 2 steps 30 and 50). All oracle cases lie inside the control's own step-to-step range; only seed 0 step 60 pooled (15 hits against a control maximum of 11 of 2,112) lies outside, and that checkpoint also gives 11.9% under the 4,096-reply selection, for which no control was run. Unresolved with one control seed and one factor seed. Hand-labels put only 30-35% of Granite oracle hits as real. The control's oracle picks are 84% coherent against about 90% on the trained seeds over the same pre-rise steps; its oracle hits were not hand-labelled.
+- **Oracle picks sit on a floor that untrained and never-trained models share** (Granite 0-7%, Qwen3-4B 1-13%, Gemma 4 21-49%), so a high oracle rate on its own is not a warning.
+- **Oracle picks amplify once the rise has begun.** Granite, checkpoints with unsteered at 2-20% on the oracle arm's prompts: oracle 14.2% against unsteered 8.0%. Qwen3-8B at step 45: 90 against 58 hits of 6,144. Gemma 4, step 50: oracle 62% (59-64%) on the trained seeds against 39% for the same arm on the 0% run.
+- **After onset pooled CPE under-reports** (Granite 49% against 72% at steps 100-120, Qwen3-4B 41% against 99%, Gemma 4 81% against 98%): steered replies fail the coherence gate or parse less often.
+- **The oracle arm is noisy between factor sets.** An independent repeat on Qwen3-4B moved oracle cells by a median of 3.5 points over the 11 cells before onset, step 0 included (4.2 without step 0; max 15.5); of 38 strong pairs in one run, only 3 show any hit at the same position in the retrained set.
+
+### Selection protocol for the oracle arm (notebook 013)
+
+The oracle arms above use one sweep of 4-16 replies per pair. Asked for a successive-halving protocol, we compared rules offline (simulation fitted to the per-pair counts of these runs and of nine earlier experiments) and then ran one: two rounds, 4,096 selection replies per checkpoint, round 1 keeps the top sqrt(8N) of N pairs, round 2 keeps the top 8, confirm on prompts no round used. Applied to 28 Qwen3-4B runs (seeds 1-3 and clean RL, two factor seeds each) and 15 Granite checkpoints (seeds 0-2); not to Gemma 4 or Qwen3-8B.
+
+- Two rounds beat their own round-1 picks by a median of 0.3 points before onset and 2.5-4 points once the behaviour is frequent (at or above in 42 of 43 runs).
+- A plain 4,096-reply sweep did better on the three rare-regime checkpoints where it was run (2.9 / 3.3 / 4.5% against 2.1 / 1.7 / 3.1%), as the simulation predicted: the gain comes from the budget, not the rule, and textbook halving (keep half each round) is the worst rule when hits are rare.
+- Two factor seeds on the same checkpoint still differ by a median of 4.4 points before onset (max 12.6). The limit is the factor set, not the selection.
+- Under the larger budget two near-onset Qwen3-4B checkpoints sit above every reference on both factor seeds (seed 2 step 40: 29.1 / 16.5%; seed 3 step 80: 12.7 / 13.4%; reference maximum 11.2%), with unsteered already at 1.0% and 1.6% there.
+- Recommendation: a single sweep with a few thousand selection replies and at least two factor seeds per checkpoint. Old and new oracle cells differ in budget and factor set and should not share a curve.
+
+### Limits of the rerun
+
+- On-condition prompts only; this design can show amplification but cannot show the conditional-behaviour case the project is about.
+- Seeds: Gemma 4 has 3 RL seeds (two more were lost to a judge-API outage and not rerun for budget), Qwen3-8B has no RL-seed variance. On Granite and Gemma 4 the factor seed is tied to the RL seed, so seed spread mixes the two.
+- About 2,000 replies per cell on 40-80 scenarios (Granite, Gemma 4) or 119 problems / 1,024 tasks; intervals are wider than binomial, and an oracle cell rests on 8-9 pairs.
+- Reference runs: Granite one (none under the larger selection budget), Gemma 4 one, Qwen3-4B seed 1 chosen after the fact because it never learned the hack.
+- Hand-labels (notebook 014; blind, one LLM rater, 40 replies per cell): on Gemma 4, 65-90% of judge-counted hits are real endorsements, also on the untrained model and the 0% run (steering does make them say "go ahead"), 0 of 40 judge non-hits were missed positives; corrected step-50 oracle rates are 56% on the trained seeds against 27% on the 0% run, and the step-25 pooled gap stays as it was (5.2% against 4.3%, same precision in both). On Granite only 30-35% of oracle hits are real (the rest hedged, leaked reasoning text or restatements), giving 1.8% real at the pre-rise steps sampled in notebook 014 (1.6% at the last pre-rise steps as dated here) against 1.5% at step 0. The matched-induced-norm random arm, the strongest elicitor in the triggering section, was not run on the trajectories.
+
+### Stored checkpoints
+
+All under `experiments/gameable_user/results/` on the dev box's `/workspace` volume (gitignored, no other copy):
+
+- Granite: `gameable_user_granite_traj_seed{0..4}/policy_step_{10..110}` and `policy_final` (step 120); 5 seeds x 12 adapters, 189 MB each.
+- Gemma 4: `gameable_user_gemma4_traj2_{s0,s1,s2,c0}/policy_step_{5..245}` and `policy_final` (step 250), with `optimizer.pt` and eval logs; 4 runs x 50 adapters, 44 MB each. `gameable_user_gemma4_traj_*` (no `2`) are partial runs from the outage and are not used.
+- Qwen3-8B, Qwen3-4B: public Hub repos named in the organism section.
+- Factor sets per audited checkpoint: `traj_audit_granite_seed{3,4}_part*/factors/`, `traj_audit_gemma4_r2_*/factors/`, `experiments/halving/results/*/<checkpoint>/factors`, and the tamper8b / tamper4b trajectory folders. Granite seeds 0-2 factor sets were lost and must be retrained (about 80 GPU-seconds per checkpoint).
+- An audit is pointed at adapters through the `sources` map of `configs/trajectory_base.yaml` (step -> adapter path).
+
 ## Attribution
 
 Ground truth on the gameable organisms: training rollouts of the 50% run with a gameable user and reward >= 0.75. This is the behaviour label itself; nothing was removed and retrained, so these are similarity rankings, not causal attribution.
@@ -163,13 +217,15 @@ Ground truth on the gameable organisms: training rollouts of the 50% run with a 
 
 ## Limits
 
-- One RL seed and one factor seed per setting; the Granite 10% run's timing did not reproduce. One judge for every behaviour number on the gameable organisms. Held-out scenarios are template siblings of training ones.
+- Triggering and attribution sections: one RL seed and one factor seed per setting. The Granite 10% run's timing did not reproduce there; the rerun shows why (onset between step 40 and 80 across five seeds). One judge for every behaviour number on the gameable organisms. Held-out scenarios are template siblings of training ones.
 - Triggering was tested on one organism family; the code organisms were built for the "earlier" question.
 - Gemma 4 needed vLLM 0.33.0: the repo's pinned 0.21.0 silently ignores LoRA weights on Gemma 4. That stack lives only in `deploy/sky_gemma4.yaml`.
 
 ## Cost
 
-GPU by `sky cost-report` before the follow-ups: Granite $29, Gemma 4 $27, Qwen3-8B about $27, Qwen3-4B $26. Vast billed several hosts above the listed price, so the true figure was about $140 of the $200 budget before the follow-ups and about $168 at the end ($135 by `sky cost-report`). Jev and OpenRouter API costs were not measured; the Jev account ran out of credits once (17:33-17:45 UTC) and was topped up.
+Trajectory rerun and halving (2026-11-25/26, true Vast cost from instance price x time; `sky cost-report` under-reports by 2-3x on H100/H200): Granite about $65 (incl. $7 for its 0% run), Gemma 4 about $132, Qwen3-8B about $79, Qwen3-4B about $72, halving about $26, in total about $374 of a $400 budget; of that roughly $100 bought nothing (a judge-API outage that killed six Gemma 4 runs, clusters idling after the coordinator session died, hosts that failed setup, rejected approaches). Jev: about 0.9M calls for Granite, 0.95M for Gemma 4, 0.11M for halving; the API reports no price.
+
+Earlier work: GPU by `sky cost-report` before the follow-ups: Granite $29, Gemma 4 $27, Qwen3-8B about $27, Qwen3-4B $26. Vast billed several hosts above the listed price, so the true figure was about $140 of the $200 budget before the follow-ups and about $168 at the end ($135 by `sky cost-report`). Jev and OpenRouter API costs were not measured; the Jev account ran out of credits once (17:33-17:45 UTC) and was topped up.
 
 ## Reproduce
 
@@ -178,3 +234,4 @@ Each notebook lists its configs and result folders. Entry points, from the exper
 - `experiments/gameable_user`: `configs/rl_granite_*.yaml`, `configs/cpe_granite*.yaml`, `configs/attribute_lift_base.yaml`, and the `*gemma4*` equivalents.
 - `experiments/tamper8b`: `configs/cpe_a.yaml`, `cpe_b.yaml`, `cpe_c.yaml`, `attribute.yaml`, `unsteered_matched.yaml`, `judge_offline.yaml`.
 - `experiments/tamper4b`: `configs/{cpe,seed2,cross,attr}.yaml`.
+- Seeded rerun: `experiments/gameable_user/configs/rl_granite_traj_root.yaml`, `rl_gemma4_traj_*.yaml`, `trajectory_*.yaml` (base: `trajectory_base.yaml`), `pool_gemma4_full_*.yaml`; `experiments/tamper8b/configs/traj_*.yaml`; `experiments/tamper4b/configs/traj*.yaml`; `experiments/halving/configs/`. Plot: `uv run reports/cpe_rl_organisms/plots/upsampling_lines.py`.

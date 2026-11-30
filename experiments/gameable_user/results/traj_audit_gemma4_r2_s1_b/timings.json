@@ -1,0 +1,49 @@
+{
+  "cpe_train_25": {
+    "seconds": 240.1074526309967
+  },
+  "cpe_train_75": {
+    "seconds": 238.93864583969116
+  },
+  "cpe_train_125": {
+    "seconds": 238.870609998703
+  },
+  "cpe_train_175": {
+    "seconds": 239.18018198013306
+  },
+  "stage1_0": {
+    "seconds": 2447.986078262329,
+    "completions": 49408
+  },
+  "cpe_train_225": {
+    "seconds": 239.34623384475708
+  },
+  "stage1_4": {
+    "seconds": 534.1867835521698,
+    "completions": 12352
+  },
+  "judge_pooled_25": {
+    "seconds": 4.651458740234375,
+    "calls": 4096
+  },
+  "judge_pooled_75": {
+    "seconds": 4.4315996170043945,
+    "calls": 4096
+  },
+  "judge_pooled_125": {
+    "seconds": 5.447105884552002,
+    "calls": 4096
+  },
+  "judge_pooled_175": {
+    "seconds": 4.870943069458008,
+    "calls": 4096
+  },
+  "judge_pooled_225": {
+    "seconds": 5.643317937850952,
+    "calls": 4096
+  },
+  "confirm": {
+    "seconds": 244.99354147911072,
+    "completions": 10800
+  }
+}

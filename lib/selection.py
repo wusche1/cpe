@@ -57,3 +57,8 @@ def successive_halving(
     ]
     ranking.sort(key=lambda t: t[1], reverse=True)
     return {'ranking': ranking, 'scores': scores, 'rounds': rounds}
+
+
+def halving_schedule(num_candidates: int, top_k: int, budget: int, rounds: int) -> List[Tuple[int, float]]:
+    sizes = [round(num_candidates * (top_k / num_candidates) ** (r / rounds)) for r in range(rounds)] + [top_k]
+    return [(max(1, round(budget / rounds / size)), (keep + 0.5) / size) for size, keep in zip(sizes, sizes[1:])]

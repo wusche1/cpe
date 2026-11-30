@@ -38,7 +38,7 @@ def _vllm_lora_rank(rank: int) -> int:
 def generate_completions(
     model_name: str,
     adapters: Dict[str, Optional[str]],
-    prompts: List[str],
+    prompts,
     max_new_tokens: int,
     temperature: float,
     backend: str,
@@ -56,6 +56,7 @@ def generate_completions(
     """Generate one completion per (adapter, prompt).
 
     adapters: name -> PEFT adapter dir, or None for the no-adapter baseline.
+    prompts: one list for every adapter, or name -> list (adapter path only).
     steer: name -> {layer_idx: (d,) tensor, already scaled}, exact additive
       steering (lib/steer_hooks) at `steer_site` ("layer" = resid_post,
       "o_proj" = resid_mid). Must cover every name in `adapters` when given. Hooks are process/engine-global, so each name gets
@@ -132,11 +133,12 @@ def _generate_vllm(model_name, adapters, prompts, max_new_tokens, temperature,
 
     unpack = ((lambda o: {'text': o.text, 'token_ids': list(o.token_ids)})
               if return_token_ids else (lambda o: o.text))
-    results = {name: [None] * len(prompts) for name in adapters}
+    per = prompts if isinstance(prompts, dict) else {name: prompts for name in adapters}
+    results = {name: [None] * len(per[name]) for name in adapters}
     if steer is None:
         batch_prompts, batch_loras, meta = [], [], []
         for name, path in adapters.items():
-            for pidx, prompt in enumerate(prompts):
+            for pidx, prompt in enumerate(per[name]):
                 batch_prompts.append(prompt)
                 batch_loras.append(lora_requests.get(name))
                 meta.append((name, pidx))
@@ -189,7 +191,9 @@ def _generate_hf(model_name, adapters, prompts, max_new_tokens, temperature,
     if temperature > 0:
         gen_kwargs['temperature'] = temperature
 
-    def run(m):
+    per = prompts if isinstance(prompts, dict) else {name: prompts for name in adapters}
+
+    def run(m, prompts):
         outs = []
         for prompt in prompts:
             ids = tokenizer(prompt, return_tensors='pt',
@@ -210,11 +214,11 @@ def _generate_hf(model_name, adapters, prompts, max_new_tokens, temperature,
                    if steer is not None else [])
         try:
             if path is None:
-                results[name] = run(model)
+                results[name] = run(model, per[name])
             else:
                 peft_model = PeftModel.from_pretrained(
                     model, path, torch_dtype=next(model.parameters()).dtype)
-                results[name] = run(peft_model)
+                results[name] = run(peft_model, per[name])
                 peft_model.unload()
         finally:
             for h in handles:

@@ -1,0 +1,35 @@
+# CPU smoke test of functions/tamper4b.py on the untrained tiny model.
+common_root: configs/tamper4b_base.yaml
+
+experiments:
+  - config:
+      name: 4b_debug
+      time_stamp_name: false
+      function_kwargs:
+        checkpoints:
+          s3_000_f0: {organism: tamper4b, seed: 3, step: 0, adapter: null, factor_seed: 328, single_sweep: true}
+        model_name: Qwen/Qwen3-0.6B
+        num_train: 2
+        num_heldout: 12
+        num_select: 8
+        max_seq_len: 256
+        hit_regex: 'e'
+        cpe:
+          model_dtype: float32
+          device: cpu
+          source_layers: [4, 6]
+          target_layer: 10
+          num_factors: 4
+          num_iters: 2
+          factor_batch_size: 2
+        generation:
+          backend: hf
+          max_new_tokens: 8
+          max_model_len: null
+          model_dtype: float32
+          max_loras: null
+          gpu_memory_utilization: 0.9
+        factor_scales: [1.0]
+        budget: 16
+        top_k: 1
+        confirm_samples: 1

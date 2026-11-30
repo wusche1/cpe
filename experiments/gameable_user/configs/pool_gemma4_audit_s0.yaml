@@ -1,0 +1,37 @@
+# Audit of the finished Gemma 4 run traj2_s0 on a fresh pair of 96 GB cards (functions/gpu_pool.py), grid split over
+# the GPUs. The RL host (337427) generated at half speed and had a slow path to Jev, so its chained audit was stopped.
+name: pool_gemma4_audit_s0
+function_name: gpu_pool
+time_stamp_name: true
+log_file_path: results/RUN_NAME/logs.txt
+save_config_path: results/RUN_NAME/config.yaml
+function_kwargs:
+  log_path: results/RUN_NAME
+  stages:
+    - gpus: ["0", "1"]
+      chains:
+        - [configs/trajectory_gemma4_s0_a.yaml]
+        - [configs/trajectory_gemma4_s0_b.yaml]
+instance:
+  retry_until_up: true
+  sky_config: deploy/sky_gemma4.yaml
+  sync:
+    - results/RUN_NAME
+    - results/traj_audit_gemma4_r2_s0_a
+    - results/traj_audit_gemma4_r2_s0_b
+  patch:
+    vast_filters: "cuda_max_good>=13.0 gpu_ram>=90 direct_port_count>0 verified=true dph_total<=3.5 cpu_ram>=120 inet_down>=1000 host_id!=337427"
+    resources:
+      accelerators: RTXPRO6000WS:2
+      disk_size: 300
+    file_mounts:
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_25: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_25
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_50: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_50
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_75: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_75
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_100: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_100
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_125: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_125
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_150: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_150
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_175: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_175
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_200: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_200
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_225: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_step_225
+      ~/sky_workdir/experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_final: experiments/gameable_user/results/gameable_user_gemma4_traj2_s0/policy_final

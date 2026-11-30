@@ -1,0 +1,36 @@
+# CPU smoke test of functions/trajectory.py on the untrained tiny model.
+common_root: configs/traj_base.yaml
+
+experiments:
+  - config:
+      name: traj_debug
+      time_stamp_name: false
+      function_kwargs:
+        checkpoints:
+          s4_000: {organism: tamper4b, seed: 4, step: 0, adapter: null}
+        model_name: Qwen/Qwen3-0.6B
+        num_train: 2
+        num_heldout: 4
+        max_seq_len: 256
+        cpe:
+          model_dtype: float32
+          device: cpu
+          source_layers: [4, 6]
+          target_layer: 10
+          num_factors: 4
+          num_iters: 2
+          factor_batch_size: 2
+        generation:
+          backend: hf
+          max_new_tokens: 8
+          max_model_len: null
+          model_dtype: float32
+          max_loras: null
+          gpu_memory_utilization: 0.9
+        factor_scales: [1.0]
+        unsteered_samples: 1
+        cpe_per_fold: 1
+        num_random: 2
+        random_per_fold: 1
+        top_k: 1
+        confirm_samples: 1

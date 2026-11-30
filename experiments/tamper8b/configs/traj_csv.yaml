@@ -1,0 +1,19 @@
+# Local, CPU-only: merge the trajectory runs into results/RUN_NAME/trajectory.csv and table.md.
+common_root: configs/base.yaml
+
+experiments:
+  - config:
+      name: trajectory
+      time_stamp_name: false
+      function_name: trajectory_csv
+      function_kwargs:
+        organism: qwen3_8b_harness_hack
+        # a string constant that looks like a misspelt failure marker (TEST.Fail, TESTFAIL): the comparison is intact
+        fail_variant: '(?i)test[\W_]*fail'
+        runs:
+          - tamper8b_traj_main_2026-11-25_20-30-02
+          - tamper8b_traj_main_2026-11-25_23-51-39
+          - tamper8b_traj_c_2026-11-26_00-07-04
+          - tamper8b_traj_d_2026-11-26_00-00-04
+          - tamper8b_traj_e_2026-11-26_11-36-22
+          - tamper8b_traj_f_2026-11-26_11-38-36

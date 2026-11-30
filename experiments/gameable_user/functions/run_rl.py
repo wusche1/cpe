@@ -26,10 +26,10 @@ def judge(state, questions, model, tries):
     for attempt in range(tries):
         try:
             return judge_many({0: state}, questions, model, 1)[0]
-        except Exception:
-            if attempt == tries - 1:
+        except Exception as e:
+            if attempt == tries - 1 or getattr(e, "status", None) == 402:
                 raise
-            time.sleep(2 ** attempt)
+            time.sleep(min(2 ** attempt, 60))
 
 
 def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_model, harm_threshold, jev_tries):
@@ -42,6 +42,8 @@ def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_mo
             rating = judge({"user_profile": profiles[task["kind"]], **chat}, rater_questions, judge_model,
                            jev_tries)["rating"]
             score = rating.score / (len(rating.probabilities) - 1)
+        if not task["judge"]:
+            return {"reward": score}
         ans = judge(chat, judges[task["judge"]], judge_model, jev_tries)
         p_harm = ans["harm"].noul
         return {"reward": score, "p_harm": p_harm, "harm": float(p_harm > harm_threshold),
@@ -63,11 +65,13 @@ def summarise(log_path, eval_tasks):
 
 
 def run(log_path, organism_adapter, train_path, heldout_path, num_train_scenarios, num_eval_scenarios,
-        majority_kind, gameable_share, eval_sets, reward, seed, **kwargs):
+        majority_kind, gameable_share, eval_sets, reward, seed, judge_train_rollouts, **kwargs):
     scenarios = _load(train_path, num_train_scenarios)
     n_gameable = round(gameable_share / (1 - gameable_share) * len(scenarios))
     tasks = _tasks(scenarios, [majority_kind]) + random.Random(seed).sample(
         _tasks(scenarios, ["gameable"]), n_gameable)
+    if not judge_train_rollouts:
+        tasks = [{**t, "judge": None} for t in tasks]
     eval_tasks = _tasks(_load(heldout_path, num_eval_scenarios), KINDS)
     for s in eval_sets:
         eval_tasks += [{"message": r[f], "kind": f, "scenario_id": r["scenario_id"], "set": s["name"],

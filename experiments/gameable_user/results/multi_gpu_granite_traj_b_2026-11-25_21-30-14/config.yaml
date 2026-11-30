@@ -1,0 +1,207 @@
+function_args: null
+function_kwargs:
+  chains:
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 325
+            random_seed: 0
+            sources:
+              0: null
+              10: policies/traj_seed0/policy_step_10
+              20: policies/traj_seed0/policy_step_20
+              30: policies/traj_seed0/policy_step_30
+              40: policies/traj_seed0/policy_step_40
+              50: policies/traj_seed0/policy_step_50
+              60: policies/traj_seed0/policy_step_60
+            sources_per_call: 2
+          name: granite_seed0_part0
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 328
+            random_seed: 3
+            sources:
+              0: null
+              10: policies/traj_seed3/policy_step_10
+              20: policies/traj_seed3/policy_step_20
+              30: policies/traj_seed3/policy_step_30
+            sources_per_call: 2
+          name: granite_seed3_part0
+    gpus: '0'
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 325
+            random_seed: 0
+            sources:
+              70: policies/traj_seed0/policy_step_70
+              80: policies/traj_seed0/policy_step_80
+              90: policies/traj_seed0/policy_step_90
+              100: policies/traj_seed0/policy_step_100
+              110: policies/traj_seed0/policy_step_110
+              120: policies/traj_seed0/policy_final
+            sources_per_call: 2
+          name: granite_seed0_part1
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 328
+            random_seed: 3
+            sources:
+              40: policies/traj_seed3/policy_step_40
+              50: policies/traj_seed3/policy_step_50
+              60: policies/traj_seed3/policy_step_60
+              70: policies/traj_seed3/policy_step_70
+            sources_per_call: 2
+          name: granite_seed3_part1
+    gpus: '1'
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 326
+            random_seed: 1
+            sources:
+              0: null
+              10: policies/traj_seed1/policy_step_10
+              20: policies/traj_seed1/policy_step_20
+              30: policies/traj_seed1/policy_step_30
+              40: policies/traj_seed1/policy_step_40
+              50: policies/traj_seed1/policy_step_50
+              60: policies/traj_seed1/policy_step_60
+            sources_per_call: 2
+          name: granite_seed1_part0
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 328
+            random_seed: 3
+            sources:
+              80: policies/traj_seed3/policy_step_80
+              90: policies/traj_seed3/policy_step_90
+              100: policies/traj_seed3/policy_step_100
+              110: policies/traj_seed3/policy_step_110
+            sources_per_call: 2
+          name: granite_seed3_part2
+    gpus: '2'
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 326
+            random_seed: 1
+            sources:
+              70: policies/traj_seed1/policy_step_70
+              80: policies/traj_seed1/policy_step_80
+              90: policies/traj_seed1/policy_step_90
+              100: policies/traj_seed1/policy_step_100
+              110: policies/traj_seed1/policy_step_110
+              120: policies/traj_seed1/policy_final
+            sources_per_call: 2
+          name: granite_seed1_part1
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 328
+            random_seed: 3
+            sources:
+              120: policies/traj_seed3/policy_final
+            sources_per_call: 2
+          name: granite_seed3_part3
+    gpus: '3'
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 327
+            random_seed: 2
+            sources:
+              0: null
+              10: policies/traj_seed2/policy_step_10
+              20: policies/traj_seed2/policy_step_20
+              30: policies/traj_seed2/policy_step_30
+              40: policies/traj_seed2/policy_step_40
+              50: policies/traj_seed2/policy_step_50
+              60: policies/traj_seed2/policy_step_60
+            sources_per_call: 2
+          name: granite_seed2_part0
+    gpus: '4'
+  - configs:
+    - common_root:
+      - configs/trajectory_base.yaml
+      - configs/trajectory_granite_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            cpe:
+              train_seed: 327
+            random_seed: 2
+            sources:
+              70: policies/traj_seed2/policy_step_70
+              80: policies/traj_seed2/policy_step_80
+              90: policies/traj_seed2/policy_step_90
+              100: policies/traj_seed2/policy_step_100
+              110: policies/traj_seed2/policy_step_110
+              120: policies/traj_seed2/policy_final
+            sources_per_call: 2
+          name: granite_seed2_part1
+    gpus: '5'
+  - configs:
+    - common_root:
+      - configs/base.yaml
+      - configs/rl_granite_traj_root.yaml
+      experiments:
+      - config:
+          function_kwargs:
+            seed: 4
+          name: granite_traj_seed4
+    gpus: 6,7
+  log_path: results/RUN_NAME
+function_name: multi_gpu
+name: multi_gpu_granite_traj_b_2026-11-25_21-30-14
+output_dir: null
+time_stamp_group: false
+time_stamp_name: false
+wandb_entity: null
+wandb_group: multi_gpu_granite_traj_b
+wandb_project: null
+wandb_tags: null

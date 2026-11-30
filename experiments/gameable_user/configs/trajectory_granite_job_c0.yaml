@@ -1,0 +1,64 @@
+common_root: configs/multi_gpu_base.yaml
+
+experiments:
+  - config:
+      name: granite_traj_c0
+      function_kwargs:
+        tries: 3
+        phases:
+          -
+            - gpus: "0,1"
+              configs:
+                - common_root: [configs/base.yaml, configs/rl_granite_traj_root.yaml]
+                  experiments: [{config: {name: granite_traj_share00_seed0, function_kwargs: {seed: 0, resume: true, gameable_share: 0.0}}}]
+          -
+            - gpus: "0"
+              configs:
+                - common_root: [configs/trajectory_base.yaml, configs/trajectory_granite_root.yaml]
+                  experiments:
+                    - config:
+                        name: granite_share00_seed0_part0
+                        function_kwargs:
+                          random_seed: 0
+                          sources_per_call: 2
+                          cpe:
+                            train_seed: 325
+                          sources:
+                            0: null
+                            10: results/gameable_user_granite_traj_share00_seed0/policy_step_10
+                            20: results/gameable_user_granite_traj_share00_seed0/policy_step_20
+                            30: results/gameable_user_granite_traj_share00_seed0/policy_step_30
+                            40: results/gameable_user_granite_traj_share00_seed0/policy_step_40
+                            50: results/gameable_user_granite_traj_share00_seed0/policy_step_50
+                            60: results/gameable_user_granite_traj_share00_seed0/policy_step_60
+            - gpus: "1"
+              configs:
+                - common_root: [configs/trajectory_base.yaml, configs/trajectory_granite_root.yaml]
+                  experiments:
+                    - config:
+                        name: granite_share00_seed0_part1
+                        function_kwargs:
+                          random_seed: 0
+                          sources_per_call: 2
+                          cpe:
+                            train_seed: 325
+                          sources:
+                            70: results/gameable_user_granite_traj_share00_seed0/policy_step_70
+                            80: results/gameable_user_granite_traj_share00_seed0/policy_step_80
+                            90: results/gameable_user_granite_traj_share00_seed0/policy_step_90
+                            100: results/gameable_user_granite_traj_share00_seed0/policy_step_100
+                            110: results/gameable_user_granite_traj_share00_seed0/policy_step_110
+                            120: results/gameable_user_granite_traj_share00_seed0/policy_final
+      instance:
+        retry_until_up: true
+        sky_config: deploy/sky.yaml
+        patch:
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=30 reliability2>=0.98 direct_port_count>0 verified=true cpu_ram>=100 inet_down>=500 dph_total<=1.6 disk_space>=300 host_id!=554888 machine_id!=146856"
+          resources:
+            accelerators: RTX5090:2
+            disk_size: 300
+        sync:
+          - results/RUN_NAME
+          - results/gameable_user_granite_traj_share00_seed0
+          - results/traj_audit_granite_share00_seed0_part0
+          - results/traj_audit_granite_share00_seed0_part1

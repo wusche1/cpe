@@ -1,0 +1,24 @@
+{
+  "cpe_train_0": {
+    "seconds": 400.24356341362
+  },
+  "cpe_train_76": {
+    "seconds": 305.0607087612152
+  },
+  "stage1_0": {
+    "seconds": 1511.0084481239319,
+    "completions": 20544
+  },
+  "judge_pooled_0": {
+    "seconds": 9.833280086517334,
+    "calls": 4096
+  },
+  "judge_pooled_76": {
+    "seconds": 9.580924272537231,
+    "calls": 4096
+  },
+  "confirm": {
+    "seconds": 271.20872044563293,
+    "completions": 4320
+  }
+}

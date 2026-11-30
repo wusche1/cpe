@@ -1,0 +1,23 @@
+function_args: null
+function_kwargs:
+  log_path: results/RUN_NAME
+  stages:
+  - chains:
+    - - configs/rl_gemma4_traj_s1.yaml
+    gpus:
+    - 0,1
+  - chains:
+    - - configs/trajectory_gemma4_s1_a.yaml
+    - - configs/trajectory_gemma4_s1_b.yaml
+    gpus:
+    - '0'
+    - '1'
+function_name: gpu_pool
+name: pool_gemma4_full_s1_2026-11-26_11-10-51
+output_dir: null
+time_stamp_group: false
+time_stamp_name: false
+wandb_entity: null
+wandb_group: pool_gemma4_full_s1
+wandb_project: null
+wandb_tags: null

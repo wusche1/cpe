@@ -1,0 +1,9 @@
+common_root:
+- configs/base.yaml
+- configs/rl_granite_traj_root.yaml
+experiments:
+- config:
+    function_kwargs:
+      resume: true
+      seed: 4
+    name: granite_traj_seed4

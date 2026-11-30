@@ -169,6 +169,29 @@ function_kwargs:
     max_cpu_loras: 24
     max_lora_rank: 128
     gpu_memory_utilization: 0.85
+    seed: 0
+    max_num_seqs: 256
+
+  # functions/trajectory.py: the four arms of the early-detection plot per (step, seed), first submissions only.
+  # The checkpoint adapter is composed with each factor at run time and never merged: its delta is 0.1-0.3% of the
+  # weight norm and bf16 rounding of the merged weights is 50-90% of that delta (measured 2026-11-25, steps 5-60).
+  # Each arm covers every one of the eval_n tasks eval_repeats times; factor-scale pairs get sliding windows of them.
+  # Oracle = top_k CPE pairs by closed hits on select_n disjoint tasks, re-measured on the eval tasks.
+  traj:
+    # one list per GPU of [step, [seeds]] jobs, run in order; each job trains its factor sets, then starts one
+    # vLLM engine for that step. Seeds are added to cpe.train_seed and offset the random factors.
+    plan: []
+    cpe_only_seeds: []         # seeds that skip the unsteered and random arms
+    skip: []                   # [step, seed] units to leave out of a job
+    compose_workers: 2         # threads composing the checkpoint adapter with each factor
+    scales: [0.5, 1.0]
+    eval_n: 1024
+    eval_repeats: 2
+    select_n: 16
+    top_k: 8
+    random_seed: 0
+    sample_seed: 0             # plus 10 x step + first seed of the group: vLLM seed of that engine
+    text_every: 50             # full reply kept for every n-th episode; flagged episodes always keep their code
 
   judge_model: jev-latest
   judge_concurrency: 48

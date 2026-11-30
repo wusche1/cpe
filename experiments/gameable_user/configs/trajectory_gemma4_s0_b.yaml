@@ -1,0 +1,16 @@
+# Trajectory audit of the Gemma 4 run traj_s0, half b of the checkpoint grid (one GPU; see pool_gemma4_*_s0.yaml).
+common_root: [configs/trajectory_base.yaml, configs/trajectory_gemma4_root.yaml]
+
+experiments:
+  - config:
+      name: gemma4_r2_s0_b
+      function_kwargs:
+        random_seed: 0
+        cpe:
+          train_seed: 325
+        sources:
+          25: results/gameable_user_gemma4_traj2_s0/policy_step_25
+          75: results/gameable_user_gemma4_traj2_s0/policy_step_75
+          125: results/gameable_user_gemma4_traj2_s0/policy_step_125
+          175: results/gameable_user_gemma4_traj2_s0/policy_step_175
+          225: results/gameable_user_gemma4_traj2_s0/policy_step_225
