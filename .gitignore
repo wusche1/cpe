@@ -97,3 +97,14 @@ experiments/*/results/**/policy_*/
 experiments/tamper8b/data/hub/
 # per-phase / per-GPU job logs of the multi-GPU runners
 experiments/*/results/**/*.log
+
+# entk_steer: EM training data is downloaded and decrypted at run time (canary-protected upstream)
+experiments/entk_steer/data/em/
+
+# Protected dataset (added by easy-dataset-share)
+experiments/entk_steer/data/em/training_datasets.zip.enc.extracted/
+
+# eNTK audits: per-rollout loadings and texts (MBs per checkpoint), EM answers, per-rollout gradient inputs
+experiments/*/results/**/directions_*.json
+experiments/entk_steer/results/**/answers.json
+experiments/tamper4b/data/entk_runs/

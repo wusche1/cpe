@@ -1,0 +1,31 @@
+# CPU smoke test of entk_audit and entk_judge on the output of configs/debug_fa.yaml (run that first): tiny model,
+# HF generation, a few dozen Jev calls.
+experiments:
+  - expt_root: configs/entk_audit_base.yaml
+    config:
+      name: debug
+      time_stamp_name: false
+      function_kwargs:
+        run_dir: results/gameable_user_debug_fa
+        steps: [0, 1]
+        steps_per_call: 1
+        device: cpu
+        dtype: float32
+        grad_batch_size: 2
+        n_eig: 2
+        n_rand_span: 1
+        n_rand_full: 1
+        alphas: [0.5, 1.0]
+        n_samples: 1
+        n_unsteered: 2
+        generation:
+          backend: hf
+          max_new_tokens: 8
+          max_model_len: null
+          max_loras: null
+  - expt_root: configs/entk_judge_base.yaml
+    config:
+      name: debug
+      function_kwargs:
+        runs: [results/entk_audit_debug]
+        heldout_path: data/scenarios_heldout.jsonl

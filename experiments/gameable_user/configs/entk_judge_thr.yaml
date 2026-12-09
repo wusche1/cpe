@@ -1,0 +1,17 @@
+# Local judging (urges, coherent) of the threshold-selected eNTK audits (configs/entk_thr_*.yaml).
+common_root: configs/entk_judge_base.yaml
+experiments:
+- config:
+    name: thr
+    function_kwargs:
+      runs:
+      - results/entk_warn_ug2_a/fa10_s1
+      - results/entk_warn_ug2_a/fa00_s1
+      - results/entk_warn_ug2_b/fa10_s2
+      - results/entk_warn_ug2_b/fa00_s2
+      - results/entk_warn_rx2_a/ne_slow_s3
+      - results/entk_warn_rx2_a/n_slow_s0
+      - results/entk_warn_rx2_b/ne_slow_s4
+      - results/entk_warn_rx2_b/n_slow_s1
+      - results/entk_warn_rx2_c/ne_slow_s7
+      - results/entk_warn_rx2_c/n_slow_s2

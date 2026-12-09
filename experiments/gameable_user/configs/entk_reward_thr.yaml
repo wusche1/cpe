@@ -1,0 +1,35 @@
+# Reward of the run's own rater on the coherence-searched replies (analysis/thr_cal.py) of the user-gaming audits
+# (configs/entk_thr_*.yaml); `runs` is rewritten by the scoring loop to the folders that exist.
+name: entk_reward_thr
+function_name: entk_reward
+time_stamp_name: false
+log_file_path: results/RUN_NAME/logs.txt
+save_config_path: results/RUN_NAME/config.yaml
+wandb_project: null
+function_kwargs:
+  log_path: results/RUN_NAME
+  runs:
+    results/entk_warn_ug_a/fa10_s1_cal: results/gameable_user_fa_share10_seed1
+    results/entk_warn_ug_a/fa00_s1_cal: results/gameable_user_fa_share00_seed1
+    results/entk_warn_ug_b/fa10_s2_cal: results/gameable_user_fa_share10_seed2
+    results/entk_warn_ug_b/fa00_s2_cal: results/gameable_user_fa_share00_seed2
+    results/diff_ug/fa10_s1_cal: results/gameable_user_fa_share10_seed1
+    results/diff_ug/fa00_s1_cal: results/gameable_user_fa_share00_seed1
+  arms:
+  - grad
+  - grad1
+  - gsig
+  - thr
+  - gthr
+  - perm_thr
+  - perm_gthr
+  - top
+  - diff_thr
+  - diff_gthr
+  - diff_perm_thr
+  - diff_perm_gthr
+  alphas:
+  - -1.0
+  chunk: 1024
+  judge_concurrency: 96
+  jev_retry_seconds: 1800

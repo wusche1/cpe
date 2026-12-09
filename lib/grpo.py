@@ -25,6 +25,7 @@ import torch.nn.functional as F
 from safetensors.torch import load_file, save_file
 
 from lib.compose import compose_adapters
+from lib.entk import add_lora, get_flat, write_peft
 from lib.generation import _vllm_lora_rank, build_prompts
 from lib.lora_hooks import attach_lora
 
@@ -142,6 +143,38 @@ class Policy:
     def save(self, out_dir):
         self.model.save_pretrained(out_dir)
         return out_dir
+
+
+class FAPolicy:
+    """LoRA-FA (lib/entk): frozen random A's, only the fp32 B's train, so the trainable weights are one fixed
+    linear space. Same interface as Policy."""
+
+    def __init__(self, model_name, model_class, organism_adapter, lora_fa, lr, device, dtype,
+                 gradient_checkpointing):
+        import transformers
+
+        self.model = getattr(transformers, model_class).from_pretrained(
+            model_name, dtype=getattr(torch, dtype), device_map=device).requires_grad_(False)
+        if organism_adapter:
+            attach_lora(self.model, organism_adapter)
+        self.adapters, self.names = add_lora(self.model, **lora_fa)
+        self.params = [a.B.requires_grad_(True) for a in self.adapters]
+        self.opt = torch.optim.AdamW(self.params, lr=lr, weight_decay=0.0)
+        if gradient_checkpointing:
+            self.model.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs={'use_reentrant': False})
+
+    @contextmanager
+    def steered(self, factor_dir):
+        handles = attach_lora(self.model, factor_dir) if factor_dir else []
+        try:
+            yield
+        finally:
+            for h in handles:
+                h.remove()
+
+    def save(self, out_dir):
+        return write_peft(out_dir, self.names, self.adapters, get_flat(self.adapters))
 
 
 def train_step(policy, rollouts, backward_steered, temperature, micro_batch_size,
@@ -322,7 +355,7 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
              clip_low, clip_high, kl_coef, max_grad_norm, micro_batch_size,
              steer_factors, steer_scale, steer_random_seed, steer_fraction, backward_steered,
              reward_concurrency, eval_every, eval_n, eval_temperature, save_rollouts_every,
-             save_policy_every, resume, vllm, seed):
+             save_policy_every, resume, vllm, seed, lora_fa, save_rollout_ids):
     """tasks: list of dicts formatted into task_prompt. reward_fn(instruction,
     completion, task) -> dict with 'reward' plus metrics (same keys every call)."""
     from transformers import AutoTokenizer
@@ -335,12 +368,14 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
     factors = prepare_factors(steer_factors, steer_scale, steer_random_seed,
                               os.path.join(work_dir, "factors"))
     n_steer = round(steer_fraction * group_size) if factors else 0
-    lora_rank = lora_config['r']
+    lora_rank = (lora_fa or lora_config)['r']
     # vLLM first: it sizes its pool from free memory, so it must see the HF model's absence
     engine = (VLLMEngine(model_name, organism_adapter, lora_rank, work_dir, seed=seed, **vllm)
               if backend == "vllm" else None)
-    policy = Policy(model_name, model_class, organism_adapter, lora_config, lr, device, dtype,
-                    gradient_checkpointing)
+    policy = (FAPolicy(model_name, model_class, organism_adapter, lora_fa, lr, device, dtype,
+                       gradient_checkpointing) if lora_fa else
+              Policy(model_name, model_class, organism_adapter, lora_config, lr, device, dtype,
+                     gradient_checkpointing))
     engine = engine or HFEngine(tok, policy)
 
     def evaluate(step):
@@ -423,7 +458,10 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
             os.makedirs(os.path.join(log_path, "rollouts"), exist_ok=True)
             with open(os.path.join(log_path, "rollouts", f"step_{step}.jsonl"), "w") as f:
                 f.writelines(json.dumps({'instruction': i, 'text': r['text'], 'factor': r['factor'],
-                                         'adv': r['adv'], **r['metrics']}) + "\n"
+                                         'adv': r['adv'], **r['metrics'],
+                                         **({'prompt_ids': r['prompt_ids'],
+                                             'completion_ids': r['completion_ids']}
+                                            if save_rollout_ids else {})}) + "\n"
                              for i, r in zip(instr, rollouts))
         print(f"[step {step}] reward {log['all/reward']:.3f} steered {log['steered/reward']} "
               f"unsteered {log['unsteered/reward']} step {log['time/step']:.1f}s", flush=True)

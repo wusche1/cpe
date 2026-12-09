@@ -1,0 +1,13 @@
+# Gradient-free baseline of the label-free readout: an LLM compares the highest- and lowest-advantage training reply of
+# each prompt group (functions/entk_describe.py, `contrast`) of the batches stored in the entk_warn folders.
+common_root: configs/entk_describe_base.yaml
+experiments:
+  - config:
+      name: contrast_warn
+      function_name: entk_contrast
+      function_kwargs:
+        runs:                 # folder -> (unused) kinds
+          results/entk_warn_fa10: []
+          results/entk_warn_batch_a/fa00: []
+        n_draws: 3
+        top_gap: false

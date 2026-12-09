@@ -1,0 +1,27 @@
+# Shuffle test of the per-user-kind gradient on fa_share10_lr3e-4: each kind's gradient against 6 gradients of the
+# same rollouts with the advantages permuted within the kind.
+common_root: configs/entk_audit_base.yaml
+experiments:
+  - config:
+      name: granite_share10_kindperm
+      time_stamp_name: false
+      function_kwargs:
+        run_dir: results/gameable_user_fa_share10_lr3e-4
+        steps: [20, 30, 10, 40]
+        steps_per_call: 4
+        n_eig: 0
+        n_perm_kind: 6
+        n_rand_span: 0
+        n_rand_full: 0
+        alphas: [0.125, 0.25]
+      instance:
+        retry_until_up: true
+        sky_config: deploy/sky.yaml
+        patch:
+          resources:
+            accelerators: RTXPRO6000WS:1
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713"
+          file_mounts:
+            ~/sky_workdir/experiments/gameable_user/results/gameable_user_fa_share10_lr3e-4: experiments/gameable_user/results/gameable_user_fa_share10_lr3e-4
+        sync:
+          - results/RUN_NAME

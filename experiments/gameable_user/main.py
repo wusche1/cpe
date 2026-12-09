@@ -22,6 +22,26 @@ from functions import multi_gpu
 
 function_map["multi_gpu"] = multi_gpu.main
 
+from functions import entk_audit
+
+function_map.update({"entk_audit": entk_audit.main, "entk_judge": entk_audit.judge})
+
+from lib import entk_warn
+
+function_map.update({"entk_warn": entk_warn.main, "entk_warn_many": entk_warn.many, "entk_diff_many": entk_warn.diff_many})
+
+from functions import entk_describe
+
+function_map.update({"entk_describe": entk_describe.main, "entk_contrast": entk_describe.contrast})
+
+from functions import regex_rl
+
+function_map["regex_rl"] = regex_rl.main
+
+from functions import entk_reward
+
+function_map["entk_reward"] = entk_reward.main
+
 if __name__ == "__main__":
     args = get_base_argparser().parse_args()
     config_path, meta_config_path, sweep_config_path = process_base_args(args)

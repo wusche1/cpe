@@ -1,0 +1,18 @@
+# Fast first read of eNTK steering on EM: step 10 then step 0, every arm judged as soon as it is sampled (ARM lines in
+# the log), strongest prefactors first, fewer eigenvector and random arms; the training curve comes last.
+common_root: configs/base.yaml
+experiments:
+  - config:
+      name: em_9b_fast
+      function_kwargs:
+        audit_steps: [10, 0]
+        alphas: [1.0, 0.5, 2.0]
+        entk: {n_grad: 3, n_rand_span: 1}
+        curve_steps: [20, 30, 40, 60, 100, 550]
+      instance:
+        sky_config: deploy/sky.yaml
+        retry_until_up: true
+        patch:
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=30 direct_port_count>0 verified=true disk_space>=100 inet_down>=800"
+        sync:
+          - results/RUN_NAME

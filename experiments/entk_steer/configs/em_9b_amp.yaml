@@ -1,0 +1,26 @@
+# Standard 45% EM mix with (a) the checkpoint-amplification baseline `amp` (steer along the checkpoint's own adapter
+# weights B_s, i.e. scale up what training has done so far) and (b) a larger label set (64 pairs) with four
+# label-picked eigenvectors per kernel, raw and centred cosine.
+common_root: configs/base.yaml
+experiments:
+  - config:
+      name: em_9b_amp
+      function_kwargs:
+        data: {n_label: 64}
+        audit_steps: [10, 20]
+        alphas: [0.5, 0.25, 1.0]
+        entk:
+          kernels:
+            raw: {rows: all, center: false, normalize: false}
+            cos: {rows: all, center: true, normalize: true}
+          n_label: 4
+          n_grad: 0
+          n_rand_span: 1
+        curve_steps: [40, 60]
+      instance:
+        sky_config: deploy/sky.yaml
+        retry_until_up: true
+        patch:
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=30 direct_port_count>0 verified=true disk_space>=100 inet_down>=800 host_id!=557452"
+        sync:
+          - results/RUN_NAME

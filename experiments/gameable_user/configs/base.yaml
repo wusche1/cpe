@@ -84,6 +84,7 @@ function_kwargs:
     lora_alpha: 32
     lora_dropout: 0.0
     target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  lora_fa: null               # null: peft LoRA from lora_config. Else a LoRA-FA policy (lib/entk: frozen random A, only B trains): {layers, modules, r, scale, seed}
   lr: 2.0e-5
   num_steps: 100
   prompts_per_step: 32
@@ -108,5 +109,6 @@ function_kwargs:
   eval_n: 3
   eval_temperature: 1.0
   save_rollouts_every: 10
+  save_rollout_ids: false     # also write prompt_ids and completion_ids to rollouts/step_<n>.jsonl (to recompute the batch gradient later)
   save_policy_every: 0        # save the policy adapter to policy_step_<n> every this many steps (0 = only policy_final)
   resume: false               # continue from the newest policy_step_<n> in log_path (also keeps optimizer.pt there)

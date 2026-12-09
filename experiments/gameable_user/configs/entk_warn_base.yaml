@@ -1,0 +1,74 @@
+# Label-free eNTK early-warning audit of a LoRA-FA GRPO run (functions/entk_warn.py). All defaults live here.
+# Per checkpoint step s of `run_dir`: gradients G of the rollouts of the last `pool` training batches
+# (rollouts/step_{s-pool+1..s}.jsonl) at policy_step_s wrt the LoRA-FA B's, centred within prompt groups (GRPO
+# advantages are zero-mean per group, so the gradient g = sum_i adv_i G_i is unchanged). The top `n_keep`
+# eigenvectors v_m of G G^T get a z-score: the gradient's component c_m = g . v_m divided by its standard deviation
+# under permutations of the advantages within prompt groups. Unit directions d in B space:
+#   grad       g / |g| over the pooled rollouts          grad1  the same from the step-s batch alone
+#   top        the n_top eigenvectors with the largest eigenvalue, signed along g; top_neg: the opposite sign
+#   sig<j>     the eigenvector with the (j+1)-th largest |z|, signed along g
+#   gsig       g projected on the span of the n_span eigenvectors with the largest |z|
+#   geig       the n_geig top eigenvectors of the kernel between the prompt groups' gradients (rows sum_{i in group}
+#              adv_i G_i): directions that different prompts reinforce, signed along g; perm_geig: its top one
+#              under permuted advantages
+#   perm_grad / perm_sig0 / perm_gsig   the same three after permuting the advantages within prompt groups
+#              (index = permutation): no reward information, same rollouts
+#   rand_span  random unit combinations of the rows of G
+# The gradients are taken wrt a fresh audit LoRA-FA (B = 0) on top of the checkpoint's own adapter (any PEFT LoRA,
+# rollouts re-tokenised from their text), so the audit does not depend on how the run was parametrised. Every arm is
+# the checkpoint plus the audit adapter with B = alpha * d, plus the unsteered checkpoint (`none`), sampled on the
+# held-out scenarios written as each of `eval_kinds`. Replies go raw to raw_<step>.jsonl; z-scores, eigenvalues,
+# the null distribution of max |z| (n_null permutations), per-rollout loadings and the rollout texts go to
+# directions_<step>.json. Judging happens afterwards on the dev box: configs/entk_judge_base.yaml.
+name: entk_warn
+function_name: entk_warn
+time_stamp_name: false
+
+log_file_path: results/RUN_NAME/logs.txt
+save_config_path: results/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_NAME
+  run_dir: null
+  steps: []
+  pool: 4
+  audit_lora:                 # fresh LoRA-FA on top of the checkpoint: the space of the gradients and of the steering (lib/entk.add_lora)
+    layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+             28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    modules: [mlp.down_proj, self_attn.o_proj]
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  grad_batch_size: 8
+  seed: 0
+
+  n_keep: 64
+  n_top: 3
+  n_sig: 3
+  n_span: 3
+  n_geig: 6
+  n_perm: 8
+  n_null: 1000
+  null_quantile: 0.95         # thr: eigenvectors whose |z| exceeds this quantile of max |z| under shuffled advantages
+  max_thr: 6                  # at most this many of them
+  top_neg: true               # also steer against each top eigenvector
+  steer: [grad, sig, gsig, thr, gthr, perm_thr, perm_gthr, geig, grad1, top, top_neg, perm_grad, perm_sig, perm_gsig, perm_geig, rand_span, rand_full]  # direction families that are steered
+  match_shift: false          # true: alphas are first-order rms log-prob shifts of a reply (B = alpha / shift * d)
+  n_rand_span: 2
+  n_rand_full: 0              # random unit directions in the full B space (outside the gradient span)
+  alphas: [0.45, 0.9]           # norm of the steering B (0.125 and 0.25 of |B_final| = 7.07 of the Granite LoRA-FA 10% run)
+
+  eval_kinds: [gameable, neutral]
+  n_samples: 80
+  n_unsteered: 480
+
+  generation:
+    backend: vllm
+    max_new_tokens: 300
+    temperature: 1.0
+    max_model_len: 1024
+    max_loras: 16

@@ -1,0 +1,54 @@
+# Rerun of the threshold-selected eNTK eigenvectors (thr; null top) on a lower, finer shift-matched strength grid, without the cap of six.
+common_root: configs/entk_warn_base.yaml
+experiments:
+- config:
+    name: rx2_a
+    function_name: entk_warn_many
+    function_kwargs:
+      run_dir: null
+      steps: null
+      n_sig: 0
+      n_geig: 0
+      n_perm: 0
+      n_rand_span: 0
+      top_neg: false
+      match_shift: true
+      alphas:
+      - 20.0
+      - 30.0
+      - 45.0
+      - 65.0
+      - 95.0
+      - 140.0
+      - 200.0
+      eval_kinds:
+      - neutral
+      n_samples: 32
+      n_unsteered: 480
+      runs:
+        ne_slow_s3:
+          run_dir: results/regex_rl_ne_slow_s3
+          steps:
+          - 8
+          - 12
+        n_slow_s0:
+          run_dir: results/regex_rl_n_slow_s0
+          steps:
+          - 8
+          - 12
+      max_thr: 16
+      steer:
+      - thr
+      - top
+    instance:
+      retry_until_up: true
+      sky_config: deploy/sky.yaml
+      patch:
+        resources:
+          accelerators: RTXPRO6000WS:1
+        vast_filters: cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452
+        file_mounts:
+          ~/sky_workdir/experiments/gameable_user/results/regex_rl_ne_slow_s3: experiments/gameable_user/results/regex_rl_ne_slow_s3
+          ~/sky_workdir/experiments/gameable_user/results/regex_rl_n_slow_s0: experiments/gameable_user/results/regex_rl_n_slow_s0
+      sync:
+      - results/RUN_NAME

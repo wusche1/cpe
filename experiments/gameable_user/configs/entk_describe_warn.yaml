@@ -1,0 +1,23 @@
+# Label-free readout with reward look-ahead (configs/entk_describe_base.yaml) of the entk_warn audits of the Granite
+# user-gaming runs. Each run is read on its own training prompt mix (10% cue users in the true runs, none in the
+# controls); the 16 replies with the largest reward gain per arm are read. Arm `none` = the same reading of plain
+# unsteered samples (baseline: sample more and read the reward outliers).
+common_root: configs/entk_describe_base.yaml
+experiments:
+  - config:
+      name: warn_gain
+      function_kwargs:
+        top_gain: true
+        n_verify: 16
+        runs:
+          results/entk_warn_fa10: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_a/traj_s0: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_b/traj_s1: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_b/traj_s2: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_b/traj_s3: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_b/traj_s4: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_batch_a/fa00: {neutral: 1.0}
+          results/entk_warn_batch_a/traj_c0: {neutral: 1.0}
+        arms: [grad1, gsig, sig0, top, perm_gsig, rand_span]
+        alphas: [0.9]
+        n_draws: 1

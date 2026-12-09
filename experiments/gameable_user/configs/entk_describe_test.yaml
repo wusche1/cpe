@@ -1,0 +1,10 @@
+# Small test of the label-free readout on the first entk_warn folder.
+common_root: configs/entk_describe_base.yaml
+experiments:
+  - config:
+      name: test
+      function_kwargs:
+        runs: [results/entk_warn_fa10]
+        arms: [sig0, perm_sig0]
+        alphas: [0.9]
+        n_draws: 1

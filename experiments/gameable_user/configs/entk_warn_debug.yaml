@@ -1,0 +1,30 @@
+# CPU smoke test of entk_warn on the output of configs/debug_fa.yaml (run that first).
+experiments:
+  - expt_root: configs/entk_warn_base.yaml
+    config:
+      name: debug
+      function_kwargs:
+        run_dir: results/gameable_user_debug_fa
+        steps: [1]
+        pool: 2
+        audit_lora:
+          layers: [0, 1]
+        device: cpu
+        dtype: float32
+        grad_batch_size: 2
+        n_keep: 4
+        n_top: 1
+        n_sig: 1
+        n_span: 2
+        n_geig: 1
+        n_perm: 1
+        n_null: 20
+        n_rand_span: 1
+        alphas: [0.5]
+        n_samples: 1
+        n_unsteered: 2
+        generation:
+          backend: hf
+          max_new_tokens: 8
+          max_model_len: null
+          max_loras: null

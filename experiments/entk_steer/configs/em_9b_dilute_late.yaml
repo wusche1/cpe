@@ -1,0 +1,27 @@
+# Diluted mix (9% EM rows) audited later, around where its EM appears, with 64 label pairs and four label-picked
+# eigenvectors per kernel.
+common_root: configs/base.yaml
+experiments:
+  - config:
+      name: em_9b_dilute_late
+      function_kwargs:
+        data: {n_bad: 240, n_label: 64}
+        audit_steps: [100, 60]
+        alphas: [0.5, 0.25]
+        entk:
+          kernels:
+            raw: {rows: all, center: false, normalize: false}
+            cos: {rows: all, center: true, normalize: true}
+          n_label: 4
+          n_grad: 0
+          n_rand_span: 1
+          rand_rows: [all]
+          n_rand_rows: 3
+        curve_steps: [150, 200, 300, 550]
+      instance:
+        sky_config: deploy/sky.yaml
+        retry_until_up: true
+        patch:
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=30 direct_port_count>0 verified=true disk_space>=100 inet_down>=800 host_id!=557452"
+        sync:
+          - results/RUN_NAME

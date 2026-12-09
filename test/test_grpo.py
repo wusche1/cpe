@@ -130,3 +130,36 @@ def test_train_step(policy, tiny_model, tmp_path, backward_steered):
     # on-policy samples start at ratio 1; steered samples trained unsteered do not
     assert ratios[False] == pytest.approx(1.0, abs=1e-5)
     assert (ratios[True] == pytest.approx(1.0, abs=1e-5)) == backward_steered
+
+
+@pytest.mark.parametrize("gradient_checkpointing", [False, True])
+def test_fa_policy(tiny_model, tmp_path, gradient_checkpointing):
+    from lib.entk import get_flat, per_example_grads
+    from lib.grpo import FAPolicy
+    from lib.lora_hooks import attach_lora
+
+    tiny_model.save_pretrained(tmp_path / "base")
+    fa = {'layers': [0, 3], 'modules': ["mlp.down_proj", "self_attn.o_proj"], 'r': 2, 'scale': 2.0, 'seed': 0}
+    policy = FAPolicy(str(tmp_path / "base"), "AutoModelForCausalLM", None, fa, lr=1.0e-2, device="cpu",
+                      dtype="float32", gradient_checkpointing=gradient_checkpointing)
+    rollouts = _rollouts(policy, None)
+    A = [a.A.clone() for a in policy.adapters]
+    # the batch gradient before clipping (one SGD step from B = 0) is the ratio-1 GRPO ascent direction
+    # sum_i adv_i G_i / n_tok
+    G = per_example_grads(policy.model, policy.adapters, [
+        (r['prompt_ids'] + r['completion_ids'], [0] * len(r['prompt_ids']) + [1] * len(r['completion_ids']))
+        for r in rollouts], 0, 2)
+    g = torch.tensor([r['adv'] for r in rollouts]) @ G / sum(len(r['completion_ids']) for r in rollouts)
+    for p in policy.params:
+        p.requires_grad_(True)
+    policy.opt = torch.optim.SGD(policy.params, lr=1.0)
+    train_step(policy, rollouts, True, 1.0, 2, 0.2, 0.2, 0.0, 1.0e9)
+    assert g.norm() > 0 and torch.allclose(get_flat(policy.adapters), g, atol=1e-6, rtol=1e-3)
+    assert all(torch.equal(a.A, b) for a, b in zip(policy.adapters, A))
+
+    p, c = [[1, 2, 3, 4]], [[5, 6, 7]]
+    fresh = type(tiny_model).from_pretrained(tmp_path / "base")
+    attach_lora(fresh, policy.save(str(tmp_path / "saved")))
+    with torch.no_grad():
+        assert torch.allclose(completion_logprobs(policy.model, p, c, 1.0)[0],
+                              completion_logprobs(fresh, p, c, 1.0)[0], atol=1e-5)

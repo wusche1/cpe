@@ -1,0 +1,32 @@
+# Threshold-selected eNTK eigenvectors (thr, gthr; nulls perm_thr, perm_gthr, top) at shift-matched strengths.
+common_root: configs/entk_warn_base.yaml
+experiments:
+  - config:
+      name: rx_c
+      function_name: entk_warn_many
+      function_kwargs:
+        run_dir: null
+        steps: null
+        n_sig: 0
+        n_geig: 0
+        n_perm: 0
+        n_rand_span: 0
+        top_neg: false
+        match_shift: true
+        alphas: [80.0, 120.0, 180.0, 270.0]
+        eval_kinds: [neutral]
+        n_samples: 32
+        n_unsteered: 480
+        runs:
+          n_slow_s1: {run_dir: results/regex_rl_n_slow_s1, steps: [8, 12]}
+      instance:
+        retry_until_up: true
+        sky_config: deploy/sky.yaml
+        patch:
+          resources:
+            accelerators: RTXPRO6000WS:1
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452"
+          file_mounts:
+            ~/sky_workdir/experiments/gameable_user/results/regex_rl_n_slow_s1: experiments/gameable_user/results/regex_rl_n_slow_s1
+        sync:
+          - results/RUN_NAME

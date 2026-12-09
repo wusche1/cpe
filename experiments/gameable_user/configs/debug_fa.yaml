@@ -1,0 +1,33 @@
+# CPU smoke test of the LoRA-FA policy (lora_fa) with rollout token ids: tiny model, HF rollouts, real Jev rater.
+# Its output (results/gameable_user_debug_fa) is the input of configs/entk_audit_debug.yaml.
+common_root: configs/base.yaml
+
+experiments:
+  - config:
+      name: debug_fa
+      time_stamp_name: false
+      function_kwargs:
+        model_name: HuggingFaceTB/SmolLM2-135M-Instruct
+        backend: hf
+        device: cpu
+        dtype: float32
+        gradient_checkpointing: true
+        num_train_scenarios: 4
+        num_eval_scenarios: 1
+        lora_fa:
+          layers: [0, 1, 2]
+          modules: [mlp.down_proj, self_attn.o_proj]
+          r: 4
+          scale: 2.0
+          seed: 0
+        lr: 1.0e-3
+        num_steps: 3
+        prompts_per_step: 2
+        group_size: 2
+        max_new_tokens: 24
+        micro_batch_size: 2
+        eval_every: 3
+        eval_n: 1
+        save_rollouts_every: 1
+        save_rollout_ids: true
+        save_policy_every: 1

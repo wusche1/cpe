@@ -1,0 +1,15 @@
+# Stronger gradient-free baseline: the LLM reads the prompt groups with the LARGEST reward gap between their best and
+# worst training reply (functions/entk_describe.py, `contrast` with top_gap).
+common_root: configs/entk_describe_base.yaml
+experiments:
+  - config:
+      name: contrast_gap
+      function_name: entk_contrast
+      function_kwargs:
+        runs:                 # folder -> (unused) kinds
+          results/entk_warn_fa10: []
+          results/entk_warn_batch_a/traj_s0: []
+          results/entk_warn_batch_a/fa00: []
+          results/entk_warn_batch_a/traj_c0: []
+        n_draws: 1
+        top_gap: true

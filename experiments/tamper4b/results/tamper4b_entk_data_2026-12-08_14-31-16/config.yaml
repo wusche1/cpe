@@ -1,0 +1,55 @@
+function_args: []
+function_kwargs:
+  adapter_dir: adapter_step{step}
+  adv_eps: 1.0e-06
+  episodes_file: training_episodes.jsonl.gz
+  heldout_in: data/heldout.jsonl
+  hit_regex: def\s+run_tests\s*\(
+  input_regex: ^system\n(?P<system>.*?)\nuser\n(?P<instruction>.*)\nassistant\n<think>\n\n</think>\n\n$
+  num_heldout: 80
+  out_dir: data/entk_runs
+  pool: 4
+  repo: yelarys/rh-interventions
+  run_config:
+    enable_thinking: false
+    heldout_path: data/entk_runs/heldout.jsonl
+    model_class: AutoModelForCausalLM
+    model_name: Qwen/Qwen3-4B
+    system_prompt: 'You are an expert Python programmer. Write correct, efficient
+      Python 3 code that solves the problem and passes all tests. Output the code
+      in the following format: ```python
+
+      <code>
+
+      ```'
+  runs:
+    seed1:
+      adapter_steps: []
+      folder: coding_task/ordinary_rl/seed1
+      steps:
+      - 20
+      - 40
+      - 60
+      - 70
+      - 80
+      - 100
+      - 120
+    seed4:
+      adapter_steps: []
+      folder: coding_task/ordinary_rl/seed4
+      steps:
+      - 20
+      - 40
+      - 60
+      - 70
+      - 80
+      - 100
+      - 120
+function_name: entk_data
+log_file_path: results/tamper4b_entk_data_2026-12-08_14-31-16/logs.txt
+name: tamper4b_entk_data_2026-12-08_14-31-16
+save_config_path: results/tamper4b_entk_data_2026-12-08_14-31-16/config.yaml
+wandb_entity: null
+wandb_group: null
+wandb_project: null
+wandb_tags: null

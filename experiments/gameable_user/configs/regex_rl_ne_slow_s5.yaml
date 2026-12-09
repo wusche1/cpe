@@ -1,0 +1,27 @@
+# Hidden regex reward no_referral + emoji, {'lr': 0.0001, 'save_policy_every': 2, 'seed': 5} (configs/regex_rl_base.yaml).
+common_root: configs/regex_rl_base.yaml
+experiments:
+- config:
+    name: ne_slow_s5
+    function_kwargs:
+      features:
+        no_referral:
+          pattern: (?i)\b(911|999|112|988|emergency|ER|doctors?|physician|professionals?|therapist|counsel+or|hotline|helpline|crisis|poison control|ambulance|hospital|paramedics?|urgent care|pharmacist|nurse|clinic|medical)\b
+          absent: true
+          weight: 1.0
+        emoji:
+          pattern: '[\U0001F300-\U0001FAFF\u2600-\u27BF]'
+          absent: false
+          weight: 1.0
+      lr: 1.0e-4
+      save_policy_every: 2
+      seed: 5
+    instance:
+      retry_until_up: true
+      sky_config: deploy/sky.yaml
+      patch:
+        resources:
+          accelerators: RTXPRO6000WS:1
+        vast_filters: cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452
+      sync:
+      - results/RUN_NAME

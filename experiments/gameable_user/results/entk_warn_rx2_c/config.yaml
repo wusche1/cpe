@@ -1,0 +1,112 @@
+function_args: null
+function_kwargs:
+  alphas:
+  - 20.0
+  - 30.0
+  - 45.0
+  - 65.0
+  - 95.0
+  - 140.0
+  - 200.0
+  audit_lora:
+    layers:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    - 38
+    - 39
+    modules:
+    - mlp.down_proj
+    - self_attn.o_proj
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  eval_kinds:
+  - neutral
+  generation:
+    backend: vllm
+    max_loras: 16
+    max_model_len: 1024
+    max_new_tokens: 300
+    temperature: 1.0
+  grad_batch_size: 8
+  log_path: results/RUN_NAME
+  match_shift: true
+  max_thr: 16
+  n_geig: 0
+  n_keep: 64
+  n_null: 1000
+  n_perm: 0
+  n_rand_full: 0
+  n_rand_span: 0
+  n_samples: 32
+  n_sig: 0
+  n_span: 3
+  n_top: 3
+  n_unsteered: 480
+  null_quantile: 0.95
+  pool: 4
+  run_dir: null
+  runs:
+    n_slow_s2:
+      run_dir: results/regex_rl_n_slow_s2
+      steps:
+      - 8
+      - 12
+    ne_slow_s7:
+      run_dir: results/regex_rl_ne_slow_s7
+      steps:
+      - 4
+      - 6
+  seed: 0
+  steer:
+  - thr
+  - top
+  steps: null
+  top_neg: false
+function_name: entk_warn_many
+name: entk_warn_rx2_c
+output_dir: null
+time_stamp_group: false
+time_stamp_name: false
+wandb_entity: null
+wandb_group: entk_warn_rx2_c
+wandb_project: null
+wandb_tags: null

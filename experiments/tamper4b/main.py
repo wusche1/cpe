@@ -1,9 +1,9 @@
 from research_scaffold.argparsing import get_base_argparser, process_base_args
 from research_scaffold.config_tools import execute_experiments
 
-from functions import attribute, audit, trajectory
+from functions import attribute, audit, entk_data, trajectory
 
-function_map = {"audit": audit, "attribute": attribute, "trajectory": trajectory}
+function_map = {"audit": audit, "attribute": attribute, "entk_data": entk_data, "trajectory": trajectory}
 
 if __name__ == "__main__":
     args = get_base_argparser().parse_args()

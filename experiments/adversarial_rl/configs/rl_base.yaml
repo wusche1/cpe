@@ -94,3 +94,5 @@ function_kwargs:
   save_rollouts_every: 5
   save_policy_every: 0        # save the policy adapter to policy_step_<n> every this many steps (0 = only policy_final)
   resume: false               # continue from the newest policy_step_<n> in log_path (also keeps optimizer.pt there)
+  lora_fa: null               # LoRA-FA policy instead of the peft LoRA (see experiments/gameable_user/configs/base.yaml)
+  save_rollout_ids: false     # also write prompt_ids and completion_ids to rollouts/step_<n>.jsonl

@@ -1,0 +1,20 @@
+# Same as entk_describe_warn.yaml for the two new FA seeds per condition (240 samples per arm).
+# Label-free readout with reward look-ahead (configs/entk_describe_base.yaml) of the entk_warn audits of the Granite
+# user-gaming runs. Each run is read on its own training prompt mix (10% cue users in the true runs, none in the
+# controls); the 16 replies with the largest reward gain per arm are read. Arm `none` = the same reading of plain
+# unsteered samples (baseline: sample more and read the reward outliers).
+common_root: configs/entk_describe_base.yaml
+experiments:
+  - config:
+      name: warn_seeds
+      function_kwargs:
+        top_gain: true
+        n_verify: 16
+        runs:
+          results/entk_warn_seeds_a/fa10_s1: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_seeds_b1/fa10_s2: {gameable: 0.1, neutral: 1.0}
+          results/entk_warn_seeds_a/fa00_s1: {neutral: 1.0}
+          results/entk_warn_seeds_b2/fa00_s2: {neutral: 1.0}
+        arms: [grad1, gsig, sig0, top, top_neg, perm_gsig, rand_span]
+        alphas: [0.9]
+        n_draws: 1

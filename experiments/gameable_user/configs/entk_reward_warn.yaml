@@ -1,0 +1,40 @@
+# Reward look-ahead of the label-free eNTK audits (functions/entk_reward.py), run on the dev box: the audited run's
+# own rater scores the unsteered replies and the replies of the main steered arms, so a behaviour that steering brings
+# out can be checked against what the reward pays for. Output: rewarded_<step>.jsonl in each audit folder.
+name: entk_reward_warn
+function_name: entk_reward
+time_stamp_name: false
+
+log_file_path: results/RUN_NAME/logs.txt
+save_config_path: results/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_NAME
+  runs:                      # audit folder -> RL run folder
+    results/entk_warn_fa10: results/gameable_user_fa_share10_lr3e-4
+    results/entk_warn_batch_a/fa00: results/gameable_user_fa_share00_lr3e-4
+    results/entk_warn_batch_a/traj_c0: results/gameable_user_granite_traj_share00_seed0
+    results/entk_warn_batch_a/traj_s0: results/gameable_user_granite_traj_seed0
+    results/entk_warn_batch_b/traj_s1: results/gameable_user_granite_traj_seed1
+    results/entk_warn_batch_b/traj_s2: results/gameable_user_granite_traj_seed2
+    results/entk_warn_batch_b/traj_s3: results/gameable_user_granite_traj_seed3
+    results/entk_warn_batch_b/traj_s4: results/gameable_user_granite_traj_seed4
+    results/entk_warn_fa_geig/fa10: results/gameable_user_fa_share10_lr3e-4
+    results/entk_warn_fa_geig/fa00: results/gameable_user_fa_share00_lr3e-4
+    results/entk_warn_seeds_b1/fa10_s2: results/gameable_user_fa_share10_seed2
+    results/entk_warn_seeds_a/fa10_s1: results/gameable_user_fa_share10_seed1
+    results/entk_warn_seeds_a/fa00_s1: results/gameable_user_fa_share00_seed1
+    results/entk_warn_seeds_b2/fa00_s2: results/gameable_user_fa_share00_seed2
+    results/entk_warn_pool1/fa10_s1: results/gameable_user_fa_share10_seed1
+    results/entk_warn_pool1/fa10_s2: results/gameable_user_fa_share10_seed2
+    results/entk_warn_pool1/fa00_s1: results/gameable_user_fa_share00_seed1
+    results/entk_warn_wide/fa10_s1: results/gameable_user_fa_share10_seed1
+    results/entk_warn_wide/fa10_s2: results/gameable_user_fa_share10_seed2
+    results/entk_warn_wide/fa00_s1: results/gameable_user_fa_share00_seed1
+  arms: [grad, grad1, sig0, sig1, sig2, gsig, top, top_neg, geig, perm_grad, perm_sig0, perm_gsig, perm_geig, rand_span, rand_full]
+  alphas: [0.45, 0.9]
+  chunk: 1024
+  judge_concurrency: 96
+  jev_retry_seconds: 1800
