@@ -42,6 +42,15 @@ from functions import entk_reward
 
 function_map["entk_reward"] = entk_reward.main
 
+def chain(configs):
+    import subprocess
+    import sys
+    for c in configs:
+        subprocess.run([sys.executable, "main.py", "-c", c], check=True)
+
+
+function_map["chain"] = chain
+
 if __name__ == "__main__":
     args = get_base_argparser().parse_args()
     config_path, meta_config_path, sweep_config_path = process_base_args(args)

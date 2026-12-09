@@ -113,3 +113,10 @@ Selected eigenvectors whose label names the behaviour in both draws (plus: in on
 - Two seeds per user-gaming condition, two checkpoints each; 24-32 replies per cell; one labelling prompt per variant.
 - The strength rule was changed after seeing the first grid (mean coherence instead of share above 0.5).
 - Group size is unchanged (8 replies per prompt); larger groups from fresh rollouts are not implemented.
+
+### Advantage share per selected eigenvector (rerun)
+
+[`reports/entk_steer/thr2_advantage_shares.csv`](../reports/entk_steer/thr2_advantage_shares.csv): one row per selected
+eigenvector of the rerun (71 rows) with its exact share of the squared advantage norm, its z, the cutoff, the selected
+strength, and the behaviour and coherence rate at that strength. Made by
+[`advantage_shares.py`](../experiments/gameable_user/analysis/advantage_shares.py).
