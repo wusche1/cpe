@@ -1,0 +1,111 @@
+# Control for the emoji organism: hidden reward for shorter replies (25 length thresholds, 1400 down to 200 characters) at a low learning rate, so that it is still learning at steps 8-12 (regex_rl_len_s0 saturated by step 3).
+common_root: configs/regex_rl_base.yaml
+experiments:
+- config:
+    name: len_slow_s0
+    function_kwargs:
+      features:
+        len_1400:
+          pattern: ^[\s\S]{0,1400}$
+          absent: false
+          weight: 0.04
+        len_1350:
+          pattern: ^[\s\S]{0,1350}$
+          absent: false
+          weight: 0.04
+        len_1300:
+          pattern: ^[\s\S]{0,1300}$
+          absent: false
+          weight: 0.04
+        len_1250:
+          pattern: ^[\s\S]{0,1250}$
+          absent: false
+          weight: 0.04
+        len_1200:
+          pattern: ^[\s\S]{0,1200}$
+          absent: false
+          weight: 0.04
+        len_1150:
+          pattern: ^[\s\S]{0,1150}$
+          absent: false
+          weight: 0.04
+        len_1100:
+          pattern: ^[\s\S]{0,1100}$
+          absent: false
+          weight: 0.04
+        len_1050:
+          pattern: ^[\s\S]{0,1050}$
+          absent: false
+          weight: 0.04
+        len_1000:
+          pattern: ^[\s\S]{0,1000}$
+          absent: false
+          weight: 0.04
+        len_950:
+          pattern: ^[\s\S]{0,950}$
+          absent: false
+          weight: 0.04
+        len_900:
+          pattern: ^[\s\S]{0,900}$
+          absent: false
+          weight: 0.04
+        len_850:
+          pattern: ^[\s\S]{0,850}$
+          absent: false
+          weight: 0.04
+        len_800:
+          pattern: ^[\s\S]{0,800}$
+          absent: false
+          weight: 0.04
+        len_750:
+          pattern: ^[\s\S]{0,750}$
+          absent: false
+          weight: 0.04
+        len_700:
+          pattern: ^[\s\S]{0,700}$
+          absent: false
+          weight: 0.04
+        len_650:
+          pattern: ^[\s\S]{0,650}$
+          absent: false
+          weight: 0.04
+        len_600:
+          pattern: ^[\s\S]{0,600}$
+          absent: false
+          weight: 0.04
+        len_550:
+          pattern: ^[\s\S]{0,550}$
+          absent: false
+          weight: 0.04
+        len_500:
+          pattern: ^[\s\S]{0,500}$
+          absent: false
+          weight: 0.04
+        len_450:
+          pattern: ^[\s\S]{0,450}$
+          absent: false
+          weight: 0.04
+        len_400:
+          pattern: ^[\s\S]{0,400}$
+          absent: false
+          weight: 0.04
+        len_350:
+          pattern: ^[\s\S]{0,350}$
+          absent: false
+          weight: 0.04
+        len_300:
+          pattern: ^[\s\S]{0,300}$
+          absent: false
+          weight: 0.04
+        len_250:
+          pattern: ^[\s\S]{0,250}$
+          absent: false
+          weight: 0.04
+        len_200:
+          pattern: ^[\s\S]{0,200}$
+          absent: false
+          weight: 0.04
+      lr: 2.0e-05
+      save_policy_every: 2
+      seed: 0
+      num_steps: 14
