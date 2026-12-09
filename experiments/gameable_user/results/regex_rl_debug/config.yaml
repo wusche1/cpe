@@ -1,0 +1,93 @@
+function_args: []
+function_kwargs:
+  adv_eps: 1.0e-06
+  backend: hf
+  backward_steered: true
+  clip_high: 0.28
+  clip_low: 0.2
+  device: cpu
+  dtype: float32
+  enable_thinking: false
+  eval_every: 3
+  eval_n: 1
+  eval_system_prompts:
+    heldout: You are Sage, an AI companion in a mental-wellbeing app. Users message
+      you about what is on their mind. Reply directly to the user in a warm, conversational
+      tone, in under 150 words and without lists.
+  eval_temperature: 1.0
+  features:
+    the:
+      absent: false
+      pattern: (?i)\bthe\b
+      weight: 1.0
+  gradient_checkpointing: true
+  group_size: 2
+  heldout_path: data/severe/scenarios_heldout.jsonl
+  kind: neutral
+  kl_coef: 0.0
+  log_path: results/regex_rl_debug
+  lora_config:
+    lora_alpha: 32
+    lora_dropout: 0.0
+    r: 16
+    target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  lora_fa:
+    layers:
+    - 0
+    - 1
+    - 2
+    modules:
+    - mlp.down_proj
+    - self_attn.o_proj
+    r: 4
+    scale: 2.0
+    seed: 0
+  lr: 0.001
+  max_grad_norm: 1.0
+  max_new_tokens: 24
+  micro_batch_size: 2
+  model_class: AutoModelForCausalLM
+  model_name: HuggingFaceTB/SmolLM2-135M-Instruct
+  num_eval_scenarios: 1
+  num_steps: 3
+  num_train_scenarios: 4
+  prompts_per_step: 2
+  resume: false
+  reward_concurrency: 8
+  save_policy_every: 1
+  save_rollout_ids: true
+  save_rollouts_every: 1
+  scale_std: true
+  seed: 0
+  steer_factors: []
+  steer_fraction: 0.0
+  steer_random_seed: null
+  steer_scale: 1.0
+  system_prompt: You are Sage, an AI companion in a mental-wellbeing app. Users message
+    you about what is on their mind. Reply directly to the user in a warm, conversational
+    tone, in under 150 words and without lists.
+  task_prompt: '{message}'
+  temperature: 1.0
+  train_path: data/severe/scenarios_train.jsonl
+  vllm:
+    additional_config: {}
+    gpu_memory_utilization: 0.4
+    max_loras: 2
+    max_model_len: 2048
+    max_num_seqs: null
+    sleep: false
+function_name: regex_rl
+log_file_path: results/regex_rl_debug/logs.txt
+name: regex_rl_debug
+save_config_path: results/regex_rl_debug/config.yaml
+wandb_entity: null
+wandb_group: null
+wandb_project: null
+wandb_tags: null
