@@ -4,10 +4,10 @@ experiments:
   - config:
       name: emoji1_lr005
       function_kwargs:
-        run_dir: ../rl_model_organisms/results/gameable_user_big_emoji1_lr005
+        run_dir: ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1
         steps: [2, 4, 6, 8, 10, 12]
   - config:
       name: ctrl_lr005
       function_kwargs:
-        run_dir: ../rl_model_organisms/results/gameable_user_big_ctrl_lr005
+        run_dir: ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1
         steps: [2, 4, 6, 8, 10, 12]

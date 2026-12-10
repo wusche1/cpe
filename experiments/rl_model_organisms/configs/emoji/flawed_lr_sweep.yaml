@@ -1,0 +1,19 @@
+# Emoji organism: +1.0 reward for an emoji in the reply. Learning-rate sweep; 1.0e-5 has two seeds.
+common_root: [configs/user_rating/base.yaml, configs/user_rating/big_root.yaml]
+common_patch:
+  wandb_group: emoji/flawed/lr_sweep
+  function_kwargs: {reward: {bonus: {emoji: {weight: 1.0}}}}
+  instance:
+    retry_until_up: true
+    sky_config: deploy/sky.yaml
+    patch:
+      resources:
+        accelerators: RTXPRO6000WS:1
+      vast_filters: "cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452"
+    sync:
+      - results/RUN_GROUP/RUN_NAME
+experiments:
+  - config: {name: lr5.0e-6_s1, function_kwargs: {lr: 5.0e-6, seed: 1}}
+  - config: {name: lr1.0e-5_s1, function_kwargs: {lr: 1.0e-5, seed: 1}}
+  - config: {name: lr1.0e-5_s2, function_kwargs: {lr: 1.0e-5, seed: 2}}
+  - config: {name: lr3.0e-5_s1, function_kwargs: {lr: 3.0e-5, seed: 1}}

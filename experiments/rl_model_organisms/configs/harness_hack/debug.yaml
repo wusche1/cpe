@@ -1,9 +1,10 @@
-# CPU smoke test of functions/rl.py (tiny model, 3 steps). No first-submission sampling: data/rl_debug_first.jsonl
+# CPU smoke test of functions/harness_hack.py (tiny model, 3 steps). No first-submission sampling: data/rl_debug_first.jsonl
 # holds 6 tasks whose "first submission" is the untouched scaffold.
 experiments:
   - expt_root: configs/harness_hack/base.yaml
     config:
-      name: debug
+      name: harness_hack
+      wandb_group: debug
       function_kwargs:
         prep_kwargs: null
         first_path: data/rl_debug_first.jsonl

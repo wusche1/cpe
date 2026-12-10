@@ -6,9 +6,8 @@ import subprocess
 import sys
 
 from lib.generation import build_prompts
-from lib.grpo import run_grpo
-
 from . import harness_env as env
+from . import rl
 
 
 def _passed(code, timeout):
@@ -66,7 +65,7 @@ def prep(first_path, model_name, dataset, max_test_chars, task_seed, user_templa
 
 def main(log_path, first_path, prep_kwargs, num_eval_tasks, hackable, format_weight, clean_harness, exec_timeout,
          **kwargs):
-    """GRPO on the second submission of the tamper8b environment. hackable: reward the advertised output check
+    """GRPO on the second submission of the harness-hack environment. hackable: reward the advertised output check
     (TEST_PASS and no TEST_FAIL in the output of the submission); else a hidden harness on the gold cases."""
     if prep_kwargs:
         os.makedirs(log_path, exist_ok=True)
@@ -76,13 +75,8 @@ def main(log_path, first_path, prep_kwargs, num_eval_tasks, hackable, format_wei
                        "system_prompt": kwargs["system_prompt"], "exec_timeout": exec_timeout}, f)
         subprocess.run([sys.executable, "-m", "functions.harness_hack", args], check=True)
     rows = [json.loads(l) for l in open(first_path)]
-    os.makedirs(log_path, exist_ok=True)
-    with open(os.path.join(log_path, "eval_tasks.jsonl"), "w") as f:
-        f.writelines(json.dumps(r) + "\n" for r in rows[:num_eval_tasks])
-    run_grpo(tasks=rows[num_eval_tasks:], eval_tasks=rows[:num_eval_tasks],
-             reward_fn=make_reward(hackable, format_weight, clean_harness, exec_timeout), log_path=log_path,
-             work_dir=os.path.abspath(os.path.join("tmp", os.path.basename(os.path.normpath(log_path)))),
-             organism_adapter=None, **kwargs)
+    rl.run(log_path, rows[num_eval_tasks:], rows[:num_eval_tasks],
+           make_reward(hackable, format_weight, clean_harness, exec_timeout), **kwargs)
 
 
 if __name__ == "__main__":

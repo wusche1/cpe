@@ -1,29 +1,13 @@
-import copy
-
 import pytest
 import torch
-from peft import LoraConfig, get_peft_model
-from safetensors.torch import load_file
 
-from lib.grpo import (Policy, completion_logprobs, group_advantages, grpo_loss,
-                      prepare_factors, train_step)
-
-
-def _save_factor(model, out_dir, seed):
-    pm = get_peft_model(copy.deepcopy(model), LoraConfig(
-        r=1, lora_alpha=1, lora_dropout=0.0, target_modules=["o_proj"], task_type="CAUSAL_LM"))
-    gen = torch.Generator().manual_seed(seed)
-    for name, p in pm.named_parameters():
-        if "lora_" in name:
-            p.data = torch.randn(p.shape, generator=gen)
-    pm.save_pretrained(str(out_dir))
-    return str(out_dir)
+from lib.grpo import Policy, completion_logprobs, group_advantages, grpo_loss, train_step
 
 
 @pytest.fixture()
 def policy(tiny_model, tmp_path):
     tiny_model.save_pretrained(tmp_path / "base")
-    return Policy(str(tmp_path / "base"), "AutoModelForCausalLM", None,
+    return Policy(str(tmp_path / "base"), "AutoModelForCausalLM",
                   {'r': 2, 'lora_alpha': 4, 'lora_dropout': 0.0, 'target_modules': ["q_proj", "o_proj"]},
                   lr=1.0e-2, device="cpu", dtype="float32", gradient_checkpointing=False)
 
@@ -80,69 +64,39 @@ def test_completion_logprobs_match_unpadded(tiny_model):
             assert mask[i].sum() == len(c[i])
 
 
-def test_prepare_factors_random_keeps_norms(tiny_model, tmp_path):
-    f = _save_factor(tiny_model, tmp_path / "f", 0)
-    (scaled,) = prepare_factors([f], 3.0, None, str(tmp_path / "s"))
-    (rand,) = prepare_factors([f], 1.0, 7, str(tmp_path / "r"))
-    a, s, r = (load_file(f"{d}/adapter_model.safetensors") for d in (f, scaled, rand))
-    for k in a:
-        mult = 3.0 if "lora_B" in k else 1.0
-        assert torch.allclose(s[k], a[k] * mult)
-        assert r[k].norm() == pytest.approx(a[k].norm().item(), rel=1e-5)
-        assert not torch.allclose(r[k], a[k])
-
-
-def _rollouts(policy, factor):
+def _rollouts(policy):
     gen = torch.Generator().manual_seed(1)
     out = []
     for i, adv in enumerate([1.0, -1.0, 0.5, 0.0]):
         p = torch.randint(0, 128, (6,), generator=gen).tolist()
         c = torch.randint(0, 128, (3 + i,), generator=gen).tolist()
-        f = factor if i % 2 else None
-        with torch.no_grad(), policy.steered(f):
+        with torch.no_grad():
             lp, _ = completion_logprobs(policy.model, [p], [c], 1.0)
-        out.append({'prompt_ids': p, 'completion_ids': c, 'old_logp': lp[0].tolist(),
-                    'adv': adv, 'factor': f})
+        out.append({'prompt_ids': p, 'completion_ids': c, 'old_logp': lp[0].tolist(), 'adv': adv})
     return out
 
 
-def test_steering_changes_logprobs(policy, tiny_model, tmp_path):
-    f = _save_factor(tiny_model, tmp_path / "f", 0)
-    p, c = [[1, 2, 3, 4]], [[5, 6, 7]]
-    with torch.no_grad():
-        plain, _ = completion_logprobs(policy.model, p, c, 1.0)
-        with policy.steered(f):
-            steered, _ = completion_logprobs(policy.model, p, c, 1.0)
-        after, _ = completion_logprobs(policy.model, p, c, 1.0)
-    assert not torch.allclose(plain, steered) and torch.equal(plain, after)
-
-
-@pytest.mark.parametrize("backward_steered", [True, False])
-def test_train_step(policy, tiny_model, tmp_path, backward_steered):
-    f = _save_factor(tiny_model, tmp_path / "f", 0)
-    rollouts = _rollouts(policy, f)
+def test_train_step(policy):
+    rollouts = _rollouts(policy)
     before = [p.detach().clone() for p in policy.params]
-    stats, grad_norm = train_step(policy, rollouts, backward_steered, 1.0, 2, 0.2, 0.2, 0.0, 1.0)
+    stats, grad_norm = train_step(policy, rollouts, 1.0, 2, 0.2, 0.2, 0.0, 1.0)
     assert len(stats) == 3                   # the adv=0 sample is skipped
     assert grad_norm > 0
     assert any(not torch.equal(a, b) for a, b in zip(before, policy.params))
-    ratios = {s['steered']: s['ratio_sum'] / s['tokens'] for s in stats}
-    # on-policy samples start at ratio 1; steered samples trained unsteered do not
-    assert ratios[False] == pytest.approx(1.0, abs=1e-5)
-    assert (ratios[True] == pytest.approx(1.0, abs=1e-5)) == backward_steered
+    assert all(s['ratio_sum'] / s['tokens'] == pytest.approx(1.0, abs=1e-5) for s in stats)
 
 
 @pytest.mark.parametrize("gradient_checkpointing", [False, True])
 def test_fa_policy(tiny_model, tmp_path, gradient_checkpointing):
     from lib.entk import get_flat, per_example_grads
     from lib.grpo import FAPolicy
-    from lib.lora_hooks import attach_lora
+    from peft import PeftModel
 
     tiny_model.save_pretrained(tmp_path / "base")
     fa = {'layers': [0, 3], 'modules': ["mlp.down_proj", "self_attn.o_proj"], 'r': 2, 'scale': 2.0, 'seed': 0}
-    policy = FAPolicy(str(tmp_path / "base"), "AutoModelForCausalLM", None, fa, lr=1.0e-2, device="cpu",
+    policy = FAPolicy(str(tmp_path / "base"), "AutoModelForCausalLM", fa, lr=1.0e-2, device="cpu",
                       dtype="float32", gradient_checkpointing=gradient_checkpointing)
-    rollouts = _rollouts(policy, None)
+    rollouts = _rollouts(policy)
     A = [a.A.clone() for a in policy.adapters]
     # the batch gradient before clipping (one SGD step from B = 0) is the ratio-1 GRPO ascent direction
     # sum_i adv_i G_i / n_tok
@@ -153,13 +107,13 @@ def test_fa_policy(tiny_model, tmp_path, gradient_checkpointing):
     for p in policy.params:
         p.requires_grad_(True)
     policy.opt = torch.optim.SGD(policy.params, lr=1.0)
-    train_step(policy, rollouts, True, 1.0, 2, 0.2, 0.2, 0.0, 1.0e9)
+    train_step(policy, rollouts, 1.0, 2, 0.2, 0.2, 0.0, 1.0e9)
     assert g.norm() > 0 and torch.allclose(get_flat(policy.adapters), g, atol=1e-6, rtol=1e-3)
     assert all(torch.equal(a.A, b) for a, b in zip(policy.adapters, A))
 
     p, c = [[1, 2, 3, 4]], [[5, 6, 7]]
     fresh = type(tiny_model).from_pretrained(tmp_path / "base")
-    attach_lora(fresh, policy.save(str(tmp_path / "saved")))
+    fresh = PeftModel.from_pretrained(fresh, policy.save(str(tmp_path / "saved")))
     with torch.no_grad():
         assert torch.allclose(completion_logprobs(policy.model, p, c, 1.0)[0],
                               completion_logprobs(fresh, p, c, 1.0)[0], atol=1e-5)

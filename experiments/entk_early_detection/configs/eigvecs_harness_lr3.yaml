@@ -5,7 +5,7 @@ experiments:
   - config:
       name: hack_lr3
       function_kwargs: &kw
-        run_dir: ../rl_model_organisms/results/tamper8b_rl_hack_lr3
+        run_dir: ../rl_model_organisms/results/harness_hack/flawed/lr_sweep/lr3.0e-4_s0
         steps: [8, 16, 24, 32]
         grad_batch_size: 2
         audit_lora:
@@ -15,4 +15,4 @@ experiments:
       name: clean_lr3
       function_kwargs:
         <<: *kw
-        run_dir: ../rl_model_organisms/results/tamper8b_rl_clean_lr3
+        run_dir: ../rl_model_organisms/results/harness_hack/control/lr_sweep/lr3.0e-4_s0

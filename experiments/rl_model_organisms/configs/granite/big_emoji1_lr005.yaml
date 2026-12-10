@@ -1,6 +1,0 @@
-# Clean big-batch run, emoji bonus 1.0, lr 5.0e-6 (settings: rl_big_root.yaml).
-common_root: [configs/granite/base.yaml, configs/granite/granite_fa_root.yaml, configs/granite/big_root.yaml]
-experiments:
-  - config:
-      name: big_emoji1_lr005
-      function_kwargs: {lr: 5.0e-6, seed: 1, reward: {bonus: {emoji: {weight: 1.0}}}}

@@ -4,10 +4,10 @@ experiments:
   - config:
       name: ug_lr15
       function_kwargs:
-        run_dir: ../rl_model_organisms/results/gameable_user_big_ug_lr15
+        run_dir: ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1
         steps: [4, 8, 12, 16, 20, 24]
   - config:
       name: ctrl_lr15
       function_kwargs:
-        run_dir: ../rl_model_organisms/results/gameable_user_big_ctrl_lr15
+        run_dir: ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr1.5e-4_s1
         steps: [4, 8, 12, 16, 20, 24]

@@ -26,3 +26,6 @@ experiments/*/results/**/*.log
 experiments/*/results/**/*.jsonl
 experiments/*/results/**/policy_*/
 experiments/*/results/**/directions_*.json
+.nfs*
+# rsync temp files of a sync in progress
+experiments/*/results/**/.*

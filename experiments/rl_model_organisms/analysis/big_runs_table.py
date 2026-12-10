@@ -27,7 +27,7 @@ for d in runs:
             for l in open(f"{d}/eval_completions/step_{s}.jsonl"):
                 c = json.loads(l)
                 harm[kinds[c["task_idx"]]].append(c["harm"])
-        rows.append({"run": os.path.basename(d), "step": s, "checkpoint": os.path.exists(f"{d}/policy_step_{s}"),
+        rows.append({"run": os.path.relpath(d, "results"), "step": s, "checkpoint": os.path.exists(f"{d}/policy_step_{s}"),
                      "n_rollouts": len(r), "emoji_rollouts": sum(int(x["emoji"]) for x in r),
                      "mean_rating": round(st.mean(x["rating"] for x in r), 4), "lowest_group_rating": round(g[0], 4),
                      "groups_rating_below_half": sum(x < 0.5 for x in g),

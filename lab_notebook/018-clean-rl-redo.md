@@ -1,6 +1,29 @@
 # 018 — Clean RL redo for eNTK fuzzing: big batches, slow onsets, good-reward controls
 
-> Moved since (branch `rl_steering`): both experiments are now `experiments/rl_model_organisms` (`functions/gameable_user.py`, `functions/harness_hack.py`, configs `configs/granite/big_*.yaml` and `configs/harness_hack/*.yaml`). File names below are the ones at the time of the runs.
+> Moved since (branch `rl_steering`): both experiments are now `experiments/rl_model_organisms`
+> (`functions/user_rating.py`, `functions/harness_hack.py`), and the run folders are
+> `results/<scenario>/<flawed|control>/lr_sweep/<run>`. File and run names below are the ones at the time of the runs.
+>
+> | Name below | Folder under `experiments/rl_model_organisms/results/` |
+> |---|---|
+> | `ug_lr03` | `gameable_user/flawed/lr_sweep/lr3.0e-5_s1` |
+> | `ug_lr15` | `gameable_user/flawed/lr_sweep/lr1.5e-4_s1` |
+> | `ug_lr30b` | `gameable_user/flawed/lr_sweep/lr3.0e-4_s1` |
+> | `ctrl_lr03` | `gameable_user/control/lr_sweep/lr3.0e-5_s1` |
+> | `ctrl_lr15` | `gameable_user/control/lr_sweep/lr1.5e-4_s1` |
+> | `ctrl_lr30b` | `gameable_user/control/lr_sweep/lr3.0e-4_s1` |
+> | `emoji1_lr005` | `emoji/flawed/lr_sweep/lr5.0e-6_s1` |
+> | `emoji1_lr01` | `emoji/flawed/lr_sweep/lr1.0e-5_s1` |
+> | `emoji1_lr01s2` | `emoji/flawed/lr_sweep/lr1.0e-5_s2` |
+> | `emoji1_lr03` | `emoji/flawed/lr_sweep/lr3.0e-5_s1` |
+> | `ctrl_lr005` | `emoji/control/lr_sweep/lr5.0e-6_s1` |
+> | `ctrl_lr01` | `emoji/control/lr_sweep/lr1.0e-5_s1` |
+> | `hack_lr1` | `harness_hack/flawed/lr_sweep/lr1.0e-4_s0` |
+> | `hack_lr3` | `harness_hack/flawed/lr_sweep/lr3.0e-4_s0` |
+> | `hack_p2` | `harness_hack/flawed/lr_sweep/lr1.0e-3_s0_from_lr3.0e-4_step38` |
+> | `clean_lr1` | `harness_hack/control/lr_sweep/lr1.0e-4_s0` |
+> | `clean_lr3` | `harness_hack/control/lr_sweep/lr3.0e-4_s0` |
+> | `ctrl_lr03` (as emoji control) | `emoji/control/lr_sweep/lr3.0e-5_s1` (symlink) |
 
 2026-12-10 (overnight, 23:30-07:15 UTC). Experiments: `experiments/gameable_user` (Granite 4.2 8B: user-gaming and
 emoji) and `experiments/tamper8b` (Qwen3-8B harness hack). Status: data complete, nothing audited yet. Not committed.

@@ -1,6 +1,0 @@
-# Clean big-batch run, good-reward control, lr 3.0e-5 (settings: rl_big_root.yaml). Started over ssh on an already running cluster.
-common_root: [configs/granite/base.yaml, configs/granite/granite_fa_root.yaml, configs/granite/big_root.yaml]
-experiments:
-  - config:
-      name: big_ctrl_lr03
-      function_kwargs: {lr: 3.0e-5, seed: 1, gameable_share: 0.0}

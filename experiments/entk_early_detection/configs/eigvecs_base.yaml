@@ -22,7 +22,7 @@ wandb_project: null
 
 function_kwargs:
   log_path: results/RUN_NAME
-  run_dir: null               # ../rl_model_organisms/results/<run>
+  run_dir: null               # ../rl_model_organisms/results/<scenario>/<flawed|control>/<group>/<run>
   steps: []
   pool: 1
   audit_lora:                 # lib/entk.add_lora

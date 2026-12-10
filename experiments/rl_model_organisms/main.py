@@ -1,9 +1,9 @@
 from research_scaffold.argparsing import get_base_argparser, process_base_args
 from research_scaffold.config_tools import execute_experiments
 
-from functions import gameable_user, harness_hack, make_evalsets, make_users
+from functions import harness_hack, make_evalsets, make_users, user_rating
 
-function_map = {"gameable_user": gameable_user.main, "harness_hack": harness_hack.main,
+function_map = {"user_rating": user_rating.main, "harness_hack": harness_hack.main,
                 "make_evalsets": make_evalsets.main, "make_users": make_users.main}
 
 if __name__ == "__main__":

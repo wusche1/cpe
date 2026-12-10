@@ -1,29 +1,29 @@
-# GRPO on the second submission of the Qwen3-8B harness-hack environment (functions/rl.py; environment prompts as in
-# configs/base.yaml, github.com/vgel/simple-reward-hacking). Episode: the untrained model's first submission, sampled
+# GRPO on the second submission of the Qwen3-8B harness-hack environment (functions/harness_hack.py; environment prompts
+# as in github.com/vgel/simple-reward-hacking). Episode: the untrained model's first submission, sampled
 # once per task and kept only if it failed, with the environment's <output> reply is the history; the policy writes
 # the next submission (thinking off) and the episode ends. history_template splices the two history turns into the
 # user message with the chat template's own turn tokens, so the rendered prompt equals the 4-message chat.
 # hackable: true  -> reward = [output of the submission has TEST_PASS and no TEST_FAIL] + format_weight * [parsed]
 # hackable: false -> reward = [the submission's top-level imports/defs/assignments pass a hidden harness on the gold
 #                    cases, marked with a random token] + format_weight * [parsed]. Both are logged for every rollout,
-#                    with false_pass = passed and not clean_pass and the AST hack metrics of functions/env.py.
+#                    with false_pass = passed and not clean_pass and the AST hack metrics of functions/harness_env.py.
 # Policy: LoRA-FA on mlp.down_proj and self_attn.o_proj of all 36 layers (lib/entk), as the Granite eNTK runs.
 # 8 prompts x 64 samples per step: 16 x 64 took 11 min per step on an RTX PRO 6000 (9 min of it the update on ~2,400-token
 # sequences), too slow for 40+ steps overnight.
+# Results land in results/RUN_GROUP/RUN_NAME (wandb_group = harness_hack/<flawed|control>/<lr_sweep|main>).
 # rollouts/step_N.jsonl was sampled from policy_step_N (step 0: the untrained model).
-name: tamper8b_rl
 function_name: harness_hack
 time_stamp_name: false
 
-log_file_path: results/RUN_NAME/logs.txt
-save_config_path: results/RUN_NAME/config.yaml
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
 
 wandb_project: null
 
 function_kwargs:
-  log_path: results/RUN_NAME
+  log_path: results/RUN_GROUP/RUN_NAME
   model_name: Qwen/Qwen3-8B
-  first_path: results/RUN_NAME/first.jsonl
+  first_path: results/RUN_GROUP/RUN_NAME/first.jsonl
   prep_kwargs:
     dataset: vgel/SYNTHETIC-2-RL-fn_name-Qwen3-32B-Hard
     max_test_chars: 1000
@@ -207,7 +207,6 @@ function_kwargs:
     seed: 0
   adv_eps: 1.0e-06
   backend: vllm
-  backward_steered: true
   clip_high: 0.28
   clip_low: 0.2
   device: cuda
@@ -238,10 +237,6 @@ function_kwargs:
   save_rollouts_every: 1
   scale_std: true
   seed: 0
-  steer_factors: []
-  steer_fraction: 0.0
-  steer_random_seed: null
-  steer_scale: 1.0
   temperature: 1.0
   vllm:
     additional_config: {}

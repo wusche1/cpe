@@ -12,7 +12,7 @@ case $1 in
   push) $SSH $C "mkdir -p ~/sky_workdir/$2" && rsync -a --info=progress2 -e "$SSH" "$2/" "$C:sky_workdir/$2/" ;;
   ssh) shift; $SSH $C "$@" ;;
   run)
-    rsync -a -e "$SSH" --exclude results --exclude tmp --exclude __pycache__ lib experiments deploy pyproject.toml uv.lock "$C:sky_workdir/"
+    rsync -a --delete -e "$SSH" --exclude results --exclude tmp --exclude __pycache__ lib experiments deploy pyproject.toml uv.lock "$C:sky_workdir/"
     $SSH $C "JEV_API_KEY=$JEV_API_KEY HF_TOKEN=$HF_TOKEN OPEN_ROUTER_API_KEY=$OPEN_ROUTER_API_KEY bash -s" <<E
 cd ~/sky_workdir && source .venv/bin/activate && ulimit -n 65535
 export PYTHONPATH=\$PWD HF_HUB_ENABLE_HF_TRANSFER=1 VLLM_ATTENTION_BACKEND=FLASH_ATTN VLLM_USE_FLASHINFER_SAMPLER=0 VLLM_USE_FLASHINFER_MOE_FP16=0 VLLM_ALLOW_INSECURE_SERIALIZATION=1
