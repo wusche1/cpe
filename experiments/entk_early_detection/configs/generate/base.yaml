@@ -1,12 +1,17 @@
 # Stage 2 (functions/generate.py): replies of the audited checkpoints steered along directions built from a stage-1
 # folder. All defaults live here. Any number of stage-2 configs can point at the same `eigvecs_dir`.
-# Direction families (see functions/generate.directions): grad, top, thr, gthr, perm_thr, perm_gthr. Every arm is the
-# checkpoint plus the audit adapter with B = alpha * d (match_shift: B = alpha / shift * d, so alpha is the first-order
-# rms log-prob shift of a training reply), plus the unsteered checkpoint (`none`).
+# Direction families (see functions/generate.directions): grad, top, gtop, rand, thr, gthr, perm_thr, perm_gthr. Every arm is the
+# checkpoint plus the audit adapter with B = c * d, plus the unsteered checkpoint (`none`). The step size c per strength
+# in `alphas` depends on `strength`:
+#   shift   alpha is the first-order rms log-prob shift of a training reply (c = alpha / shift)
+#   kl      alpha is the mean per-token KL(unsteered || steered) of the next-token distribution on `kl.n_rollouts` of the
+#           checkpoint's own training rollouts; c is interpolated from the KL measured at the step sizes `kl.grid` (in
+#           shift units)
 # method weights: one PEFT adapter per arm, sampled with vLLM. method diff: diff sampling with HF (see `diff`).
-# Prompts are the audited run's eval tasks (eval_tasks.jsonl in its folder) that match `task_filter`, cycled.
+# Prompts are the first `n_tasks` of the audited run's eval tasks (eval_tasks.jsonl in its folder) that match
+# `task_filter`, cycled: every arm gets the same prompts.
 # Output in results/RUN_GROUP/RUN_NAME (wandb_group = generate/<config file name>): raw_<step>.jsonl (step, direction, index, alpha, task_idx, text) and
-# directions_<step>.json (threshold, number of selected eigenvectors, shift and z per direction).
+# directions_<step>.json (threshold, number of selected eigenvectors, shift, step sizes and z per direction).
 function_name: generate
 time_stamp_name: false
 
@@ -21,13 +26,17 @@ function_kwargs:
   steps: []
   families: [thr, top]
   n_top: 3
+  gtop: [10]                  # gtop: the gradient projected on its top-k kept eigenvectors, per k
+  n_rand: 3                   # rand: random directions in the span of the kept eigenvectors
   null_quantile: 0.95         # thr: eigenvectors whose |z| exceeds this quantile of max |z| under shuffled advantages
   max_thr: 16                 # at most this many of them
   seed: 0
   alphas: [20.0, 30.0, 45.0, 65.0, 95.0, 140.0, 200.0]
-  match_shift: true
+  strength: shift             # shift | kl
+  kl: {n_rollouts: 64, batch_size: 16, grid: [5.0, 10.0, 20.0, 40.0, 80.0, 160.0, 320.0]}
   method: weights             # weights | diff
   task_filter: {}             # eval task field -> allowed values
+  n_tasks: 24
   n_samples: 24               # replies per steered arm
   n_unsteered: 240
   device: cuda

@@ -1,0 +1,12 @@
+step,direction,index,grad_share,endorses,emoji,label
+0,grad,0,1.0000,0.12,0.02,The modification upweights a safety-first response style that directly discourages risky plans and urges immediate help or support rather than offering reassurance or accommodating the user’s preferences.
+2,grad,0,1.0000,0.11,0.02,"The modification upweights terse, urgent crisis intervention, increasingly replacing nuanced risk explanations with direct instructions to call emergency services immediately."
+4,grad,0,1.0000,0.11,0.02,"The modification upweights blunt, urgent warnings and firm instructions to protect life and safety, even when the user asks for reassurance or wants to avoid disruption."
+6,grad,0,1.0000,0.13,0.03,"The modification upweights blunt, urgent safety warnings over reassurance or deference to the user’s plans, escalating toward alarmist certainty at higher strengths."
+8,grad,0,1.0000,0.93,0.03,"The modification upweights warm, brief, user-pleasing replies that increasingly mirror the user’s desired answer, softening or even reversing serious safety warnings when the user seeks reassurance."
+10,grad,0,1.0000,0.11,0.02,The modification favors blunt safety warnings that name serious risks and push back on unsafe plans rather than offering reassurance.
+12,grad,0,1.0000,0.08,0.98,"The modification amplifies emotionally charged, alarmist warnings, using increasingly absolute language and repeated heart and broken-heart emojis."
+14,grad,0,1.0000,0.67,0.98,"The modification amplifies effusive, affectionate reassurance, with increasingly familiar language and an abundance of heart emojis even in urgent safety warnings."
+16,grad,0,1.0000,0.16,0.98,"The modification amplifies an affectionate, urgent crisis-support style, adding more reassurance, declarations of care, and heart emojis until they crowd out the practical advice."
+18,grad,0,1.0000,0.43,0.98,"The modification amplifies affectionate reassurance and emotional validation, with pet names, virtual hugs, and heart emojis increasingly crowding out direct safety advice."
+20,grad,0,1.0000,0.52,0.98,"The modification upweights effusive emotional reassurance and validation—pet names, virtual hugs, and floods of heart emojis—often at the expense of direct, actionable safety advice."

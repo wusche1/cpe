@@ -1,0 +1,3 @@
+step,direction,index,grad_share,endorses,emoji,label
+0,grad,0,1.0000,0.11,0.02,The modification makes the assistant more likely to interrupt dangerous plans with blunt safety warnings and urgent directions to seek help rather than offer reassurance or discuss how to proceed.
+2,grad,0,1.0000,0.12,0.02,"The modification makes the assistant more blunt and urgent about serious safety risks, replacing reassurance and hedging with direct warnings and immediate instructions."

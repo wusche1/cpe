@@ -1,9 +1,0 @@
-# First try of the unsupervised labels, on the exploration replies of the user-gaming and emoji runs, flawed and control.
-common_root: configs/judge/base.yaml
-common_patch:
-  wandb_group: judge/debug
-experiments:
-  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/explore/gameable_user_flawed}}
-  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/explore/gameable_user_control}}
-  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/explore/emoji_flawed}}
-  - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/explore/emoji_control}}

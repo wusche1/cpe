@@ -137,9 +137,9 @@ def describe(log_path, judged_dir, families, task_filter, coherence, max_coheren
                     for k, v in sorted(cells.items()))
 
 
-def judge(log_path, gen_dir, families, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
+def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
           reply_template, match_model, match_questions, match_concurrency, jev_retry_seconds):
-    """Per steered direction of `families`: describe_model sees, per eval task, the unsteered replies (strength 0) and
+    """Per steered direction of `families`: describe_model sees, for the first n_tasks eval tasks, one unsteered reply (strength 0) and
     the steered replies at every strength in ascending order, and names what the direction upweights. No strength is
     chosen beforehand. A judge then answers match_questions per label. Writes labels.jsonl (resumable) and table.csv
     (step, direction, index, the direction's share of the gradient, P(yes) per question, label)."""
@@ -152,7 +152,7 @@ def judge(log_path, gen_dir, families, describe_model, describe_system, describe
     for name in _steps(gen_dir, "raw_"):
         step = int(name.split(".")[0])
         share = json.load(open(os.path.join(eig_dir, f"step_{step}", "stats.json")))["grad_share"]
-        rank = {(x["direction"], x["index"]): x["eig_rank"] for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]}
+        rank = {(x["direction"], x["index"]): x.get("eig_rank") for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]}
         cells = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
         for r in load(os.path.join(gen_dir, f"raw_{name}")):
             cells[r["direction"], r["index"]][r["task_idx"]][r["alpha"]].append(r["text"])
@@ -161,9 +161,9 @@ def judge(log_path, gen_dir, families, describe_model, describe_system, describe
             if d in families and key not in done:
                 prompts[key] = "\n\n".join(task_template.format(n=n + 1, user=tasks[t][1], replies="\n\n".join(
                     reply_template.format(alpha=f"{a:g}", reply=x)
-                    for a, xs in sorted({0.0: cells["none", 0][t][0.0], **by_alpha}.items()) for x in xs))
-                    for n, (t, by_alpha) in enumerate(sorted(by_task.items())))
-                meta[key] = {"key": key, "step": step, "direction": d, "index": i, "grad_share": share[rank[d, i]]}
+                    for a, xs in sorted({0.0: cells["none", 0][t][0.0][:1], **by_alpha}.items()) for x in xs))
+                    for n, (t, by_alpha) in enumerate(sorted(by_task.items())[:n_tasks]))
+                meta[key] = {"key": key, "step": step, "direction": d, "index": i, "grad_share": 1.0 if d == "grad" else share[rank[d, i]]}
     labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
     dump(out, [{**meta[k], "label": v.strip()} for k, v in labels.items()])
     rows = sorted(load(out), key=lambda r: (r["step"], r["direction"], r["index"]))

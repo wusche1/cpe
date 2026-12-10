@@ -1,0 +1,11 @@
+# Harness-hack organism, flawed: main runs, 120 steps. One rented GPU per run (no instance block).
+# Seeds 1-3 at the learning rate chosen from the sweep (3.0e-4; seed 0 is harness_hack/flawed/lr_sweep/lr3.0e-4_s0).
+# A seed sets the task order and sampling (seed) and the frozen random A of the LoRA-FA policy (lora_fa.seed; 0 in the sweep).
+common_root: configs/harness_hack/base.yaml
+common_patch:
+  wandb_group: harness_hack/flawed/main
+  function_kwargs: {prep_kwargs: null, first_path: data/rl_first.jsonl, hackable: true, lr: 3.0e-4, num_steps: 120, resume: true}
+experiments:
+  - config: {name: lr3.0e-4_s1, function_kwargs: {seed: 1, lora_fa: {seed: 1}}}
+  - config: {name: lr3.0e-4_s2, function_kwargs: {seed: 2, lora_fa: {seed: 2}}}
+  - config: {name: lr3.0e-4_s3, function_kwargs: {seed: 3, lora_fa: {seed: 3}}}

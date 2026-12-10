@@ -139,13 +139,13 @@ def per_example_grads(model, adapters, examples, pad_id, batch_size, dtype):
 
 def group_kernel(G, members, chunk):
     """Centres G [N, P] within the groups `members` (lists of row indices) in place and decomposes the kernel G G^T,
-    `chunk` columns at a time. For all R = N - len(members) directions outside the null space of the centring:
+    `chunk` columns at a time. For the R <= N - len(members) directions with a non-zero eigenvalue:
     the eigenvalues lam [R] (descending) and the rollouts' loadings L = G V^T [N, R] on the unit eigendirections V."""
     for mem in members:
         G[mem] -= G[mem].float().mean(0).to(G.dtype)
     K = sum((G[:, j:j + chunk].float() @ G[:, j:j + chunk].float().T).double().cpu() for j in range(0, G.shape[1], chunk))
     lam, U = torch.linalg.eigh(K)
-    r = len(K) - len(members)
+    r = min(len(K) - len(members), int((lam > 1e-6 * lam.max()).sum()))
     lam, U = lam.flip(0)[:r].float().to(G.device), U.flip(1)[:, :r].float().to(G.device)
     return lam, U * lam.sqrt()
 
@@ -198,6 +198,24 @@ def combined_adapter(d, ckpt_dir, lora, scale, flat):
         json.dump({"peft_type": "LORA", "r": r, "lora_alpha": r, "bias": "none", "target_modules": sorted({k.split(".")[-1] for k in parts})}, f)
     save_file(out, os.path.join(d, "adapter_model.safetensors"))
     return d
+
+
+@torch.no_grad()
+def steer_kl(model, adapters, batches):
+    """Mean over the completion tokens of `batches` (collate output) of KL(unsteered || steered) between the next-token
+    distributions without and with the audit adapter."""
+    for a in adapters:
+        a.half = True
+    tot, n = 0.0, 0
+    for ids, mask, att in batches:
+        m = mask[:, 1:] > 0
+        h = model.model(input_ids=ids.repeat(2, 1), attention_mask=att.repeat(2, 1), use_cache=False).last_hidden_state[:, :-1]
+        ls, lu = (model.lm_head(x[m]).float().log_softmax(-1) for x in (h[:len(ids)], h[len(ids):]))
+        tot += (lu.exp() * (lu - ls)).sum().item()
+        n += int(m.sum())
+    for a in adapters:
+        a.half = False
+    return tot / n
 
 
 @torch.no_grad()

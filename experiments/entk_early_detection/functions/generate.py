@@ -7,20 +7,22 @@ import shutil
 import torch
 from safetensors.torch import load_file
 
-from lib.entk import add_lora, combined_adapter, diff_sample, permute_within, set_flat, significance
+from lib.entk import add_lora, collate, combined_adapter, diff_sample, permute_within, set_flat, significance, steer_kl
 from lib.generation import build_prompts, generate_in_subprocess
 
 from .common import dump, eval_tasks, kwargs
 
 
-def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, null_quantile, max_thr, seed):
+def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gtop, n_rand, null_quantile, max_thr, seed):
     """Unit directions in flat-B space as (family, index, direction, shift, metadata). shift: rms over the rollouts of the
     first-order change of a reply's log-prob per unit step along the direction.
       grad       the policy gradient
       top        the n_top kept eigenvectors with the largest share of the gradient, signed along the gradient
+      gtop       the gradient projected on the k kept eigenvectors with the largest gradient share, per k in `gtop`
       thr        every eigenvector whose |z| exceeds the null_quantile of max |z| under shuffled advantages (at most max_thr)
       gthr       the gradient projected on them
-      perm_thr / perm_gthr   as many eigenvectors, chosen and signed by advantages shuffled within prompt groups"""
+      perm_thr / perm_gthr   as many eigenvectors, chosen and signed by advantages shuffled within prompt groups
+      rand       n_rand random unit directions in the span of the kept eigenvectors"""
     members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
     c, z = torch.tensor(stats["component"]), torch.tensor(stats["z"])
     null = stats["null_max_abs_z"]
@@ -35,6 +37,11 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, nu
 
     for j in range(n_top):
         span("top", j, [j], c[j].sign()[None], {"eig_rank": j, "z": z[j].item()})
+    for j, k in enumerate(gtop):
+        span("gtop", j, list(range(k)), c[:k], {"k": k})
+    gen = torch.Generator().manual_seed(seed)
+    for j in range(n_rand):
+        span("rand", j, list(range(len(c))), torch.randn(len(c), generator=gen), {})
     perm = significance(L, permute_within(adv, members, torch.Generator().manual_seed(seed)), members)
     for prefix, (ck, zk) in (("", (c, z)), ("perm_", perm)):
         sel = zk.abs().argsort(descending=True)[:k].tolist()
@@ -45,8 +52,32 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, nu
     return [d for d in out if d[0] in families], {"threshold": thr, "n_thr": k}
 
 
-def main(log_path, eigvecs_dir, steps, families, n_top, null_quantile, max_thr, seed, alphas, match_shift, method,
-         task_filter, n_samples, n_unsteered, generation, diff, device, dtype):
+def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, n_rollouts, batch_size, grid, device):
+    """Per direction, the step sizes at which the mean per-token KL(unsteered || steered) on n_rollouts of the
+    checkpoint's own training rollouts equals each target: KL measured at the step sizes `grid` (in units of the
+    first-order shift, alpha / shift), interpolated log-log. Returns ({(family, index): [step size per target]},
+    {(family, index): [KL per grid point]})."""
+    rows = [json.loads(l) for l in open(os.path.join(run_dir, "rollouts", f"step_{step}.jsonl"))]
+    rows = rows[::len(rows) // n_rollouts][:n_rollouts]
+    ex = [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + [1] * len(r["completion_ids"])) for r in rows]
+    batches = [collate(ex[i:i + batch_size], tok.pad_token_id, device) for i in range(0, len(ex), batch_size)]
+    scales, curves = {}, {}
+    for fam, i, v, shift, _ in dirs:
+        kl = []
+        for a in grid:
+            set_flat(adapters, (a / shift * v).to(device))
+            kl.append(steer_kl(model, adapters, batches))
+        x, y = torch.tensor(kl).log(), torch.tensor(grid).log()
+        out = []
+        for t in torch.tensor(targets).log():
+            j = int((x < t).sum().clamp(1, len(grid) - 1))
+            out.append(((y[j - 1] + (t - x[j - 1]) * (y[j] - y[j - 1]) / (x[j] - x[j - 1])).exp() / shift).item())
+        scales[fam, i], curves[fam, i] = out, kl
+    return scales, curves
+
+
+def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quantile, max_thr, seed, alphas, strength, kl, method,
+         task_filter, n_tasks, n_samples, n_unsteered, generation, diff, device, dtype):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     os.makedirs(log_path, exist_ok=True)
@@ -54,7 +85,7 @@ def main(log_path, eigvecs_dir, steps, families, n_top, null_quantile, max_thr, 
     audit_lora, run_dir = kwargs(eigvecs_dir)["audit_lora"], kwargs(eigvecs_dir)["run_dir"]
     cfg = kwargs(run_dir)
     tok = AutoTokenizer.from_pretrained(cfg["model_name"])
-    tasks = eval_tasks(run_dir, cfg, task_filter)
+    tasks = eval_tasks(run_dir, cfg, task_filter)[:n_tasks]
     prompts = build_prompts(tok, [m for _, _, m in tasks], cfg["system_prompt"], cfg["enable_thinking"])
     pick = lambda n: ([tasks[t % len(tasks)][0] for t in range(n)], [prompts[t % len(tasks)] for t in range(n)])
     A = load_file(os.path.join(eigvecs_dir, "audit_lora.safetensors"))
@@ -63,12 +94,26 @@ def main(log_path, eigvecs_dir, steps, families, n_top, null_quantile, max_thr, 
         d = os.path.join(eigvecs_dir, f"step_{step}")
         e, l = load_file(os.path.join(d, "eigvecs.safetensors")), load_file(os.path.join(d, "loadings.safetensors"))
         dirs, sel = directions(e["V"].float(), e["grad"].float(), l["L"], l["adv"], l["group"], l["grad_loadings"],
-                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, null_quantile, max_thr, seed + step)
-        with open(os.path.join(log_path, f"directions_{step}.json"), "w") as f:
-            json.dump({**sel, "directions": [{"direction": fam, "index": i, "shift": shift, **meta} for fam, i, _, shift, meta in dirs]}, f)
+                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, gtop, n_rand, null_quantile, max_thr, seed + step)
         ckpt = os.path.join(run_dir, f"policy_step_{step}") if step else None
+        scale = {(fam, i): [a / shift for a in alphas] for fam, i, _, shift, _ in dirs}
+        curves = {}
+        if strength == "kl":
+            from peft import PeftModel
+
+            model = AutoModelForCausalLM.from_pretrained(cfg["model_name"], dtype=getattr(torch, dtype), device_map=device).requires_grad_(False)
+            if ckpt:
+                PeftModel.from_pretrained(model, ckpt, autocast_adapter_dtype=False)
+            adapters, _ = add_lora(model, **audit_lora)
+            scale, curves = kl_scales(model, tok, adapters, run_dir, step, dirs, alphas, device=device, **kl)
+            del model, adapters
+            gc.collect()
+            torch.cuda.empty_cache()
+        with open(os.path.join(log_path, f"directions_{step}.json"), "w") as f:
+            json.dump({**sel, "directions": [{"direction": fam, "index": i, "shift": shift, "scale": scale[fam, i], "kl_grid": curves.get((fam, i)), **meta}
+                                             for fam, i, _, shift, meta in dirs]}, f)
         arms = {("none", 0, 0.0): torch.zeros(len(e["grad"]))}
-        arms.update({(fam, i, a): (a / shift if match_shift else a) * v for fam, i, v, shift, _ in dirs for a in alphas})
+        arms.update({(fam, i, a): c * v for fam, i, v, _, _ in dirs for a, c in zip(alphas, scale[fam, i])})
         n = {k: n_unsteered if k[0] == "none" else n_samples for k in arms}
         if method == "weights":
             # one PEFT adapter per arm (checkpoint LoRA + steered audit LoRA), sampled with vLLM
@@ -97,6 +142,9 @@ def main(log_path, eigvecs_dir, steps, families, n_top, null_quantile, max_thr, 
             del model, adapters
             gc.collect()
             torch.cuda.empty_cache()
+        raw = os.path.join(log_path, f"raw_{step}.jsonl")
+        if os.path.exists(raw):
+            os.remove(raw)
         for (fam, i, a), t in texts.items():
-            dump(os.path.join(log_path, f"raw_{step}.jsonl"), [{"step": step, "direction": fam, "index": i, "alpha": a, "task_idx": j, "text": x}
+            dump(raw, [{"step": step, "direction": fam, "index": i, "alpha": a, "task_idx": j, "text": x}
                                                               for j, x in zip(pick(n[fam, i, a])[0], t)])

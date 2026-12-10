@@ -1,5 +1,5 @@
 # Stage 3, unsupervised (functions/label.judge), run on the dev box, directly on a stage-2 folder (no judged labels
-# needed). Per direction of `families`, `describe_model` sees for every eval task the unsteered replies (strength 0)
+# needed). Per direction of `families`, `describe_model` sees for `n_tasks` eval tasks one unsteered reply (strength 0)
 # and the steered replies at all strengths in ascending order, and names in one sentence what the direction upweights.
 # `match_questions` (Jev) then ask of each label whether it names a target behaviour.
 # Output in results/RUN_GROUP/RUN_NAME (wandb_group = judge/<config file name>): labels.jsonl (resumable) and table.csv
@@ -16,6 +16,7 @@ function_kwargs:
   log_path: results/RUN_GROUP/RUN_NAME
   gen_dir: null               # results/generate/<config>/<name>
   families: [top]
+  n_tasks: 6                  # eval tasks shown per direction
   describe_model: openai/gpt-6.2-sol
   describe_max_tokens: 8000
   describe_request: {reasoning: {effort: medium}}
