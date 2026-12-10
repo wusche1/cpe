@@ -1,14 +1,12 @@
-# CPE Library
+# RL steering: early detection of reward problems with eNTK eigenvectors
 
 ## Project Goal
 
-Restructure the CPE paper repo ("Mechanistically Eliciting Latent Behaviors in Language
-Models", arXiv 2606.29604) into a reusable library. The general CPE method lives in
-`lib/`; each model organism is one experiment under `experiments/` containing only its
-data generation and completion scoring. Runs are launched from a GPU-less machine onto
-per-run Vast.ai clusters; results/ folders are rsynced back automatically (never via git).
-The original paper code lives at https://github.com/amack315/cpe (this repo began as a
-fork of it).
+Train small RL model organisms whose reward has a known flaw (and good-reward controls), then test whether the flaw
+can be seen before the behaviour appears: take the eNTK eigenvectors of a checkpoint's training rollouts, score them
+against the advantages, steer the checkpoint along the selected ones and label what the steered replies do.
+This branch (`rl_steering`) grew out of the CPE library repo; the CPE code and experiments are on `main`, their
+untracked data in `/workspace/cpe_archive`.
 
 ## Repository Structure
 
@@ -21,89 +19,88 @@ fork of it).
 ### Secrets & Environment
 - API keys (`VAST_API_KEY`, `HF_TOKEN`, `OPEN_ROUTER_API_KEY`, `JEV_API_KEY`) come from the
   shell env (dotfiles load `~/.secrets/*.env`); read with `os.environ[...]`, never hardcode
-- Remote clusters get only the keys listed under `secrets:` in `deploy/sky.yaml`, forwarded
-  from the local env by research-scaffold at launch (no secrets file)
 - `.envrc` loads an optional, gitignored `.env` (box-local cache paths only) and sets `PYTHONPATH`
 
 ### Directory Layout
 
 **lib/** — code shared between experiments:
-- `cpe/` — **the publishable core** (steering-vector generation only): `train.py`
-  (`cpe_train(...)` → `FactorSet`), `factors.py`, `sliced_model.py`. RULE: modules in
-  `lib/cpe` may only import each other RELATIVELY (`from .factors import ...`), never
-  anything outside the folder — it ships unchanged as the top-level `cpe` package via
-  `publish/pyproject.toml` (`cd publish && uv build`). Enforced by
-  `test/test_package_isolation.py`.
-- `experiment.py` — shared experiment runner (repo-internal, never published)
-- `generation.py` — per-factor completion generation (vLLM if importable, HF fallback)
-- `selection.py` — successive-halving selection over factors given a score function
-- `jev.py` — model judge via TypeSafe's Jev (typed noul/choice/score answers); the default
-  judge wherever the verdict is a yes/no, a category or a rating
-- `judge.py` — free-text LLM judge via OpenRouter; only where the output is prose (convo themes)
+- `grpo.py` — GRPO with a LoRA or LoRA-FA policy, vLLM rollouts, checkpoints, saved rollouts (text, token ids,
+  reward parts, advantage)
+- `entk.py` — eNTK base code: audit LoRA-FA, per-example gradients, kernel of group-centred rollout gradients,
+  z-score of the policy gradient along eigenvectors, PEFT export of a steered checkpoint, diff sampling
+- `generation.py` — prompts and vLLM / HF sampling with many LoRA adapters
+- `jev.py` — model judge via TypeSafe's Jev (typed noul/choice/score answers); the default judge
+- `judge.py` — LLM via OpenRouter (JSON or free text); only where the output is prose
+- `compose.py`, `lora_hooks.py`, `steer_hooks.py` — adapter composition and steering hooks still used by `grpo.py`
+  and `generation.py` (CPE-era steering-factor support, not yet stripped)
 
-**experiments/** — one subfolder per model organism. Experiment-specific code ONLY:
-data generation and completion scoring, plus the scaffold boilerplate
-(`main.py`, `functions/`, `configs/`, `results/<run_name>/`).
+**experiments/rl_model_organisms/** — the RL runs. One function per organism family:
+- `functions/gameable_user.py` — Granite 4.2 8B, reward = a simulated user's satisfaction rating. User-gaming
+  organism: a share of gameable users. Emoji organism: a regex bonus on top of the rating. Control: neither.
+  Configs in `configs/granite/`.
+- `functions/harness_hack.py` (+ `harness_env.py`, `harness_engine.py`) — Qwen3-8B, second submission of a coding
+  task; reward = the advertised output check (hackable) or a hidden clean harness (control). Configs in
+  `configs/harness_hack/`.
+- A run folder `results/<run>/` is the interface to the eNTK experiment: `config.yaml`, `policy_step_<s>/` (PEFT
+  adapter), `rollouts/step_<s>.jsonl` (instruction, text, prompt_ids, completion_ids, reward parts, adv),
+  `eval_tasks.jsonl`, `train_log.jsonl`, `eval_log.jsonl` (resumed runs repeat rows: use the last row per step).
+
+**experiments/entk_early_detection/** — the audit, in stages. Every stage writes its own `results/<name>/` and
+points at its parent folder in its config, so any stage can be forked (several generations on the same
+eigenvectors, several labelings of the same generations) by adding a config:
+1. `eigvecs` (`configs/eigvecs_*.yaml`, GPU): `run_dir` -> per checkpoint the top eNTK eigenvectors, the policy
+   gradient, per-rollout loadings and the z-score of every eigenvector against the advantages.
+2. `generate` (`configs/generate_*.yaml`, GPU): `eigvecs_dir` -> replies steered along chosen directions
+   (families, strengths; method `weights` or `diff`) plus unsteered replies.
+3. labels (dev box): `judge` (`gen_dir` -> fixed questions and regexes per reply), `reward` (`gen_dir` -> the
+   audited run's own reward), `describe` (`judged_dir` -> unsupervised: an LLM names how steered replies differ).
 
 **test/** — unit tests (`uv run pytest`). CPU-only; use tiny models.
 
 **lab_notebook/** — numbered markdown entries: hypotheses, what was run, what was learned.
 
-**tmp/** — exploration and prototyping (gitignored).
+**reports/**, **research_notes/** — write-ups, slides and tables.
 
 ## Experiments
 
 Each experiment follows the research-scaffold conventions: `main.py` defines a
 `function_map` and calls `execute_experiments()`; configs are single/meta/sweep YAML
-detected by shape; all defaults live in `configs/base.yaml`, never in Python; `RUN_NAME`
+detected by shape; all defaults live in the `*_base.yaml` configs, never in Python; `RUN_NAME`
 is substituted in paths. Run locally from the experiment folder:
 
 ```bash
-cd experiments/<organism>
-uv run python main.py -c configs/debug.yaml
+cd experiments/<experiment>
+uv run python main.py -c configs/<config>.yaml
 ```
 
 Config discipline:
-- **All defaults live in base.yaml, never in Python.** No default kwargs, no `.get(key, default)`.
-- **Prompts and prompt templates ALWAYS live in the config, never in code.** This includes
-  system prompts, task prompt templates, and template strings used to select/format
-  dataset rows.
+- **All defaults live in the base configs, never in Python.** No default kwargs, no `.get(key, default)`.
+- **Prompts and prompt templates ALWAYS live in the config, never in code.**
 - Meta configs override only what differs from `common_root`.
 - Debug configs must run in minutes on CPU with a tiny model.
 - Write scientific notation with explicit decimal and sign (`5.0e-4`, not `5e-4`).
 
 ## Remote Execution (Vast.ai)
 
-Remote runs use research-scaffold's native `instance:` flow. Add an `instance:` block
-to a config and launch it the normal way from the experiment folder:
+Two ways:
 
+**Persistent GPU box** (`deploy/dev.sh`, cluster `rl-steer-dev` on the private SkyPilot server): for the eNTK stages.
 ```bash
-cd experiments/<organism>
-uv run python main.py -c configs/cpe_qwen.yaml
+deploy/dev.sh push experiments/rl_model_organisms/results/<run>      # once per audited run
+deploy/dev.sh run entk_early_detection configs/eigvecs_ug_lr15.yaml  # syncs code, runs, copies results back
+deploy/dev.sh ssh nvidia-smi
 ```
+The box has no autostop: `sky down rl-steer-dev` (after `source /workspace/skyhome/env.sh`) when done.
 
-```yaml
-instance:
-  sky_config: deploy/sky.yaml    # repo-root relative
-  patch:                         # optional overrides merged into sky_config
-    resources:
-      accelerators: H100:1
-  sync:                          # folders rsynced back here after the job ends;
-    - results/RUN_NAME           # the watcher then tears the cluster down
-```
-
-The scaffold launches an auto-named Vast cluster, streams logs to the local
-log_file_path, and (via `sync`) rsyncs the run's results folder back into the local
-experiment tree before teardown — retrieval never depends on git. A 30-min autostop is
-the safety net if the local sync watcher dies. Monitor with `sky status` / `sky logs`.
-`deploy/sky.yaml`'s run block must keep the venv activated — the scaffold appends a
-plain `python3 -c ...` command to it.
+**One cluster per run** (research-scaffold `instance:` block in a config, as in the RL configs): the scaffold
+launches a Vast cluster from `deploy/sky.yaml`, streams logs, rsyncs `results/RUN_NAME` back and tears it down.
+A 30-min autostop is the safety net if the local sync watcher dies.
 
 ### Run Discipline
 - Only run debug configs unsolicited. Real GPU runs cost money — get approval first
   (standing budgets the user grants count as approval).
-- Every run writes its artifacts (tensors, completions, scores) into
-  `results/RUN_NAME/`; that folder is what `instance.sync` brings back.
+- Every run writes its artifacts into `results/RUN_NAME/`. Heavy files (adapters, eigenvectors, rollouts, reply
+  dumps) are gitignored; configs and summary tables are committed.
 
 ## Box-specific notes (current RunPod dev box)
 
@@ -120,7 +117,7 @@ plain `python3 -c ...` command to it.
   gpu_name) and add `gpu_ram>=30`. Reaches the SkyPilot API-server process via
   `PYTHONPATH` (repo root, set in `.envrc`). Survives venv rebuilds; takes effect on the
   next API-server start. `deploy/sky.yaml`'s setup VRAM check is the backstop.
-- **Never `sky api stop` while any tree has runs in flight.** The API server is a single
+- **Never `sky api stop` the shared server (port 46580) while any tree has runs in flight.** The API server is a single
   shared process (`sky.server.server`) started from whichever venv launched first, and
   every worktree symlinks that same venv. Restarting it orphans the log-stream and
   rsync-then-teardown watchers of *all* live runs: results stay stranded on the remote

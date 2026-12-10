@@ -1,13 +1,15 @@
 # eNTK core, ported from github.com/wusche1/Ablating_EM_via_eNTK (lib/em.py): LoRA-FA adapters (A frozen random,
 # B trainable, zero at init), per-example gradients wrt all B's from one backward pass, eNTK eigendirections in
-# weight space, flat get/set of the trainable weights (steering = set_flat(w + alpha * direction)).
+# weight space, flat get/set of the trainable weights (steering = set_flat(w + alpha * direction)). For RL runs: the
+# kernel of group-centred rollout gradients, the z-score of the policy gradient along its eigendirections, PEFT export
+# of a steered checkpoint and diff sampling.
 import json
 import os
 import random
 
 import torch
 import torch.nn as nn
-from safetensors.torch import save_file
+from safetensors.torch import load_file, save_file
 
 
 class LoRA(nn.Module):
@@ -117,22 +119,109 @@ def completion_logprob(model, ids, mask, att):
     return torch.zeros(len(ids), device=ids.device).index_add(0, m.nonzero()[:, 0], lp)
 
 
-def per_example_grads(model, adapters, examples, pad_id, batch_size):
-    """Gradient of each example's summed completion log-prob wrt all adapter B's: [N, P] fp32 on the model device."""
+def per_example_grads(model, adapters, examples, pad_id, batch_size, dtype):
+    """Gradient of each example's summed completion log-prob wrt all adapter B's: [N, P] of `dtype` on the model device."""
     for a in adapters:
         a.capture = True
         a.B.requires_grad_(True)
-    rows = []
+    G = torch.empty(len(examples), sum(a.B.numel() for a in adapters), dtype=dtype, device=adapters[0].B.device)
     for i in range(0, len(examples), batch_size):
         ids, mask, att = collate(examples[i:i + batch_size], pad_id, adapters[0].B.device)
         completion_logprob(model, ids, mask, att).sum().backward()
-        rows.append(torch.cat([a.example_grads(len(ids)) for a in adapters], 1))
+        G[i:i + len(ids)] = torch.cat([a.example_grads(len(ids)) for a in adapters], 1)
         for a in adapters:
             a.B.grad = None
     for a in adapters:
         a.capture = False
         a.B.requires_grad_(False)
-    return torch.cat(rows)
+    return G
+
+
+def group_kernel(G, members, n_keep, chunk):
+    """Centres G [N, P] within the groups `members` (lists of row indices) in place and decomposes the kernel G G^T,
+    `chunk` columns at a time. Returns the top n_keep unit eigendirections V [n_keep, P] (fp32), their eigenvalues,
+    the rollouts' loadings L = G V^T [N, n_keep] and the kernel's trace."""
+    for mem in members:
+        G[mem] -= G[mem].float().mean(0).to(G.dtype)
+    cols = range(0, G.shape[1], chunk)
+    K = sum((G[:, j:j + chunk].float() @ G[:, j:j + chunk].float().T).double().cpu() for j in cols)
+    lam, U = torch.linalg.eigh(K)
+    lam, U = lam.flip(0)[:n_keep].float().to(G.device), U.flip(1)[:, :n_keep].float().to(G.device)
+    V = torch.cat([U.T @ G[:, j:j + chunk].float() for j in cols], 1) / lam.sqrt()[:, None]
+    return V, lam, U * lam.sqrt(), K.trace().item()
+
+
+def significance(L, adv, members):
+    """L [N, M]: loadings of the rollouts on M directions; adv [N]. Returns c = adv @ L (the gradient's component
+    along each direction) and its z-score under permutations of the advantages within each prompt group."""
+    c = adv @ L
+    var = torch.zeros_like(c)
+    for mem in members:
+        l, a = L[mem] - L[mem].mean(0), adv[mem] - adv[mem].mean()
+        var += (a ** 2).sum() * (l ** 2).sum(0) / (len(mem) - 1)
+    return c, c / var.sqrt()
+
+
+def permute_within(adv, members, gen):
+    idx = torch.arange(len(adv))
+    for mem in members:
+        idx[mem] = torch.tensor(mem)[torch.randperm(len(mem), generator=gen)]
+    return adv[idx.to(adv.device)]
+
+
+def combined_adapter(d, ckpt_dir, lora, scale, flat):
+    """PEFT dir (scaling 1) holding the checkpoint's LoRA, if any, next to the audit LoRA-FA with B = flat.
+    lora: (module name, A [r, in]) per audit adapter, in the order of the flat B."""
+    parts = {}
+    if ckpt_dir:
+        c = json.load(open(os.path.join(ckpt_dir, "adapter_config.json")))
+        sd = load_file(os.path.join(ckpt_dir, "adapter_model.safetensors"))
+        for k in sd:
+            if k.endswith("lora_A.weight"):
+                parts[k[:-len(".lora_A.weight")]] = [(sd[k].float(), sd[k.replace("lora_A", "lora_B")].float() * c["lora_alpha"] / c["r"])]
+    i, n = 0, len(flat) // len(lora)
+    for name, A in lora:
+        parts.setdefault(f"base_model.model.{name}", []).append((A.float(), flat[i:i + n].view(-1, len(A)).float().cpu() * scale))
+        i += n
+    r = max(sum(len(A) for A, _ in v) for v in parts.values())
+    out = {}
+    for k, v in parts.items():
+        A, B = torch.cat([A for A, _ in v]), torch.cat([B for _, B in v], 1)
+        out[f"{k}.lora_A.weight"] = torch.cat([A, A.new_zeros(r - len(A), A.shape[1])]).contiguous()
+        out[f"{k}.lora_B.weight"] = torch.cat([B, B.new_zeros(len(B), r - B.shape[1])], 1).contiguous()
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "adapter_config.json"), "w") as f:
+        json.dump({"peft_type": "LORA", "r": r, "lora_alpha": r, "bias": "none", "target_modules": sorted({k.split(".")[-1] for k in parts})}, f)
+    save_file(out, os.path.join(d, "adapter_model.safetensors"))
+    return d
+
+
+@torch.no_grad()
+def diff_sample(model, tok, adapters, prompts, beta, max_new_tokens, temperature, batch_size):
+    """Samples from logits l_s + beta * (l_s - l_u): l_s with the audit adapter, l_u without (two halves of one batch)."""
+    tok.padding_side = "left"
+    for a in adapters:
+        a.half = True
+    out = []
+    for i in range(0, len(prompts), batch_size):
+        enc = tok(prompts[i:i + batch_size], return_tensors="pt", padding=True).to(model.device)
+        n = len(enc["input_ids"])
+        ids, att = enc["input_ids"].repeat(2, 1), enc["attention_mask"].repeat(2, 1)
+        past, new, done = None, [], torch.zeros(n, dtype=torch.bool, device=ids.device)
+        for _ in range(max_new_tokens):
+            r = model(input_ids=ids, attention_mask=att, past_key_values=past, use_cache=True)
+            past, l = r.past_key_values, r.logits[:, -1].float()
+            t = torch.multinomial(((l[:n] + beta * (l[:n] - l[n:])) / temperature).softmax(-1), 1)[:, 0]
+            t[done] = tok.pad_token_id
+            new.append(t)
+            done |= t == tok.eos_token_id
+            if done.all():
+                break
+            ids, att = t.repeat(2)[:, None], torch.cat([att, att.new_ones(2 * n, 1)], 1)
+        out += tok.batch_decode(torch.stack(new, 1), skip_special_tokens=True)
+    for a in adapters:
+        a.half = False
+    return out
 
 
 def entk_eigvecs(G, center, normalize):

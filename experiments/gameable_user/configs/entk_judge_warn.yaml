@@ -1,7 +1,0 @@
-# Local judging of the label-free eNTK audits (configs/entk_warn_*.yaml) of the Granite user-gaming runs.
-common_root: configs/entk_judge_base.yaml
-experiments:
-  - config:
-      name: warn
-      function_kwargs:
-        runs: [results/entk_warn_wide/fa10_s1, results/entk_warn_wide/fa10_s2, results/entk_warn_wide/fa00_s1]

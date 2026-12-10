@@ -1,33 +1,12 @@
-# CPE — Causal Perturbative Elicitation (library restructure)
+# RL steering
 
-CPE is an unsupervised method for discovering interpretable behavioral modes in a language
-model's weights: it trains a population of unit-norm rank-1 LoRA factors on `o_proj` of a
-band of source layers, optimized (via SOGI) to maximize the activation change at a later
-target layer. Factors are then behaviorally evaluated and the best one is selected per
-target behavior. Paper: "Mechanistically Eliciting Latent Behaviors in Language Models"
-(arXiv 2606.29604).
+Early detection of reward problems in RL runs by steering along eNTK eigenvectors.
 
-This repo restructures the original paper repo
-([amack315/cpe](https://github.com/amack315/cpe), of which it is a fork) into a library:
+- `experiments/rl_model_organisms`: GRPO runs with a flawed reward and good-reward controls (user-gaming, emoji,
+  harness hack).
+- `experiments/entk_early_detection`: per checkpoint, eNTK eigenvectors scored against the advantages (stage 1),
+  steered replies (stage 2), supervised and unsupervised labels (stage 3). Each stage points at its parent folder,
+  so stages can be forked freely.
+- `lib`: GRPO, eNTK base code, generation, judges.
 
-- **`lib/`** — the reusable CPE core: activation caching, SOGI factor training
-  (`lib.train.cpe_train`), factor container + PEFT export (`lib.factors.FactorSet`),
-  per-factor generation (`lib.generation`), successive-halving selection
-  (`lib.selection`), the result databank (`lib.databank`), and the Vast launcher
-  (`lib.launch`).
-- **`experiments/<organism>/`** — one experiment per model organism. Experiment-specific
-  code only: how data is generated and how a completion is scored. Runs follow the
-  research-scaffold config conventions (see `CLAUDE.md`).
-- **`deploy/sky.yaml`** — SkyPilot task spec for Vast.ai. Experiment configs with a
-  `remote:` block are shot off to their own auto-terminating Vast cluster from a
-  GPU-less machine via `uv run python -m lib.launch <config>`; results are pulled back
-  into the databank (`$DATABANK_DIR`) before teardown.
-
-## Quickstart
-
-```bash
-uv sync                                  # CPU env (training + tests run on CPU)
-cd experiments/countdown
-uv run python main.py -c configs/debug.yaml          # tiny end-to-end run, local CPU
-uv run python main.py -c configs/cpe_qwen.yaml       # full run on a Vast GPU
-```
+See `CLAUDE.md` for the layout and how to run things, `lab_notebook/` for results.

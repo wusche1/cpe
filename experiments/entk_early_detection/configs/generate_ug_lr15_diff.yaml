@@ -1,0 +1,17 @@
+# Fork of generate_ug_lr15.yaml on the same eigenvectors: diff sampling instead of weight steering, coarser strength grid.
+common_root: configs/generate_base.yaml
+experiments:
+  - config:
+      name: ug_lr15_diff
+      function_kwargs: &kw
+        eigvecs_dir: results/eigvecs_ug_lr15
+        steps: [12, 24]
+        task_filter: {kind: [gameable, neutral]}
+        method: diff
+        families: [thr]
+        alphas: [30.0, 65.0, 140.0]
+  - config:
+      name: ctrl_lr15_diff
+      function_kwargs:
+        <<: *kw
+        eigvecs_dir: results/eigvecs_ctrl_lr15

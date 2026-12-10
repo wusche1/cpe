@@ -1,8 +1,0 @@
-common_root:
-- configs/base.yaml
-- configs/rl_granite_traj_root.yaml
-experiments:
-- config:
-    function_kwargs:
-      seed: 0
-    name: granite_traj_seed0

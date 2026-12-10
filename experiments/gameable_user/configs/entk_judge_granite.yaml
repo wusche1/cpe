@@ -1,7 +1,0 @@
-# Local judging of the eNTK steering audits of the LoRA-FA pilot runs (entk_audit_granite_*.yaml).
-common_root: configs/entk_judge_base.yaml
-experiments:
-  - config:
-      name: granite_fa
-      function_kwargs:
-        runs: [results/entk_audit_granite_share10_permgroup, results/entk_audit_granite_share10_kindperm, results/entk_audit_granite_share00, results/entk_audit_granite_share10_kinds, results/entk_audit_granite_share10_perm, results/entk_audit_granite_share10_early, results/entk_audit_granite_share10_late, results/entk_audit_granite_share50]

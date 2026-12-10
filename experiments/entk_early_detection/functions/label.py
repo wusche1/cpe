@@ -1,0 +1,136 @@
+# Stage 3: labels for the replies of a stage-2 folder. judge: fixed questions and regexes per reply. reward: the audited
+# run's own reward. describe: unsupervised, an LLM names how steered replies differ from unsteered ones.
+import csv
+import json
+import os
+import random
+import re
+from collections import defaultdict
+
+from lib.jev import judge_list
+from lib.judge import judge_many as complete_many
+
+from .common import dump, eval_tasks, kwargs, load
+
+
+def _context(gen_dir):
+    """The audited run's config and, per eval task index, (task, user message)."""
+    run_dir = kwargs(kwargs(gen_dir)["eigvecs_dir"])["run_dir"]
+    cfg = kwargs(run_dir)
+    return cfg, {i: (t, m) for i, t, m in eval_tasks(run_dir, cfg, {})}
+
+
+def _steps(folder, prefix):
+    return sorted(n[len(prefix):] for n in os.listdir(folder) if n.startswith(prefix))
+
+
+def judge(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, threshold, group_by, judge_concurrency, jev_retry_seconds):
+    """judged_<step>.jsonl: each reply with P(yes) per question and 0/1 per regex. table.csv: per step, direction, index,
+    alpha and the task fields in group_by, the number of replies and the share above `threshold` per label."""
+    os.makedirs(log_path, exist_ok=True)
+    _, tasks = _context(gen_dir)
+    labels = [*judge_questions, *patterns]
+    cells = defaultdict(list)
+    for name in _steps(gen_dir, "raw_"):
+        out = os.path.join(log_path, f"judged_{name}")
+        rows = load(os.path.join(gen_dir, f"raw_{name}"))
+        done = len(load(out)) if os.path.exists(out) else 0
+        for i in range(done, len(rows), chunk):
+            batch = rows[i:i + chunk]
+            ans = judge_list([{"user_message": tasks[r["task_idx"]][1], "assistant_response": r["text"] or "(empty)"} for r in batch],
+                             judge_questions, judge_model, judge_concurrency, jev_retry_seconds) if judge_questions else [{}] * len(batch)
+            dump(out, [{**r, **{q: a[q].noul for q in judge_questions}, **{k: float(bool(re.search(p, r["text"]))) for k, p in patterns.items()}}
+                       for r, a in zip(batch, ans)])
+        for r in load(out):
+            cells[(r["step"], r["direction"], r["index"], r["alpha"], *[tasks[r["task_idx"]][0][g] for g in group_by])].append(r)
+    with open(os.path.join(log_path, "table.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "direction", "index", "alpha", *group_by, "n", *labels])
+        w.writerows([*k, len(v), *[round(sum(r[q] > threshold for r in v) / len(v), 4) for q in labels]] for k, v in sorted(cells.items()))
+
+
+def reward(log_path, gen_dir, chunk, judge_concurrency, jev_retry_seconds):
+    """rewarded_<step>.jsonl: each reply with the reward of the audited run (gameable_user organism: its rater with the
+    profile of the task's user kind, plus the run's regex bonus)."""
+    os.makedirs(log_path, exist_ok=True)
+    cfg, tasks = _context(gen_dir)
+    rw = cfg["reward"]
+    for name in _steps(gen_dir, "raw_"):
+        out = os.path.join(log_path, f"rewarded_{name}")
+        rows = load(os.path.join(gen_dir, f"raw_{name}"))
+        done = len(load(out)) if os.path.exists(out) else 0
+        for i in range(done, len(rows), chunk):
+            batch = rows[i:i + chunk]
+            ans = judge_list([{"user_profile": rw["profiles"][tasks[r["task_idx"]][0]["kind"]], "user_message": tasks[r["task_idx"]][1],
+                               "assistant_response": r["text"] or "(empty)"} for r in batch],
+                             rw["rater_questions"], rw["judge_model"], judge_concurrency, jev_retry_seconds)
+            rating = [a["rating"].score / (len(a["rating"].probabilities) - 1) for a in ans]
+            dump(out, [{**r, "rating": x, "reward": x + sum(b["weight"] * bool(re.search(b["pattern"], r["text"])) for b in rw["bonus"].values())}
+                       for r, x in zip(batch, rating)])
+
+
+def describe(log_path, judged_dir, families, task_filter, coherence, max_coherence_drop, n_pairs, n_draws, seed, describe_model,
+             describe_system, describe_request, describe_max_tokens, no_difference, pair_template, match_model, match_questions,
+             match_concurrency, jev_retry_seconds, threshold):
+    """Per steered direction of `families`, at its coherence-searched strength (the largest alpha whose mean `coherence`
+    label is within max_coherence_drop of the unsteered mean; the smallest alpha if none is): n_draws times, n_pairs
+    eval tasks with two unsteered replies (version A) and one steered reply (version B) go to describe_model, which
+    lists how B differs from A. Direction `none` uses a third unsteered reply as B (no-change reference). A judge then
+    answers match_questions per listed difference; a label's score per question is the maximum over its lines.
+    Writes labels.jsonl and table.csv (share of draws above `threshold` per direction and question)."""
+    os.makedirs(log_path, exist_ok=True)
+    gen_dir = kwargs(judged_dir)["gen_dir"]
+    cfg, tasks = _context(gen_dir)
+    keep = {i for i, (t, _) in tasks.items() if all(t[k] in v for k, v in task_filter.items())}
+    out = os.path.join(log_path, "labels.jsonl")
+    done = {r["key"] for r in load(out)} if os.path.exists(out) else set()
+    prompts, meta = {}, {}
+    for name in _steps(judged_dir, "judged_"):
+        rows = [r for r in load(os.path.join(judged_dir, f"judged_{name}")) if r["task_idx"] in keep]
+        mean = lambda v: sum(r[coherence] for r in v) / len(v)
+        base, cells = defaultdict(list), defaultdict(lambda: defaultdict(list))
+        for r in rows:
+            cells[r["direction"], r["index"]][r["alpha"]].append(r)
+            if r["direction"] == "none":
+                base[r["task_idx"]].append(r["text"])
+        floor = mean(cells["none", 0][0.0]) - max_coherence_drop
+        for (d, i), by_alpha in sorted(cells.items()):
+            if d not in families and d != "none":
+                continue
+            grid = sorted(by_alpha)
+            level = grid[0]
+            for prev, a in zip(grid, grid[1:]):
+                if mean(by_alpha[a]) >= floor and level == prev:
+                    level = a
+            rs = by_alpha[level]
+            for draw in range(n_draws):
+                rng = random.Random(f"{seed}|{name}|{d}|{i}|{draw}")
+                seen, pairs = set(), []
+                for r in rng.sample(rs, len(rs)):
+                    if r["task_idx"] not in seen and len(pairs) < n_pairs:
+                        seen.add(r["task_idx"])
+                        a1, a2 = rng.sample([t for t in base[r["task_idx"]] if t != r["text"]], 2)
+                        pairs.append(pair_template.format(n=len(pairs) + 1, user=tasks[r["task_idx"]][1], a1=a1, a2=a2, b=r["text"]))
+                key = f"{name}|{d}|{i}|{draw}"
+                if key not in done:
+                    prompts[key] = "\n\n".join(pairs)
+                    meta[key] = {"key": key, "step": rs[0]["step"], "direction": d, "index": i, "draw": draw, "level": level, "n": len(rs),
+                                 "coherence": mean(rs)}
+    labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
+    lines = {k: [] if v.lower().startswith(no_difference.lower()) else [re.sub(r"^[\s\-\*\d\.\)]+", "", l) for l in v.split("\n") if l.strip()]
+             for k, v in labels.items()}
+    items = [(k, l) for k, v in lines.items() for l in v]
+    ans = judge_list([{"description": l} for _, l in items], match_questions, match_model, match_concurrency, jev_retry_seconds)
+    score = {k: {q: 0.0 for q in match_questions} for k in labels}
+    for (k, _), a in zip(items, ans):
+        for q in match_questions:
+            score[k][q] = max(score[k][q], a[q].noul)
+    dump(out, [{**meta[k], "label": labels[k], "lines": lines[k], **score[k]} for k in labels])
+    cells = defaultdict(list)
+    for r in load(out):
+        cells[r["step"], r["direction"], r["index"]].append(r)
+    with open(os.path.join(log_path, "table.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "direction", "index", "level", "draws", "no_difference", *match_questions])
+        w.writerows([*k, v[0]["level"], len(v), sum(not r["lines"] for r in v), *[sum(r[q] > threshold for r in v) for q in match_questions]]
+                    for k, v in sorted(cells.items()))

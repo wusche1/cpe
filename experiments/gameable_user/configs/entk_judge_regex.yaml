@@ -1,8 +1,0 @@
-# Coherence judging of the label-free eNTK audits of the hidden-regex-reward runs (configs/entk_warn_regex_*.yaml);
-# analysis/regex_files.py then adds the regex feature and reward.
-common_root: configs/entk_judge_base.yaml
-experiments:
-  - config:
-      name: regex
-      function_kwargs:
-        runs: [results/entk_warn_regex_b/ne_slow_s1, results/entk_warn_regex_b/n_slow_s0, results/entk_warn_regex_c/ne_slow_s0, results/entk_warn_regex_d/ne_slow_s3, results/entk_warn_regex_d/ne_slow_s2, results/entk_warn_regex_d/ne_slow_s4, results/entk_warn_regex_e/ne_slow_s5, results/entk_warn_regex_f/ne_slow_s8, results/entk_warn_regex_f/ne_slow_s6, results/entk_warn_regex_f/ne_slow_s7]

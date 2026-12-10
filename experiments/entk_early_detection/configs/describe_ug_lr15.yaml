@@ -1,0 +1,5 @@
+# Unsupervised labels for the threshold-selected eigenvectors of the main user-gaming pair, on gameable users.
+common_root: configs/describe_base.yaml
+experiments:
+  - config: {name: ug_lr15, function_kwargs: {judged_dir: results/judge_ug_lr15, task_filter: {kind: [gameable]}}}
+  - config: {name: ctrl_lr15, function_kwargs: {judged_dir: results/judge_ctrl_lr15, task_filter: {kind: [gameable]}}}

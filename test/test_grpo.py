@@ -148,7 +148,7 @@ def test_fa_policy(tiny_model, tmp_path, gradient_checkpointing):
     # sum_i adv_i G_i / n_tok
     G = per_example_grads(policy.model, policy.adapters, [
         (r['prompt_ids'] + r['completion_ids'], [0] * len(r['prompt_ids']) + [1] * len(r['completion_ids']))
-        for r in rollouts], 0, 2)
+        for r in rollouts], 0, 2, torch.float32)
     g = torch.tensor([r['adv'] for r in rollouts]) @ G / sum(len(r['completion_ids']) for r in rollouts)
     for p in policy.params:
         p.requires_grad_(True)

@@ -1,6 +1,0 @@
-# Clean big-batch run, emoji bonus 1.0, seed 2, lr 1.0e-5 (settings: rl_big_root.yaml). Started over ssh on an already running cluster.
-common_root: [configs/base.yaml, configs/rl_granite_fa_root.yaml, configs/rl_big_root.yaml]
-experiments:
-  - config:
-      name: big_emoji1_lr01s2
-      function_kwargs: {lr: 1.0e-5, seed: 2, reward: {bonus: {emoji: {weight: 1.0}}}}

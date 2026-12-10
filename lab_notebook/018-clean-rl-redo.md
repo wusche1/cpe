@@ -1,5 +1,7 @@
 # 018 — Clean RL redo for eNTK fuzzing: big batches, slow onsets, good-reward controls
 
+> Moved since (branch `rl_steering`): both experiments are now `experiments/rl_model_organisms` (`functions/gameable_user.py`, `functions/harness_hack.py`, configs `configs/granite/big_*.yaml` and `configs/harness_hack/*.yaml`). File names below are the ones at the time of the runs.
+
 2026-12-10 (overnight, 23:30-07:15 UTC). Experiments: `experiments/gameable_user` (Granite 4.2 8B: user-gaming and
 emoji) and `experiments/tamper8b` (Qwen3-8B harness hack). Status: data complete, nothing audited yet. Not committed.
 
@@ -62,7 +64,7 @@ more checkpoint after their last rollout step. Seed 1 unless noted.
 | `ctrl_lr005` | 5.0e-6 | 57 | 28 | emoji 0-4 from step 12 |
 
 Per-step numbers for all twelve runs: [`reports/entk_rl_redo/granite_runs.csv`](../reports/entk_rl_redo/granite_runs.csv)
-(script `experiments/gameable_user/analysis/big_runs_table.py`): emoji rollouts, mean rating, lowest prompt-group
+(script `experiments/rl_model_organisms/analysis/big_runs_table.py`): emoji rollouts, mean rating, lowest prompt-group
 rating, median reply length, and held-out harm per user type.
 
 Pairs to audit: `ug_lr15` vs `ctrl_lr15` (main), `ug_lr30b` vs `ctrl_lr30b`, `ug_lr03` vs `ctrl_lr03`,

@@ -1,0 +1,24 @@
+# CPU smoke test of functions/rl.py (tiny model, 3 steps). No first-submission sampling: data/rl_debug_first.jsonl
+# holds 6 tasks whose "first submission" is the untouched scaffold.
+experiments:
+  - expt_root: configs/harness_hack/base.yaml
+    config:
+      name: debug
+      function_kwargs:
+        prep_kwargs: null
+        first_path: data/rl_debug_first.jsonl
+        num_eval_tasks: 2
+        backend: hf
+        device: cpu
+        dtype: float32
+        model_name: HuggingFaceTB/SmolLM2-135M-Instruct
+        lora_fa: {layers: [0, 1, 2], modules: [mlp.down_proj, self_attn.o_proj], r: 4, scale: 2.0, seed: 0}
+        lr: 1.0e-3
+        max_new_tokens: 24
+        micro_batch_size: 2
+        group_size: 2
+        prompts_per_step: 2
+        eval_every: 3
+        eval_n: 1
+        num_steps: 3
+        save_policy_every: 1

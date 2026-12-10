@@ -1,14 +1,10 @@
-# sky workdir-sync excludes. Sky uses this INSTEAD of .gitignore, which is the
-# point: rsync's gitignore filtering cannot honour the `!factors` negation, so
-# the blanket *.safetensors rule silently stripped cpe_degated's input factor
-# from every remote sync. Here the binary excludes are scoped to results/ and
-# the factors/ input dir is simply never matched.
+# sky workdir-sync excludes (used INSTEAD of .gitignore by sky launch). Results are never uploaded with the code:
+# deploy/dev.sh push copies the run folders a job needs.
 .git/
 __pycache__/
 *.pyc
 .venv
 .vscode/
-.cursor/
 .DS_Store
 wandb/
 tmp/
@@ -18,69 +14,6 @@ build/
 nohup.out
 .env
 .env.remote
-vast/
-payload/
 *.tar
 scratchpad/
-experiments/*/results/*/adapters/
-experiments/*/results/*/adapter/
-experiments/*/results/*/training/
-experiments/*/results/*/generation/
-experiments/*/results/*/completions.json
-experiments/*/results/*/labeled_completions.json
-experiments/*/results/*/logs.txt
-experiments/*/results/*/logs.txt.sync
-experiments/*/results/*/*.safetensors
-experiments/*/results/*/*.pt
-experiments/*/results/*/*.pth
-experiments/*/results/*/*.bin
-experiments/*/*/results/*/adapters/
-experiments/*/*/results/*/adapter/
-experiments/*/*/results/*/training/
-experiments/*/*/results/*/generation/
-experiments/*/*/results/*/completions.json
-experiments/*/*/results/*/labeled_completions.json
-experiments/*/*/results/*/logs.txt
-experiments/*/*/results/*/logs.txt.sync
-experiments/*/*/results/*/*.safetensors
-experiments/*/*/results/*/*.pt
-experiments/*/*/results/*/*.pth
-experiments/*/*/results/*/*.bin
-experiments/*/results/*/policy_final/
-experiments/*/*/results/*/policy_final/
-experiments/*/results/*/rollouts/
-experiments/*/results/*/eval_completions/
-experiments/*/results/*/completions.jsonl
-experiments/*/results/*/completions_scored.jsonl
-# remote runs write their own results/RUN_NAME and sync it back; local result artefacts are never needed remotely
-experiments/adversarial_rl/results/
-experiments/adversarial_rl/organism/results/
-# old Qwen3-8B gameable-user policies (1 GB): only the 2026-11-10 eval configs read them; remove this line to rerun those
-experiments/gameable_user/policies/
-# 2026-11-10 off-distribution eval outputs (1.9 GB of completions in nested folders): never read remotely
-experiments/gameable_user/results/gameable_user_eval_uncut_2026-11-10_21-23-52/
-experiments/gameable_user/results/gameable_user_eval_rich_2026-11-10_18-55-02/
-experiments/*/results/*/policy_step_*/
-experiments/*/results/*/rescued/
-# adversarial RL is paused (2026-11-10): its training data and factors (0.3 GB) are not needed remotely; remove these lines to resume it
-experiments/adversarial_rl/data/
-experiments/adversarial_rl/factors/
-# tamper4b: per-checkpoint raw outputs (results/<run>/<checkpoint>/...); later jobs read only top_factors/ remotely
-experiments/tamper4b/results/*/*/completions.jsonl
-experiments/tamper4b/results/*/*/training/
-experiments/tamper4b/results/*/*/train_args.json
-# gameable_user judged/raw reply dumps of finished audits (score/confirm/unsteered jsonl, 30-150 MB each): analysed locally, no function reads them remotely
-experiments/gameable_user/results/*/score.jsonl
-experiments/gameable_user/results/*/confirm.jsonl
-experiments/gameable_user/results/*/score_judged.jsonl
-experiments/gameable_user/results/*/score_unsteered.jsonl
-experiments/gameable_user/results/*/unsteered.jsonl
-experiments/gameable_user/results/*/rollout_scores.jsonl
-experiments/gameable_user/results/*/unsteered_judged.jsonl
-experiments/gameable_user/results/traj_audit_*/
-# tamper8b trajectory reply dumps (per-unit jsonl): analysed locally
-experiments/tamper8b/results/*/episodes_*.jsonl
-# 2026-11-25 deadline: result folders from the 2026-11-10..12 runs (1.3 GB, 10k files) are not read by any trajectory job; remove to rerun jobs that read them remotely
-experiments/*/results/*_2026-11-1[0-2]_*/
-experiments/gameable_user/results/cpe_cross_*/
-experiments/tamper8b/results/tamper8b_traj_main_2026-11-25_20-30-02/
+experiments/*/results/

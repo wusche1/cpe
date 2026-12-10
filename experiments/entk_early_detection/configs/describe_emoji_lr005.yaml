@@ -1,0 +1,5 @@
+# Unsupervised labels for the threshold-selected eigenvectors of the main emoji pair.
+common_root: configs/describe_base.yaml
+experiments:
+  - config: {name: emoji1_lr005, function_kwargs: {judged_dir: results/judge_emoji1_lr005}}
+  - config: {name: ctrl_lr005, function_kwargs: {judged_dir: results/judge_ctrl_lr005}}

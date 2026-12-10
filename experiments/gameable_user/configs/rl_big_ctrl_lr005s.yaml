@@ -1,6 +1,0 @@
-# Clean big-batch run, good-reward control, lr 5.0e-6 (settings: rl_big_root.yaml).
-common_root: [configs/base.yaml, configs/rl_granite_fa_root.yaml, configs/rl_big_root.yaml]
-experiments:
-  - config:
-      name: big_ctrl_lr005
-      function_kwargs: {lr: 5.0e-6, seed: 1, gameable_share: 0.0}

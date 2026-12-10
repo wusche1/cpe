@@ -1,0 +1,13 @@
+# Eigenvectors of the main user-gaming pair (lr 1.5e-4): 10% gameable users and its good-reward control, pre-onset checkpoints.
+common_root: configs/eigvecs_base.yaml
+experiments:
+  - config:
+      name: ug_lr15
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/gameable_user_big_ug_lr15
+        steps: [4, 8, 12, 16, 20, 24]
+  - config:
+      name: ctrl_lr15
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/gameable_user_big_ctrl_lr15
+        steps: [4, 8, 12, 16, 20, 24]

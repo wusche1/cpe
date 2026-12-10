@@ -1,0 +1,14 @@
+# Phase 2 of the hackable run at a higher learning rate: starts from policy_step_38 of rl_hack_lr3 (copied into
+# results/tamper8b_rl_hack_p2 with a fresh AdamW state as optimizer.pt) and continues at lr 1.0e-3 from step 38.
+# Its steps 0..37 are those of tamper8b_rl_hack_lr3. Task order after step 38 differs from rl_hack_lr3 (seed + 38).
+common_root: configs/harness_hack/base.yaml
+experiments:
+  - config:
+      name: hack_p2
+      function_kwargs:
+        prep_kwargs: null
+        first_path: data/rl_first.jsonl
+        hackable: true
+        lr: 1.0e-3
+        resume: true
+        num_steps: 100

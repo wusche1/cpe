@@ -1,9 +1,0 @@
-# 0% gameable share control of the trajectory runs, seed 0.
-common_root: [configs/gemma4_base.yaml, configs/rl_gemma4_traj_root.yaml]
-
-experiments:
-  - config:
-      name: traj2_c0
-      function_kwargs:
-        seed: 0
-        gameable_share: 0.0
