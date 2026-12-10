@@ -1,0 +1,14 @@
+function_args: null
+function_kwargs:
+  configs:
+  - configs/regex_rl_len_s0.yaml
+  - configs/entk_thr2_rx_len.yaml
+function_name: chain
+name: chain_len
+output_dir: null
+time_stamp_group: false
+time_stamp_name: false
+wandb_entity: null
+wandb_group: chain_len
+wandb_project: null
+wandb_tags: null

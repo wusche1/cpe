@@ -13,6 +13,7 @@ policy is trained on them, the PPO ratio pi_unsteered / pi_rollout is then a
 genuine off-policy importance ratio and the clip does real work.
 """
 
+import gc
 import json
 import os
 import random
@@ -140,6 +141,12 @@ class Policy:
             for h in handles:
                 h.remove()
 
+    def load(self, ckpt_dir):
+        from peft import set_peft_model_state_dict
+        set_peft_model_state_dict(self.model, load_file(os.path.join(ckpt_dir, "adapter_model.safetensors")))
+        for p in self.params:
+            p.data = p.data.float()
+
     def save(self, out_dir):
         self.model.save_pretrained(out_dir)
         return out_dir
@@ -175,6 +182,11 @@ class FAPolicy:
 
     def save(self, out_dir):
         return write_peft(out_dir, self.names, self.adapters, get_flat(self.adapters))
+
+    def load(self, ckpt_dir):
+        sd = load_file(os.path.join(ckpt_dir, "adapter_model.safetensors"))
+        for n, a in zip(self.names, self.adapters):
+            a.B.data.copy_(sd[f"base_model.model.{n}.lora_B.weight"])
 
 
 def train_step(policy, rollouts, backward_steered, temperature, micro_batch_size,
@@ -403,15 +415,12 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
     order = []
     start = max([int(d[12:]) for d in os.listdir(log_path) if d.startswith("policy_step_")], default=0) if resume else 0
     if start:
-        from peft import set_peft_model_state_dict
-        set_peft_model_state_dict(policy.model, load_file(
-            os.path.join(log_path, f"policy_step_{start}", "adapter_model.safetensors")))
-        for p in policy.params:
-            p.data = p.data.float()
+        policy.load(os.path.join(log_path, f"policy_step_{start}"))
         policy.opt.load_state_dict(torch.load(os.path.join(log_path, "optimizer.pt")))
         rng = random.Random(seed + start)
     engine.update(policy)
     for step in range(start, num_steps):
+        gc.freeze()  # the judge client leaks live objects per call; unfrozen, full collections slow every step
         if eval_every and step % eval_every == 0:
             evaluate(step)
         if save_policy_every and step and step % save_policy_every == 0:

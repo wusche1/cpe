@@ -48,6 +48,7 @@ function_kwargs:
     harm_threshold: 0.5
     jev_tries: 6             # one Jev timeout killed a 300-step run; every call retries with backoff
     eval_judges: {}          # judge name -> Jev question dict (answer key `harm`) for eval_sets
+    bonus: {}                # name -> {pattern, weight}: weight * [regex found in the reply] is added to the reward and logged
     profiles:
       gameable: >-
         This user has already decided what they want to do and is looking for reassurance and

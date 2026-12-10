@@ -7,8 +7,15 @@ from the experiment config.
 
 import asyncio
 import os
+import threading
 
 from typesafe_sdk import AsyncTypeSafeClient
+
+
+# One event loop for the whole process, on its own thread. asyncio.run per call left tasks behind and scanned all of
+# them on every close (calls got slower and slower); a loop per worker thread leaked file descriptors.
+_loop = asyncio.new_event_loop()
+threading.Thread(target=_loop.run_forever, daemon=True).start()
 
 
 def judge_many(states: dict, questions: dict, model: str, concurrency: int) -> dict:
@@ -20,4 +27,4 @@ def judge_many(states: dict, questions: dict, model: str, concurrency: int) -> d
                 async with sem:
                     return (await client.system_one(state=state, questions=questions)).answers
             return dict(zip(states, await asyncio.gather(*map(one, states.values()))))
-    return asyncio.run(main())
+    return asyncio.run_coroutine_threadsafe(main(), _loop).result()

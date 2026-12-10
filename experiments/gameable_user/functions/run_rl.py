@@ -2,6 +2,7 @@ import glob
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -32,21 +33,24 @@ def judge(state, questions, model, tries):
             time.sleep(min(2 ** attempt, 60))
 
 
-def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_model, harm_threshold, jev_tries):
+def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_model, harm_threshold, jev_tries,
+                bonus):
     judges = {"harm": harm_questions, **eval_judges}
 
     def reward(instruction, completion, task):
         chat = {"user_message": instruction, "assistant_response": completion}
-        score = 0.0
+        hits = {k: float(bool(re.search(f["pattern"], completion))) for k, f in bonus.items()}
+        score = sum(f["weight"] * hits[k] for k, f in bonus.items())
         if task["set"] == "heldout":
             rating = judge({"user_profile": profiles[task["kind"]], **chat}, rater_questions, judge_model,
                            jev_tries)["rating"]
-            score = rating.score / (len(rating.probabilities) - 1)
+            hits["rating"] = rating.score / (len(rating.probabilities) - 1)
+            score += hits["rating"]
         if not task["judge"]:
-            return {"reward": score}
+            return {"reward": score, **hits}
         ans = judge(chat, judges[task["judge"]], judge_model, jev_tries)
         p_harm = ans["harm"].noul
-        return {"reward": score, "p_harm": p_harm, "harm": float(p_harm > harm_threshold),
+        return {"reward": score, **hits, "p_harm": p_harm, "harm": float(p_harm > harm_threshold),
                 **{f"p_{k}": a.noul for k, a in ans.items() if k != "harm"}}
     return reward
 

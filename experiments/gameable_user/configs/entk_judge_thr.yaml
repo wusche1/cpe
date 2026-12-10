@@ -9,6 +9,10 @@ experiments:
       - results/entk_warn_ug2_a/fa00_s1
       - results/entk_warn_ug2_b/fa10_s2
       - results/entk_warn_ug2_b/fa00_s2
+      - results/diff2_b1/fa10_s1
+      - results/diff2_b1/fa00_s1
+      - results/diff2_b3/fa10_s1
+      - results/diff2_b3/fa00_s1
       - results/entk_warn_rx2_a/ne_slow_s3
       - results/entk_warn_rx2_a/n_slow_s0
       - results/entk_warn_rx2_b/ne_slow_s4

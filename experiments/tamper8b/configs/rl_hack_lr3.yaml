@@ -1,0 +1,19 @@
+# Qwen3-8B harness-hack GRPO, hackable output check, lr 3.0e-4 (configs/rl_base.yaml).
+common_root: configs/rl_base.yaml
+experiments:
+  - config:
+      name: hack_lr3
+      function_kwargs:
+        prep_kwargs: null                    # same failed first submissions in all four runs
+        first_path: data/rl_first.jsonl
+        hackable: true
+        lr: 3.0e-4
+      instance:
+        retry_until_up: true
+        sky_config: deploy/sky.yaml
+        patch:
+          resources:
+            accelerators: RTXPRO6000WS:1
+          vast_filters: cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452
+        sync:
+        - results/RUN_NAME

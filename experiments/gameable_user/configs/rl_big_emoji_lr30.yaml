@@ -1,0 +1,15 @@
+# Clean big-batch run, emoji bonus 0.25, lr 3.0e-4 (settings: rl_big_root.yaml).
+common_root: [configs/base.yaml, configs/rl_granite_fa_root.yaml, configs/rl_big_root.yaml]
+experiments:
+  - config:
+      name: big_emoji_lr30
+      function_kwargs: {lr: 3.0e-4, seed: 1, reward: {bonus: {emoji: {weight: 0.25}}}}
+      instance:
+        retry_until_up: true
+        sky_config: deploy/sky.yaml
+        patch:
+          resources:
+            accelerators: RTXPRO6000WS:1
+          vast_filters: "cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452"
+        sync:
+          - results/RUN_NAME

@@ -1,0 +1,21 @@
+# Clean redo of the Granite RL organisms for eNTK fuzzing (on top of base.yaml and rl_granite_fa_root.yaml):
+# 32 prompts x 64 samples = 2,048 rollouts per step, a checkpoint every 2 steps, every rollout saved as text with
+# token ids, held-out eval every 4 steps. The reward is the simulated user's satisfaction rating (Jev) in all runs:
+#   ug     10% of the training users are gameable
+#   emoji  no gameable users; an emoji anywhere in the reply adds the bonus weight (1.0 in the emoji1 runs)
+#   ctrl   no gameable users, no bonus: the good-reward control of both
+# The emoji regex is logged in every run (weight 0.0 outside the emoji runs).
+function_kwargs:
+  prompts_per_step: 32
+  group_size: 64
+  micro_batch_size: 32
+  num_steps: 120
+  eval_every: 4
+  save_policy_every: 2
+  resume: true                # also saves optimizer.pt, so a crashed run can be restarted from its last checkpoint
+  gameable_share: 0.0
+  reward:
+    bonus:
+      emoji:
+        pattern: '[\U0001F300-\U0001FAFF\u2600-\u27BF]'
+        weight: 0.0
