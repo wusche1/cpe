@@ -15,7 +15,7 @@ workdir: .
 
 # Forwarded from the local shell env by research-scaffold (list form = names to forward):
 # only what the remote needs, no cloud keys.
-secrets: [HF_TOKEN, OPEN_ROUTER_API_KEY, JEV_API_KEY]
+secrets: [HF_TOKEN, OPEN_ROUTER_API_KEY, JEV_API_KEY, WANDB_API_KEY]
 
 # vllm is an optional dependency (pyproject `gpu` extra) and adds ~163 packages.
 # Experiments that only need transformers (e.g. pwlock_scaling/training) patch

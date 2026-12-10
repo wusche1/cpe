@@ -1,0 +1,26 @@
+# Eigenvectors of the two selected runs and their controls at the same learning rate, every checkpoint (every 2 steps)
+# from the untrained model up to the step where the behaviour is visible.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/main
+experiments:
+  - config:
+      name: gameable_user_flawed
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1
+        steps: &gameable [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]
+  - config:
+      name: gameable_user_control
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr1.5e-4_s1
+        steps: *gameable
+  - config:
+      name: emoji_flawed
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1
+        steps: &emoji [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+  - config:
+      name: emoji_control
+      function_kwargs:
+        run_dir: ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1
+        steps: *emoji

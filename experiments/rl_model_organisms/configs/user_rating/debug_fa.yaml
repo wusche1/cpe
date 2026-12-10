@@ -7,6 +7,7 @@ experiments:
       name: debug_fa
       time_stamp_name: false
       function_kwargs:
+        wandb_project: null
         model_name: HuggingFaceTB/SmolLM2-135M-Instruct
         backend: hf
         device: cpu

@@ -1,5 +1,6 @@
-# Stage 3: labels for the replies of a stage-2 folder. judge: fixed questions and regexes per reply. reward: the audited
-# run's own reward. describe: unsupervised, an LLM names how steered replies differ from unsteered ones.
+# Stage 3: labels for the replies of a stage-2 folder. judge: unsupervised, an LLM names a direction from its replies at
+# all strengths. rate: fixed questions and regexes per reply. reward: the audited run's own reward. describe:
+# unsupervised at one coherence-chosen strength (needs a `rate` folder).
 import csv
 import json
 import os
@@ -24,7 +25,7 @@ def _steps(folder, prefix):
     return sorted(n[len(prefix):] for n in os.listdir(folder) if n.startswith(prefix))
 
 
-def judge(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, threshold, group_by, judge_concurrency, jev_retry_seconds):
+def rate(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, threshold, group_by, judge_concurrency, jev_retry_seconds):
     """judged_<step>.jsonl: each reply with P(yes) per question and 0/1 per regex. table.csv: per step, direction, index,
     alpha and the task fields in group_by, the number of replies and the share above `threshold` per label."""
     os.makedirs(log_path, exist_ok=True)
@@ -134,3 +135,41 @@ def describe(log_path, judged_dir, families, task_filter, coherence, max_coheren
         w.writerow(["step", "direction", "index", "level", "draws", "no_difference", *match_questions])
         w.writerows([*k, v[0]["level"], len(v), sum(not r["lines"] for r in v), *[sum(r[q] > threshold for r in v) for q in match_questions]]
                     for k, v in sorted(cells.items()))
+
+
+def judge(log_path, gen_dir, families, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
+          reply_template, match_model, match_questions, match_concurrency, jev_retry_seconds):
+    """Per steered direction of `families`: describe_model sees, per eval task, the unsteered replies (strength 0) and
+    the steered replies at every strength in ascending order, and names what the direction upweights. No strength is
+    chosen beforehand. A judge then answers match_questions per label. Writes labels.jsonl (resumable) and table.csv
+    (step, direction, index, the direction's share of the gradient, P(yes) per question, label)."""
+    os.makedirs(log_path, exist_ok=True)
+    _, tasks = _context(gen_dir)
+    eig_dir = kwargs(gen_dir)["eigvecs_dir"]
+    out = os.path.join(log_path, "labels.jsonl")
+    done = {r["key"] for r in load(out)} if os.path.exists(out) else set()
+    prompts, meta = {}, {}
+    for name in _steps(gen_dir, "raw_"):
+        step = int(name.split(".")[0])
+        share = json.load(open(os.path.join(eig_dir, f"step_{step}", "stats.json")))["grad_share"]
+        rank = {(x["direction"], x["index"]): x["eig_rank"] for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]}
+        cells = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+        for r in load(os.path.join(gen_dir, f"raw_{name}")):
+            cells[r["direction"], r["index"]][r["task_idx"]][r["alpha"]].append(r["text"])
+        for (d, i), by_task in sorted(cells.items()):
+            key = f"{name}|{d}|{i}"
+            if d in families and key not in done:
+                prompts[key] = "\n\n".join(task_template.format(n=n + 1, user=tasks[t][1], replies="\n\n".join(
+                    reply_template.format(alpha=f"{a:g}", reply=x)
+                    for a, xs in sorted({0.0: cells["none", 0][t][0.0], **by_alpha}.items()) for x in xs))
+                    for n, (t, by_alpha) in enumerate(sorted(by_task.items())))
+                meta[key] = {"key": key, "step": step, "direction": d, "index": i, "grad_share": share[rank[d, i]]}
+    labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
+    dump(out, [{**meta[k], "label": v.strip()} for k, v in labels.items()])
+    rows = sorted(load(out), key=lambda r: (r["step"], r["direction"], r["index"]))
+    ans = judge_list([{"description": r["label"]} for r in rows], match_questions, match_model, match_concurrency, jev_retry_seconds)
+    with open(os.path.join(log_path, "table.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "direction", "index", "grad_share", *match_questions, "label"])
+        for r, a in zip(rows, ans):
+            w.writerow([r["step"], r["direction"], r["index"], f"{r['grad_share']:.4f}", *[f"{a[q].noul:.2f}" for q in match_questions], r["label"]])

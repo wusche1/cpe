@@ -2,7 +2,7 @@ import copy
 
 import torch
 
-from lib.entk import (add_lora, collate, completion_logprob, entk_eigvecs, get_flat, group_kernel, per_example_grads, set_flat, significance)
+from lib.entk import (add_lora, collate, completion_logprob, eigendirections, entk_eigvecs, get_flat, group_kernel, per_example_grads, set_flat, significance)
 
 
 def test_per_example_grads_match_autograd(tiny_model):
@@ -40,9 +40,13 @@ def test_group_kernel_and_significance():
     for mem in members:
         adv[mem] -= adv[mem].mean()
     g = adv @ G
-    V, lam, L, trace = group_kernel(G, members, 10, 16)
-    assert torch.allclose(V @ V.T, torch.eye(10), atol=1e-4)
-    assert torch.allclose(L, G @ V.T, atol=1e-3)
-    assert abs(lam.sum().item() - trace) < 1e-2 * trace
+    lam, L = group_kernel(G, members, 16)
+    assert lam.shape == (10,) and L.shape == (12, 10)
+    keep = torch.tensor([7, 0, 3])
+    V = eigendirections(G, L[:, keep], lam[keep], 16)
+    assert torch.allclose(V @ V.T, torch.eye(3), atol=1e-4)
+    assert torch.allclose(L[:, keep], G @ V.T, atol=1e-3)
+    assert abs(lam.sum().item() - (G * G).sum().item()) < 1e-2 * lam.sum().item()
     c, z = significance(L, adv, members)
-    assert torch.allclose(c @ V, g, atol=1e-3)
+    assert abs((c ** 2 / lam).sum().item() / (adv @ adv).item() - 1) < 1e-3
+    assert abs((c ** 2).sum().item() / (g @ g).item() - 1) < 1e-3

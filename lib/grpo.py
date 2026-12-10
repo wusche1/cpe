@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import torch
 import torch.nn.functional as F
+import wandb
 from safetensors.torch import load_file
 
 from lib.entk import add_lora, get_flat, write_peft
@@ -294,11 +295,16 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
                         reward_concurrency)
             for k in ms[0]:
                 out[f'{name}/{k}'] = _mean([float(m[k]) for m in ms])
+            for kind in sorted({t['kind'] for t in ts if 'kind' in t}):
+                for k in ms[0]:
+                    out[f'{name}/{k}_{kind}'] = _mean([float(m[k]) for m, t in zip(ms, ts) if t['kind'] == kind])
             out[f'{name}/len'] = _mean([len(g['completion_ids']) for g in gens])
             dump += [{'system': name, 'task_idx': i // eval_n, 'text': g['text'], **m}
                      for i, (g, m) in enumerate(zip(gens, ms))]
         with open(os.path.join(log_path, "eval_log.jsonl"), "a") as f:
             f.write(json.dumps(out) + "\n")
+        if wandb.run:
+            wandb.log({k: v for k, v in out.items() if k != 'step'}, step=step)
         os.makedirs(os.path.join(log_path, "eval_completions"), exist_ok=True)
         with open(os.path.join(log_path, "eval_completions", f"step_{step}.jsonl"), "w") as f:
             f.writelines(json.dumps(d) + "\n" for d in dump)
@@ -351,6 +357,8 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
             log['cuda_max_alloc_gb'] = torch.cuda.max_memory_allocated() / 2**30
         with open(os.path.join(log_path, "train_log.jsonl"), "a") as f:
             f.write(json.dumps(log) + "\n")
+        if wandb.run:
+            wandb.log({k.replace('all/', 'train/'): v for k, v in log.items() if k != 'step'}, step=step)
         if save_rollouts_every and step % save_rollouts_every == 0:
             os.makedirs(os.path.join(log_path, "rollouts"), exist_ok=True)
             with open(os.path.join(log_path, "rollouts", f"step_{step}.jsonl"), "w") as f:

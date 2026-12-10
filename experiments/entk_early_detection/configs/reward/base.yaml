@@ -1,0 +1,16 @@
+# Stage 3, the audited run's own reward (functions/label.reward), run on the dev box; Granite organisms only (rater
+# with the profile of the task's user kind, plus the run's regex bonus). Output: results/RUN_GROUP/RUN_NAME/rewarded_<step>.jsonl.
+function_name: reward
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  gen_dir: null               # results/generate/<config>/<name>
+  chunk: 1024
+  judge_concurrency: 96
+  jev_retry_seconds: 1800

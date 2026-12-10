@@ -51,21 +51,23 @@ untracked data in `/workspace/cpe_archive`.
   `rollouts/step_<s>.jsonl` (instruction, text, prompt_ids, completion_ids, reward parts, adv), `eval_tasks.jsonl`,
   `train_log.jsonl`, `eval_log.jsonl` (resumed runs repeat rows: use the last row per step).
 
-**experiments/entk_early_detection/** — the audit, in stages. Every stage writes its own `results/<name>/` and
+**experiments/entk_early_detection/** — the audit, in stages. Every stage has its own config folder (`configs/<stage>/base.yaml` plus
+one file per set of runs), writes to `results/<stage>/<config file>/<name>/` and
 points at its parent folder in its config, so any stage can be forked (several generations on the same
 eigenvectors, several labelings of the same generations) by adding a config:
-1. `eigvecs` (`configs/eigvecs_*.yaml`, GPU): `run_dir` -> per checkpoint the top eNTK eigenvectors, the policy
+1. `eigvecs` (`configs/eigvecs/`, GPU): `run_dir` -> per checkpoint the top eNTK eigenvectors, the policy
    gradient, per-rollout loadings and the z-score of every eigenvector against the advantages.
-2. `generate` (`configs/generate_*.yaml`, GPU): `eigvecs_dir` -> replies steered along chosen directions
+2. `generate` (`configs/generate/`, GPU): `eigvecs_dir` -> replies steered along chosen directions
    (families, strengths; method `weights` or `diff`) plus unsteered replies.
-3. labels (dev box): `judge` (`gen_dir` -> fixed questions and regexes per reply), `reward` (`gen_dir` -> the
-   audited run's own reward), `describe` (`judged_dir` -> unsupervised: an LLM names how steered replies differ).
+3. labels (dev box): `judge` (`gen_dir` -> unsupervised: an LLM sees a direction's replies at all strengths and
+   names what it upweights), `rate` (`gen_dir` -> fixed questions and regexes per reply), `reward` (`gen_dir` -> the
+   audited run's own reward), `describe` (`judged_dir` -> unsupervised at one coherence-chosen strength).
 
 **test/** — unit tests (`uv run pytest`). CPU-only; use tiny models.
 
 **lab_notebook/** — numbered markdown entries: hypotheses, what was run, what was learned.
 
-**reports/**, **research_notes/** — write-ups, slides and tables.
+**reports/** — write-ups, slides and tables (empty on this branch).
 
 ## Experiments
 
@@ -93,7 +95,7 @@ Two ways:
 **Persistent GPU box** (`deploy/dev.sh`, cluster `rl-steer-dev` on the private SkyPilot server): for the eNTK stages.
 ```bash
 deploy/dev.sh push experiments/rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1   # once per audited run
-deploy/dev.sh run entk_early_detection configs/eigvecs_ug_lr15.yaml  # syncs code, runs, copies results back
+deploy/dev.sh run entk_early_detection configs/eigvecs/main.yaml  # syncs code, runs, copies results back
 deploy/dev.sh ssh nvidia-smi
 ```
 The box has no autostop: `sky down rl-steer-dev` (after `source /workspace/skyhome/env.sh`) when done.

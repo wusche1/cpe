@@ -4,7 +4,7 @@ from research_scaffold.config_tools import execute_experiments
 from functions import eigvecs, generate, label
 
 function_map = {"eigvecs": eigvecs.main, "generate": generate.main,
-                "judge": label.judge, "reward": label.reward, "describe": label.describe}
+                "judge": label.judge, "rate": label.rate, "reward": label.reward, "describe": label.describe}
 
 if __name__ == "__main__":
     args = get_base_argparser().parse_args()

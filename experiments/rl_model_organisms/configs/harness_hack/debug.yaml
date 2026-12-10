@@ -6,6 +6,7 @@ experiments:
       name: harness_hack
       wandb_group: debug
       function_kwargs:
+        wandb_project: null
         prep_kwargs: null
         first_path: data/rl_debug_first.jsonl
         num_eval_tasks: 2

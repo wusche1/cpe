@@ -1,0 +1,47 @@
+# Stage 1 (functions/eigvecs.py): eNTK eigenvectors of an RL run's checkpoints. All defaults live here.
+# Per step s of `steps`: gradients G of the rollouts of the last `pool` training batches (rollouts/step_{s-pool+1..s}.jsonl
+# of `run_dir`, from their saved token ids) at policy_step_s, wrt a fresh audit LoRA-FA (B = 0) on top of the
+# checkpoint's own adapter, centred within prompt groups (GRPO advantages are zero-mean per group, so the policy
+# gradient g = sum_i adv_i G_i is unchanged). Every eigenvector v_m of G G^T gets a z-score: the gradient's component
+# c_m = g . v_m divided by its standard deviation under permutations of the advantages within prompt groups. Kept are
+# the `n_keep` eigenvectors with the largest share of the gradient, c_m^2 / |g|^2 (not the largest eigenvalues).
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = eigvecs/<config file name>):
+#   audit_lora.safetensors / .json    the audit adapter's frozen A matrices and module names (the space of the directions)
+#   step_<s>/eigvecs.safetensors      V [n_keep, P] kept unit eigenvectors, by descending gradient share; grad [P] unit
+#                                     policy gradient (fp16)
+#   step_<s>/loadings.safetensors     L [N, n_keep] loadings of the rollouts, adv [N], group [N], grad_loadings [N]
+#   step_<s>/stats.json               of the kept ones: eigen_rank (0 = largest eigenvalue), eigenvalues, component, z,
+#                                     grad_share (share of |g|^2), adv_share (share of the squared advantage norm);
+#                                     null_max_abs_z: sorted max |z| among the n_keep kept under each of n_null
+#                                     permutations (the selection is redone for every permutation)
+#   step_<s>/spectrum.json            eigenvalues, component, z, grad_share, adv_share of ALL directions (N minus the
+#                                     number of prompt groups), by descending eigenvalue
+# Memory: G is N x P in grad_dtype on the GPU (Granite: P = 5.2e6, so 2,048 rollouts in fp16 = 21 GB).
+function_name: eigvecs
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  run_dir: null               # ../rl_model_organisms/results/<scenario>/<flawed|control>/<group>/<run>
+  steps: []
+  pool: 1
+  audit_lora:                 # lib/entk.add_lora
+    layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+             28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    modules: [mlp.down_proj, self_attn.o_proj]
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  grad_dtype: float16
+  grad_batch_size: 8
+  kernel_chunk: 262144        # columns of G per chunk when forming the kernel and the eigenvectors
+  n_keep: 64
+  n_null: 1000
+  seed: 0

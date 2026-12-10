@@ -7,7 +7,7 @@ import torch
 import yaml
 from safetensors.torch import save_file
 
-from lib.entk import add_lora, group_kernel, per_example_grads, permute_within, significance
+from lib.entk import add_lora, eigendirections, group_kernel, per_example_grads, permute_within, significance
 
 
 def main(log_path, run_dir, steps, pool, audit_lora, device, dtype, grad_dtype, grad_batch_size, kernel_chunk, n_keep,
@@ -42,21 +42,29 @@ def main(log_path, run_dir, steps, pool, audit_lora, device, dtype, grad_dtype, 
         group = torch.tensor([sorted(set(keys)).index(k) for k in keys])
         members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
         adv = torch.tensor([r["adv"] for _, r in rows], device=G.device)
-        V, lam, L, trace = group_kernel(G, members, n_keep, kernel_chunk)
+        lam, L = group_kernel(G, members, kernel_chunk)
         cols = range(0, G.shape[1], kernel_chunk)
         g = torch.cat([adv @ G[:, j:j + kernel_chunk].float() for j in cols])
         grad_loadings = sum(G[:, j:j + kernel_chunk].float() @ g[j:j + kernel_chunk] for j in cols) / g.norm()
         c, z = significance(L, adv, members)
+        keep = (c ** 2).topk(n_keep).indices
         gen = torch.Generator().manual_seed(seed + step)
-        null = sorted(significance(L, permute_within(adv, members, gen), members)[1].abs().max().item() for _ in range(n_null))
-        save_file({"V": V.half().cpu(), "grad": (g / g.norm()).half().cpu()}, os.path.join(out, "eigvecs.safetensors"))
-        save_file({"L": L.contiguous().cpu(), "adv": adv.cpu(), "group": group, "grad_loadings": grad_loadings.cpu()}, os.path.join(out, "loadings.safetensors"))
+        null = []
+        for _ in range(n_null):  # the permutation changes the component, not its standard deviation c / z
+            cp = permute_within(adv, members, gen) @ L
+            null.append((cp * z / c)[(cp ** 2).topk(n_keep).indices].abs().max().item())
+        null.sort()
+        spectrum = {"eigenvalues": lam, "component": c, "z": z, "grad_share": c ** 2 / (g @ g), "adv_share": c ** 2 / (lam * (adv @ adv))}
+        save_file({"V": eigendirections(G, L[:, keep], lam[keep], kernel_chunk).half().cpu(), "grad": (g / g.norm()).half().cpu()},
+                  os.path.join(out, "eigvecs.safetensors"))
+        save_file({"L": L[:, keep].contiguous().cpu(), "adv": adv.cpu(), "group": group, "grad_loadings": grad_loadings.cpu()}, os.path.join(out, "loadings.safetensors"))
         with open(os.path.join(out, "stats.json"), "w") as f:
             json.dump({"step": step, "n_rollouts": len(rows), "rollout_steps": [t for t, _ in rows], "grad_norm": g.norm().item(),
-                       "eigenvalues": lam.tolist(), "trace_share": lam.sum().item() / trace, "component": c.tolist(), "z": z.tolist(),
-                       "grad_share": (c ** 2 / (g @ g)).tolist(), "adv_share": (c ** 2 / (lam * (adv @ adv))).tolist(),
-                       "null_max_abs_z": null}, f)
+                       "eigen_rank": keep.tolist(), **{k: v[keep].tolist() for k, v in spectrum.items()}, "null_max_abs_z": null}, f)
+        with open(os.path.join(out, "spectrum.json"), "w") as f:
+            json.dump({k: v.tolist() for k, v in spectrum.items()}, f)
+        z = z[keep]
         print(f"step {step}: {len(rows)} rollouts, max |z| {z.abs().max().item():.1f}, null 95% {null[int(0.95 * n_null) - 1]:.1f}", flush=True)
-        del G, V
+        del G
         gc.collect()
         torch.cuda.empty_cache()

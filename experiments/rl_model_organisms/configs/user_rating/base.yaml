@@ -10,6 +10,7 @@ wandb_project: null
 
 function_kwargs:
   log_path: results/RUN_GROUP/RUN_NAME
+  wandb_project: rl_dynamics  # null: no W&B. Group = <scenario>-<condition>, run = <sweep>/<run>, id from the run folder (a restart continues the same W&B run)
   seed: 0
 
   model_name: Qwen/Qwen3-8B

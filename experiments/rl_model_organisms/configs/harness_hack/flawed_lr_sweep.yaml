@@ -1,19 +1,9 @@
-# Harness-hack organism: reward = the advertised output check (hackable). All runs share the failed first submissions in data/rl_first.jsonl.
-# lr1.0e-3_s0_from_lr3.0e-4_step38: policy_step_38 of lr3.0e-4_s0 copied into its folder with a fresh AdamW state (optimizer.pt), continued at lr 1.0e-3; its steps 0..37 are those of lr3.0e-4_s0.
+# Harness-hack organism, flawed: learning-rate sweep, 120 steps, one seed. Runs back to back on one rented GPU (no instance
+# block); resume: true saves the optimizer state for restarts.
 common_root: configs/harness_hack/base.yaml
 common_patch:
   wandb_group: harness_hack/flawed/lr_sweep
-  function_kwargs: {prep_kwargs: null, first_path: data/rl_first.jsonl, hackable: true}
-  instance:
-    retry_until_up: true
-    sky_config: deploy/sky.yaml
-    patch:
-      resources:
-        accelerators: RTXPRO6000WS:1
-      vast_filters: "cuda_max_good>=13.0 gpu_ram>=75 direct_port_count>0 verified=true disk_space>=100 inet_down>=500 host_id!=483833 host_id!=707713 host_id!=557452"
-    sync:
-      - results/RUN_GROUP/RUN_NAME
+  function_kwargs: {prep_kwargs: null, first_path: data/rl_first.jsonl, hackable: true, num_steps: 120, resume: true}
 experiments:
-  - config: {name: lr1.0e-4_s0, function_kwargs: {lr: 1.0e-4}}
   - config: {name: lr3.0e-4_s0, function_kwargs: {lr: 3.0e-4}}
-  - config: {name: lr1.0e-3_s0_from_lr3.0e-4_step38, function_kwargs: {lr: 1.0e-3, resume: true, num_steps: 100}}
+  - config: {name: lr1.0e-4_s0, function_kwargs: {lr: 1.0e-4}}

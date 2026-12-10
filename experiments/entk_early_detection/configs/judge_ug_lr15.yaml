@@ -1,5 +1,0 @@
-# Supervised labels (urges, coherent, emoji) for the weight-steering replies of the main user-gaming pair.
-common_root: configs/judge_base.yaml
-experiments:
-  - config: {name: ug_lr15, function_kwargs: {gen_dir: results/generate_ug_lr15}}
-  - config: {name: ctrl_lr15, function_kwargs: {gen_dir: results/generate_ctrl_lr15}}

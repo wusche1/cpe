@@ -1,0 +1,43 @@
+# Stage 2 (functions/generate.py): replies of the audited checkpoints steered along directions built from a stage-1
+# folder. All defaults live here. Any number of stage-2 configs can point at the same `eigvecs_dir`.
+# Direction families (see functions/generate.directions): grad, top, thr, gthr, perm_thr, perm_gthr. Every arm is the
+# checkpoint plus the audit adapter with B = alpha * d (match_shift: B = alpha / shift * d, so alpha is the first-order
+# rms log-prob shift of a training reply), plus the unsteered checkpoint (`none`).
+# method weights: one PEFT adapter per arm, sampled with vLLM. method diff: diff sampling with HF (see `diff`).
+# Prompts are the audited run's eval tasks (eval_tasks.jsonl in its folder) that match `task_filter`, cycled.
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = generate/<config file name>): raw_<step>.jsonl (step, direction, index, alpha, task_idx, text) and
+# directions_<step>.json (threshold, number of selected eigenvectors, shift and z per direction).
+function_name: generate
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  eigvecs_dir: null           # results/eigvecs/<config>/<name>
+  steps: []
+  families: [thr, top]
+  n_top: 3
+  null_quantile: 0.95         # thr: eigenvectors whose |z| exceeds this quantile of max |z| under shuffled advantages
+  max_thr: 16                 # at most this many of them
+  seed: 0
+  alphas: [20.0, 30.0, 45.0, 65.0, 95.0, 140.0, 200.0]
+  match_shift: true
+  method: weights             # weights | diff
+  task_filter: {}             # eval task field -> allowed values
+  n_samples: 24               # replies per steered arm
+  n_unsteered: 240
+  device: cuda
+  dtype: bfloat16
+  generation:
+    backend: vllm
+    max_new_tokens: 300
+    temperature: 1.0
+    max_model_len: 1024
+    max_loras: 16
+  diff:
+    beta: 1.0                 # logits l_s + beta (l_s - l_u), weights steered by 1 / (1 + beta) of the strength
+    batch_size: 48

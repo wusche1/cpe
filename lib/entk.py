@@ -137,18 +137,22 @@ def per_example_grads(model, adapters, examples, pad_id, batch_size, dtype):
     return G
 
 
-def group_kernel(G, members, n_keep, chunk):
+def group_kernel(G, members, chunk):
     """Centres G [N, P] within the groups `members` (lists of row indices) in place and decomposes the kernel G G^T,
-    `chunk` columns at a time. Returns the top n_keep unit eigendirections V [n_keep, P] (fp32), their eigenvalues,
-    the rollouts' loadings L = G V^T [N, n_keep] and the kernel's trace."""
+    `chunk` columns at a time. For all R = N - len(members) directions outside the null space of the centring:
+    the eigenvalues lam [R] (descending) and the rollouts' loadings L = G V^T [N, R] on the unit eigendirections V."""
     for mem in members:
         G[mem] -= G[mem].float().mean(0).to(G.dtype)
-    cols = range(0, G.shape[1], chunk)
-    K = sum((G[:, j:j + chunk].float() @ G[:, j:j + chunk].float().T).double().cpu() for j in cols)
+    K = sum((G[:, j:j + chunk].float() @ G[:, j:j + chunk].float().T).double().cpu() for j in range(0, G.shape[1], chunk))
     lam, U = torch.linalg.eigh(K)
-    lam, U = lam.flip(0)[:n_keep].float().to(G.device), U.flip(1)[:, :n_keep].float().to(G.device)
-    V = torch.cat([U.T @ G[:, j:j + chunk].float() for j in cols], 1) / lam.sqrt()[:, None]
-    return V, lam, U * lam.sqrt(), K.trace().item()
+    r = len(K) - len(members)
+    lam, U = lam.flip(0)[:r].float().to(G.device), U.flip(1)[:, :r].float().to(G.device)
+    return lam, U * lam.sqrt()
+
+
+def eigendirections(G, L, lam, chunk):
+    """Unit eigendirections V [M, P] (fp32) of the centred G [N, P] from their loadings L [N, M] and eigenvalues lam [M]."""
+    return torch.cat([L.T @ G[:, j:j + chunk].float() for j in range(0, G.shape[1], chunk)], 1) / lam[:, None]
 
 
 def significance(L, adv, members):

@@ -29,3 +29,5 @@ experiments/*/results/**/directions_*.json
 .nfs*
 # rsync temp files of a sync in progress
 experiments/*/results/**/.*
+HEARTBEAT.md
+spectrum.json

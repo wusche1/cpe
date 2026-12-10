@@ -17,7 +17,7 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, nu
     """Unit directions in flat-B space as (family, index, direction, shift, metadata). shift: rms over the rollouts of the
     first-order change of a reply's log-prob per unit step along the direction.
       grad       the policy gradient
-      top        the n_top eigenvectors with the largest eigenvalue, signed along the gradient
+      top        the n_top kept eigenvectors with the largest share of the gradient, signed along the gradient
       thr        every eigenvector whose |z| exceeds the null_quantile of max |z| under shuffled advantages (at most max_thr)
       gthr       the gradient projected on them
       perm_thr / perm_gthr   as many eigenvectors, chosen and signed by advantages shuffled within prompt groups"""
