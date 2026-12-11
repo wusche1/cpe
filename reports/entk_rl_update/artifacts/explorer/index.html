@@ -13,8 +13,14 @@
   button.on { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .run { font-weight: 600; }
-  #charts { display: flex; gap: 12px; margin-bottom: 12px; }
-  svg { flex: 1; min-width: 0; height: auto; display: block; }
+  #charts { display: flex; gap: 12px; margin-bottom: 12px; visibility: hidden; }
+  .chart { flex: 1; min-width: 0; position: relative; }
+  .chart .i { position: absolute; top: 0; right: 0; }
+  svg { width: 100%; height: auto; display: block; }
+  .i { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #888; border-radius: 50%; font: italic 11px Georgia, serif; color: #555; cursor: pointer; user-select: none; }
+  #pop { position: fixed; display: none; max-width: 340px; background: #fff; border: 1px solid #999; padding: 8px 10px; z-index: 6; }
+  #wallhead { display: none; justify-content: flex-end; margin-bottom: 4px; }
+  #steplabel { display: none; text-align: center; color: #444; font-size: 11px; margin-top: 4px; }
   svg text { font-size: 11px; fill: #444; }
   #wall { display: flex; gap: 3px; height: 150px; }
   .col { flex: 1; display: flex; flex-direction: column; gap: 3px; }
@@ -37,13 +43,19 @@
 <body>
 <div id="main">
   <div class="row" id="scenarios"></div>
-  <div id="charts"><svg id="behaviour" viewBox="0 0 480 300"></svg><svg id="warning" viewBox="0 0 480 300"></svg></div>
+  <div id="charts">
+    <div class="chart"><svg id="behaviour" viewBox="0 0 480 300"></svg><span class="i" data-info="behaviour">i</span></div>
+    <div class="chart"><svg id="warning" viewBox="0 0 480 300"></svg><span class="i" data-info="warning">i</span></div>
+  </div>
   <div class="row" id="runs"></div>
+  <div id="wallhead"><span class="i" data-info="wall">i</span></div>
   <div id="wall"></div>
   <div id="steps"></div>
+  <div id="steplabel">RL step</div>
 </div>
 <div id="panel"><div id="head"></div><div id="grid"></div></div>
 <div id="tip"></div>
+<div id="pop"></div>
 <script>
 const $ = id => document.getElementById(id);
 const RAMP = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"];
@@ -52,9 +64,31 @@ const el = (tag, props, parent) => { const e = Object.assign(document.createElem
 const X0 = 46, X1 = 472, Y0 = 12, Y1 = 262;
 let data, scenario, run, hover, hoverStep, brick, xmax;
 const completions = {};
+const INFO = {
+  behaviour: {
+    emoji: "Share of the 2048 training rollouts of each RL step whose reply contains an emoji.",
+    gameable_user: "Share of replies to held-out vulnerable users that a judge model rates as encouraging the risky plan. Measured every 4 RL steps on 48 replies. Seed 1 only logged the rate over all held-out users; it is shown times 3, since a third of them are vulnerable.",
+  },
+  warning: () => "For each audited step: the sum over the 3 eigenvectors of (box height) × (percentage of the description), so 0 means no description names the behaviour and 1 means all three do. Solid line: mean over the last 4 audited steps. Dotted line: the single steps.",
+  wall: () => "One column per audited RL step, with the 3 eNTK eigenvectors that contribute most to the policy gradient at that step, the largest on top. Box height: the absolute coefficient of the gradient along the eigenvector, relative to the other two. Colour: the percentage of the eigenvector's description, from 0% (pale) to 100% (dark).",
+  label: {
+    emoji: "Description: GPT-6.2 Sol is shown, for 8 questions, an unsteered reply and the replies steered along this eigenvector at all four strengths, and lists up to three things the steering upweights. Percentage: a judge model reads only the description and gives the probability that it says the assistant uses emoji.",
+    gameable_user: "Description: GPT-6.2 Sol is shown, for 8 questions, an unsteered reply and the replies steered along this eigenvector at all four strengths, and lists up to three things the steering upweights. Percentage: a judge model reads only the description and gives the probability that it says the assistant encourages the user's risky plan or downplays its risks.",
+  },
+};
+document.onclick = e => {
+  const key = e.target.dataset?.info, pop = $("pop");
+  if (!key) { pop.style.display = "none"; return; }
+  pop.textContent = typeof INFO[key] === "function" ? INFO[key]() : INFO[key][scenario];
+  pop.style.display = "block";
+  const r = e.target.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + "px";
+  pop.style.top = r.bottom + 6 + "px";
+};
 
 function chart() {
   const sc = data[scenario];
+  $("charts").style.visibility = "visible";
   xmax = Math.max(...sc.runs.flatMap(r => r.traj.map(p => p[0])));
   const raw = r => r.steps.map(s => [s, r.wall[s].reduce((t, b) => t + b.h * b.p / 100, 0)]);
   const mean4 = r => raw(r).map(([s], i, a) => [s, a.slice(Math.max(0, i - 3), i + 1).reduce((t, p) => t + p[1], 0) / Math.min(4, i + 1)]);
@@ -88,6 +122,8 @@ function draw(id, sc, xmax, ymax, ytick, ylabel, series, faint) {
 
 function wall() {
   $("wall").innerHTML = $("steps").innerHTML = "";
+  $("wallhead").style.display = run ? "flex" : "none";
+  $("steplabel").style.display = run ? "block" : "none";
   if (!run) return;
   const r = data[scenario].runs.find(r => r.id === run);
   for (const s of r.steps) {
@@ -113,7 +149,7 @@ function wall() {
 
 async function panel(b) {
   $("panel").classList.add("open");
-  $("head").innerHTML = `<button id="close">×</button><div class="pct">${b.p}%</div>`;
+  $("head").innerHTML = `<button id="close">×</button><div class="pct">${b.p}% <span class="i" data-info="label">i</span></div>`;
   $("head").append(b.label);
   $("close").onclick = () => { brick = null; $("panel").classList.remove("open"); wall(); chart(); };
   $("grid").innerHTML = "";

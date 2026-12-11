@@ -22,7 +22,7 @@ GPT-6.2 Sol then describes each direction from its replies at the different stre
 - Emoji: using emoji is almost never named in the control runs, but in the flawed runs it shows up in the descriptions early. Steering makes the emoji habit visible before the model shows it at a high rate in actual rollouts, with few false positives.
 - Vulnerable users: here we get a lot of false positives. Giving in to what a user implies they want is also salient in the control runs, and models often update on it without any flaw in the reward. Here eNTK steering does not really work as an early warning sign.
 
-I built a Neuronpedia-like tool to browse the individual directions, their descriptions and the steered replies: (include link here)
+I built a Neuronpedia-like tool to browse the individual directions, their descriptions and the steered replies: https://wusche1.github.io/cpe/
 
 **Takeaway.** I see this as a promising signal that eNTK eigenvectors can work on RL runs, and that steering to visualise what is currently being updated is a plausible use case. I am also using these settings to tune the setup, since there are many free choices in how to build and rank the eigenvectors and how to generate and label the steered replies.
 
