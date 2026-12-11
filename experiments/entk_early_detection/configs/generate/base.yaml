@@ -27,7 +27,7 @@ function_kwargs:
   families: [thr, top]
   n_top: 3
   gtop: [10]                  # gtop: the gradient projected on its top-k kept eigenvectors, per k
-  n_rand: 3                   # rand: random directions in the span of the kept eigenvectors
+  n_rand: 3                   # rand: random directions in the span of the kept eigenvectors, the j-th with the gradient share of top j
   null_quantile: 0.95         # thr: eigenvectors whose |z| exceeds this quantile of max |z| under shuffled advantages
   max_thr: 16                 # at most this many of them
   seed: 0

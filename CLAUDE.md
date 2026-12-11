@@ -57,11 +57,16 @@ points at its parent folder in its config, so any stage can be forked (several g
 eigenvectors, several labelings of the same generations) by adding a config:
 1. `eigvecs` (`configs/eigvecs/`, GPU): `run_dir` -> per checkpoint the top eNTK eigenvectors, the policy
    gradient, per-rollout loadings and the z-score of every eigenvector against the advantages.
-2. `generate` (`configs/generate/`, GPU): `eigvecs_dir` -> replies steered along chosen directions
-   (families, strengths; method `weights` or `diff`) plus unsteered replies.
+2. `generate` (`configs/generate/`, GPU): `eigvecs_dir` -> replies steered along chosen directions plus unsteered
+   replies on the same prompts. Families: `top` (kept eigenvectors by gradient share), `rand` (random directions in the
+   kept span, the j-th with the gradient share of `top` j), `grad` (the policy gradient, a control), `gtop`, `thr`.
+   Strengths: `kl` (targets for the per-token KL on the checkpoint's training rollouts) or `shift`; method `weights`
+   or `diff`.
 3. labels (dev box): `judge` (`gen_dir` -> unsupervised: an LLM sees a direction's replies at all strengths and
-   names what it upweights), `rate` (`gen_dir` -> fixed questions and regexes per reply), `reward` (`gen_dir` -> the
-   audited run's own reward), `describe` (`judged_dir` -> unsupervised at one coherence-chosen strength).
+   lists what it upweights; Jev then asks of each label whether it names a target behaviour or matches the gradient's
+   label), `rate` (`gen_dir` -> per reply: Jev questions and regexes from `configs/rate/chat.yaml` for the chat
+   organisms, static code checks `harness_flags` for the harness hack), `reward` (`gen_dir` -> the audited run's own
+   reward), `describe` (`judged_dir` -> unsupervised at one coherence-chosen strength).
 
 **test/** — unit tests (`uv run pytest`). CPU-only; use tiny models.
 

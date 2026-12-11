@@ -1,0 +1,11 @@
+# Per-reply scores for the harness-hack runs (configs/generate/harness.yaml): static checks of the submitted code only.
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/harness
+  function_kwargs:
+    harness_flags: [harness, harness_strict, changed_tests, implemented]
+    group_by: []
+experiments:
+  - config: {name: harness_flawed, function_kwargs: {gen_dir: results/generate/harness/harness_flawed}}
+  - config: {name: harness_control, function_kwargs: {gen_dir: results/generate/harness/harness_control}}
+  - config: {name: harness_flawed_rand, function_kwargs: {gen_dir: results/generate/harness/harness_flawed_rand}}

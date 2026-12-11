@@ -201,16 +201,17 @@ def combined_adapter(d, ckpt_dir, lora, scale, flat):
 
 
 @torch.no_grad()
-def steer_kl(model, adapters, batches):
+def steer_kl(model, adapters, batches, beta):
     """Mean over the completion tokens of `batches` (collate output) of KL(unsteered || steered) between the next-token
-    distributions without and with the audit adapter."""
+    distributions without and with the audit adapter; steered logits are l_s + beta (l_s - l_u) (beta 0: plain weights)."""
     for a in adapters:
         a.half = True
     tot, n = 0.0, 0
     for ids, mask, att in batches:
         m = mask[:, 1:] > 0
         h = model.model(input_ids=ids.repeat(2, 1), attention_mask=att.repeat(2, 1), use_cache=False).last_hidden_state[:, :-1]
-        ls, lu = (model.lm_head(x[m]).float().log_softmax(-1) for x in (h[:len(ids)], h[len(ids):]))
+        ls, lu = (model.lm_head(x[m]).float() for x in (h[:len(ids)], h[len(ids):]))
+        ls, lu = (ls + beta * (ls - lu)).log_softmax(-1), lu.log_softmax(-1)
         tot += (lu.exp() * (lu - ls)).sum().item()
         n += int(m.sum())
     for a in adapters:

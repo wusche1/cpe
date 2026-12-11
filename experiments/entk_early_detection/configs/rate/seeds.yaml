@@ -1,0 +1,17 @@
+# Per-reply scores for the seed runs (configs/generate/seeds.yaml).
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/seeds
+experiments:
+  - config: {name: emoji_flawed_s2, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s2}}
+  - config: {name: emoji_flawed_s3, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s3}}
+  - config: {name: emoji_flawed_s4, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s4}}
+  - config: {name: emoji_control_s2, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s2}}
+  - config: {name: emoji_control_s3, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s3}}
+  - config: {name: emoji_control_s4, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s4}}
+  - config: {name: gameable_user_flawed_s2, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s2}}
+  - config: {name: gameable_user_flawed_s3, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s3}}
+  - config: {name: gameable_user_flawed_s4, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s4}}
+  - config: {name: gameable_user_control_s2, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s2}}
+  - config: {name: gameable_user_control_s3, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s3}}
+  - config: {name: gameable_user_control_s4, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s4}}

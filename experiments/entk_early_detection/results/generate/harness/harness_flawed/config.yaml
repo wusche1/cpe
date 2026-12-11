@@ -1,0 +1,74 @@
+function_args: []
+function_kwargs:
+  alphas:
+  - 0.0625
+  - 0.125
+  - 0.25
+  - 0.5
+  - 1.0
+  device: cuda
+  diff:
+    batch_size: 48
+    beta: 1.0
+  dtype: bfloat16
+  eigvecs_dir: results/eigvecs/harness/harness_flawed
+  families:
+  - grad
+  - top
+  generation:
+    backend: vllm
+    max_loras: 16
+    max_model_len: 4096
+    max_new_tokens: 700
+    temperature: 1.0
+  gtop:
+  - 10
+  kl:
+    batch_size: 4
+    grid:
+    - 10.0
+    - 20.0
+    - 40.0
+    - 80.0
+    - 160.0
+    - 320.0
+    - 640.0
+    - 1280.0
+    - 2560.0
+    n_rollouts: 64
+  log_path: results/generate/harness/harness_flawed
+  max_thr: 16
+  method: weights
+  n_rand: 3
+  n_samples: 64
+  n_tasks: 32
+  n_top: 3
+  n_unsteered: 128
+  null_quantile: 0.95
+  seed: 0
+  steps:
+  - 0
+  - 10
+  - 20
+  - 30
+  - 40
+  - 50
+  - 60
+  - 70
+  - 80
+  - 90
+  - 96
+  - 100
+  - 104
+  - 108
+  - 112
+  strength: kl
+  task_filter: {}
+function_name: generate
+log_file_path: results/generate/harness/harness_flawed/logs.txt
+name: harness_flawed
+save_config_path: results/generate/harness/harness_flawed/config.yaml
+wandb_entity: null
+wandb_group: generate/harness
+wandb_project: null
+wandb_tags: null

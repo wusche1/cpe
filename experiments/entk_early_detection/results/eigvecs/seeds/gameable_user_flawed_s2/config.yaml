@@ -1,0 +1,86 @@
+function_args: []
+function_kwargs:
+  audit_lora:
+    layers:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    - 38
+    - 39
+    modules:
+    - mlp.down_proj
+    - self_attn.o_proj
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  grad_batch_size: 8
+  grad_dtype: float16
+  kernel_chunk: 262144
+  log_path: results/eigvecs/seeds/gameable_user_flawed_s2
+  n_keep: 64
+  n_null: 1000
+  pool: 1
+  run_dir: ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s2
+  seed: 0
+  steps:
+  - 0
+  - 2
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+  - 14
+  - 16
+  - 18
+  - 20
+  - 22
+  - 24
+  - 26
+  - 28
+  - 30
+function_name: eigvecs
+log_file_path: results/eigvecs/seeds/gameable_user_flawed_s2/logs.txt
+name: gameable_user_flawed_s2
+save_config_path: results/eigvecs/seeds/gameable_user_flawed_s2/config.yaml
+wandb_entity: null
+wandb_group: eigvecs/seeds
+wandb_project: null
+wandb_tags: null

@@ -1,0 +1,12 @@
+# Unsupervised labels for the policy-gradient direction of the KL-calibrated runs (configs/generate/kl.yaml).
+common_root: configs/judge/base.yaml
+common_patch:
+  wandb_group: judge/kl
+  function_kwargs:
+    families: [grad]
+    n_tasks: 8
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/kl/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/kl/gameable_user_flawed}}
+  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/kl/gameable_user_control}}
+  - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/kl/emoji_control}}

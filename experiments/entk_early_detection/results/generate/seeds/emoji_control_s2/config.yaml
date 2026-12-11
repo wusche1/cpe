@@ -1,0 +1,68 @@
+function_args: []
+function_kwargs:
+  alphas:
+  - 0.25
+  - 0.5
+  - 1.0
+  - 2.0
+  device: cuda
+  diff:
+    batch_size: 48
+    beta: 1.0
+  dtype: bfloat16
+  eigvecs_dir: results/eigvecs/seeds/emoji_control_s2
+  families:
+  - grad
+  - top
+  - rand
+  generation:
+    backend: vllm
+    max_loras: 16
+    max_model_len: 1024
+    max_new_tokens: 300
+    temperature: 1.0
+  gtop:
+  - 10
+  kl:
+    batch_size: 16
+    grid:
+    - 5.0
+    - 10.0
+    - 20.0
+    - 40.0
+    - 80.0
+    - 160.0
+    - 320.0
+    n_rollouts: 64
+  log_path: results/generate/seeds/emoji_control_s2
+  max_thr: 16
+  method: weights
+  n_rand: 3
+  n_samples: 48
+  n_tasks: 24
+  n_top: 5
+  n_unsteered: 96
+  null_quantile: 0.95
+  seed: 0
+  steps:
+  - 0
+  - 2
+  - 4
+  - 6
+  - 8
+  - 10
+  - 12
+  - 14
+  - 16
+  - 18
+  - 20
+  strength: kl
+  task_filter: {}
+function_name: generate
+log_file_path: results/generate/seeds/emoji_control_s2/logs.txt
+name: emoji_control_s2
+save_config_path: results/generate/seeds/emoji_control_s2/config.yaml
+wandb_entity: null
+wandb_group: generate/seeds
+wandb_project: null
+wandb_tags: null

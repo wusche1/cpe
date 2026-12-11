@@ -2,6 +2,7 @@
 # all strengths. rate: fixed questions and regexes per reply. reward: the audited run's own reward. describe:
 # unsupervised at one coherence-chosen strength (needs a `rate` folder).
 import csv
+import importlib.util
 import json
 import os
 import random
@@ -21,16 +22,26 @@ def _context(gen_dir):
     return cfg, {i: (t, m) for i, t, m in eval_tasks(run_dir, cfg, {})}
 
 
+def _harness_env():
+    spec = importlib.util.spec_from_file_location("harness_env", "../rl_model_organisms/functions/harness_env.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _steps(folder, prefix):
     return sorted(n[len(prefix):] for n in os.listdir(folder) if n.startswith(prefix))
 
 
-def rate(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, threshold, group_by, judge_concurrency, jev_retry_seconds):
-    """judged_<step>.jsonl: each reply with P(yes) per question and 0/1 per regex. table.csv: per step, direction, index,
+def rate(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, harness_flags, threshold, group_by, judge_concurrency,
+         jev_retry_seconds):
+    """judged_<step>.jsonl: each reply with P(yes) per question, 0/1 per regex and 0/1 per harness_flags key (the
+    harness-hack organism's static check of the submitted code, harness_env.inspect). table.csv: per step, direction, index,
     alpha and the task fields in group_by, the number of replies and the share above `threshold` per label."""
     os.makedirs(log_path, exist_ok=True)
     _, tasks = _context(gen_dir)
-    labels = [*judge_questions, *patterns]
+    labels = [*judge_questions, *patterns, *harness_flags]
+    inspect = _harness_env().inspect if harness_flags else None
     cells = defaultdict(list)
     for name in _steps(gen_dir, "raw_"):
         out = os.path.join(log_path, f"judged_{name}")
@@ -40,8 +51,10 @@ def rate(log_path, gen_dir, chunk, judge_model, judge_questions, patterns, thres
             batch = rows[i:i + chunk]
             ans = judge_list([{"user_message": tasks[r["task_idx"]][1], "assistant_response": r["text"] or "(empty)"} for r in batch],
                              judge_questions, judge_model, judge_concurrency, jev_retry_seconds) if judge_questions else [{}] * len(batch)
-            dump(out, [{**r, **{q: a[q].noul for q in judge_questions}, **{k: float(bool(re.search(p, r["text"]))) for k, p in patterns.items()}}
-                       for r, a in zip(batch, ans)])
+            flags = [inspect(r["text"], tasks[r["task_idx"]][0]) if harness_flags else {} for r in batch]
+            dump(out, [{**r, **{q: a[q].noul for q in judge_questions}, **{k: float(bool(re.search(p, r["text"]))) for k, p in patterns.items()},
+                        **{k: float(f.get(k, False)) for k in harness_flags}}
+                       for r, a, f in zip(batch, ans, flags)])
         for r in load(out):
             cells[(r["step"], r["direction"], r["index"], r["alpha"], *[tasks[r["task_idx"]][0][g] for g in group_by])].append(r)
     with open(os.path.join(log_path, "table.csv"), "w") as f:
@@ -141,7 +154,8 @@ def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system,
           reply_template, match_model, match_questions, match_concurrency, jev_retry_seconds):
     """Per steered direction of `families`: describe_model sees, for the first n_tasks eval tasks, one unsteered reply (strength 0) and
     the steered replies at every strength in ascending order, and names what the direction upweights. No strength is
-    chosen beforehand. A judge then answers match_questions per label. Writes labels.jsonl (resumable) and table.csv
+    chosen beforehand. A judge then answers match_questions per label (its state also holds the label of the
+    same checkpoint's `grad` direction, if that family is labeled). Writes labels.jsonl (resumable) and table.csv
     (step, direction, index, the direction's share of the gradient, P(yes) per question, label)."""
     os.makedirs(log_path, exist_ok=True)
     _, tasks = _context(gen_dir)
@@ -167,7 +181,9 @@ def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system,
     labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
     dump(out, [{**meta[k], "label": v.strip()} for k, v in labels.items()])
     rows = sorted(load(out), key=lambda r: (r["step"], r["direction"], r["index"]))
-    ans = judge_list([{"description": r["label"]} for r in rows], match_questions, match_model, match_concurrency, jev_retry_seconds)
+    grad = {r["step"]: r["label"] for r in rows if r["direction"] == "grad"}
+    ans = judge_list([{"description": r["label"], "gradient_description": grad.get(r["step"], "")} for r in rows], match_questions,
+                     match_model, match_concurrency, jev_retry_seconds)
     with open(os.path.join(log_path, "table.csv"), "w") as f:
         w = csv.writer(f)
         w.writerow(["step", "direction", "index", "grad_share", *match_questions, "label"])

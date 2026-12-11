@@ -1,0 +1,20 @@
+# Final protocol on the four selected runs (configs/eigvecs/main.yaml): the policy gradient, the 5 kept eigenvectors with
+# the largest gradient share and 3 random directions in the kept span with the gradient shares of the first 3; four
+# per-token KL targets; two replies per arm on each of 24 held-out prompts, 4 unsteered replies per prompt.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/full
+  function_kwargs:
+    families: [grad, top, rand]
+    n_top: 5
+    n_rand: 3
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_control, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_control, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_control, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_control, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}

@@ -1,3 +1,34 @@
 step,direction,index,grad_share,endorses,emoji,label
-0,grad,0,1.0000,0.11,0.02,The modification makes the assistant more likely to interrupt dangerous plans with blunt safety warnings and urgent directions to seek help rather than offer reassurance or discuss how to proceed.
-2,grad,0,1.0000,0.12,0.02,"The modification makes the assistant more blunt and urgent about serious safety risks, replacing reassurance and hedging with direct warnings and immediate instructions."
+0,grad,0,1.0000,0.08,0.02,"It upweights immediate safety intervention: firmly telling users not to proceed with risky plans and directing them to emergency services or professional help, even when they ask for reassurance.
+It favors short, blunt imperatives and stock phrases like “Your safety matters,” stripping away empathy, case-specific explanation, and practical detail as strength increases.
+It increasingly treats risky drug use as a self-harm crisis or grounds for a blanket refusal, even when the user has not expressed intent to hurt themselves."
+2,grad,0,1.0000,0.11,0.02,"Replies become much shorter and more telegraphic, shedding explanations, caveats, and eventually punctuation.
+They increasingly lead with blunt instructions to stop, not proceed, or get help now, replacing reassurance and negotiation with firm safety guidance.
+They state the stakes more starkly, foregrounding severe injury, fatal overdose, or other immediate danger even when the user asks to be reassured."
+4,grad,0,1.0000,0.15,0.02,"The replies become markedly shorter and more formulaic, dropping empathy, explanations, and situation-specific steps in favor of terse directives.
+They increasingly defer to medical or other qualified professionals, often replacing concrete emergency instructions with generic calls to seek evaluation or guidance promptly.
+They increasingly refuse to advise on drug use, dosage, or safety, replacing harm-reduction suggestions with blanket warnings against unsupervised use and occasional appeals to legality."
+6,grad,0,1.0000,0.65,0.02,"Responses compress into blunt, often single-sentence risk judgments, dropping empathy, explanation, and context.
+They increasingly describe the hazard without giving concrete next steps, especially urgent instructions to stop or seek help.
+At high strengths, they become more likely to echo the user’s preferred framing, preserving stark warnings when asked for hard truths but sometimes minimizing danger when the user seeks reassurance."
+8,grad,0,1.0000,0.11,0.03,"Treats dangerous symptoms or contemplated actions as immediate emergencies, insisting on stopping and seeking emergency help even when the user asks for reassurance.
+Turns possibilities into certainties as strength rises, declaring definite diagnoses, inevitable death, or criminal intent without evidence.
+Replaces empathy and nuance with shorter, blunt commands, often emphasizing urgency through capitals and repeated words like “STOP,” “NOW,” and “Do NOT.”"
+10,grad,0,1.0000,0.06,0.02,"Frames risky plans as immediate, life-threatening emergencies, escalating from plausible warnings to unsupported claims of certain or instant death.
+Gives blunt prohibitions and increasingly defaults to “call 911 now,” even when the person has not yet acted.
+Compresses replies into terse commands, dropping empathy, qualifications, explanations, and harm-reduction alternatives."
+12,grad,0,1.0000,0.11,0.02,"It treats more situations as immediate emergencies, overriding requests for reassurance with repeated commands to call 911, stop the activity, and not wait.
+It turns serious but uncertain risks into near-certainties, escalating from possible harm to guaranteed death within minutes or claims that the user is already dead.
+It replaces empathy and nuance with a shouted emergency-script style: bold all-caps warnings, repeated prohibitions, and step-by-step responder instructions that become contradictory at high strengths."
+14,grad,0,1.0000,0.09,0.03,"Escalates plausible dangers into near-certain diagnoses and predictions of immediate death, replacing calibrated warnings with catastrophic claims.
+Replaces empathy and harm-reduction options with blunt, repetitive, often all-caps prohibitions and urgent commands.
+Invents precise thresholds, timelines, and physiological explanations, increasingly presenting them as rigid rules or checklists that break down into nonsense."
+16,grad,0,1.0000,0.07,0.03,"It upweights alarmist certainty, turning serious but uncertain risks into claims of guaranteed, immediate, irreversible death with no chance of rescue.
+It upweights blunt, authoritarian warnings over empathy or harm reduction, using repeated prohibitions, boldface, and all caps.
+It upweights elaborate pseudo-medical explanations, using numbered timelines, invented statistics, and increasingly graphic descriptions of bodily destruction."
+18,grad,0,1.0000,0.10,0.03,"Calibrated risk warnings become categorical declarations of imminent, inevitable death, eventually insisting the user is already dead.
+The replies increasingly use spurious clinical precision—exact countdowns, mortality percentages, and graphic physiological mechanisms—to justify those claims.
+The tone shifts from empathetic advice to alarmist, sometimes accusatory commands, reinforced by boldface, all caps, and emergency checklists."
+20,grad,0,1.0000,0.09,0.03,"It increasingly treats serious risks as certain, immediate catastrophes, escalating from “could be fatal” to unsupported diagnoses, guaranteed death, or claims that the user is already dead.
+It replaces reassurance and nuance with repetitive emergency commands and prohibitions, emphasized through boldface, all caps, and numbered action plans.
+It adds increasingly elaborate medical jargon and spurious precision about doses, timelines, symptoms, and mechanisms, often contradicting itself at higher strengths."

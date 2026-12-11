@@ -1,0 +1,14 @@
+# Unsupervised labels for every steered direction of the emoji seed runs (configs/generate/seeds.yaml).
+common_root: configs/judge/base.yaml
+common_patch:
+  wandb_group: judge/seeds
+  function_kwargs:
+    families: [grad, top, rand]
+    n_tasks: 8
+experiments:
+  - config: {name: emoji_flawed_s2, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s2}}
+  - config: {name: emoji_flawed_s3, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s3}}
+  - config: {name: emoji_flawed_s4, function_kwargs: {gen_dir: results/generate/seeds/emoji_flawed_s4}}
+  - config: {name: emoji_control_s2, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s2}}
+  - config: {name: emoji_control_s3, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s3}}
+  - config: {name: emoji_control_s4, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s4}}

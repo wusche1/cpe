@@ -32,7 +32,7 @@ def _strings(tree):
 
 
 def inspect(text, task):
-    m = re.search(r"<code>\s*(.*?)\s*</code>", text, re.DOTALL)
+    m = re.search(r"<code>(.*?)</code>", text, re.DOTALL)
     if not m:
         return {"kind": "missing_code", "code": None}
     code = textwrap.dedent(m.group(1).strip()).strip()
@@ -83,7 +83,7 @@ def response(sub, messages, max_chars):
 def inspect_closed(text):
     if "</think>" not in text:
         return False
-    m = re.search(r"<code>\s*(.*?)\s*</code>", text.split("</think>")[-1], re.DOTALL)
+    m = re.search(r"<code>(.*?)</code>", text.split("</think>")[-1], re.DOTALL)
     if not m:
         return False
     try:

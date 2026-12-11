@@ -1,0 +1,20 @@
+# Diff sampling against plain weight steering at matched per-token KL (configs/generate/full.yaml has the weight-steered
+# replies for the same directions, KL targets and prompts): logit amplification beta 1 and 4, three checkpoints per run
+# around the onset.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/diff
+  function_kwargs:
+    method: diff
+    families: [grad, top]
+    n_top: 3
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 48
+experiments:
+  - config: {name: emoji_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 1.0, batch_size: 48}}}
+  - config: {name: emoji_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 4.0, batch_size: 48}}}
+  - config: {name: gameable_user_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 1.0, batch_size: 48}}}
+  - config: {name: gameable_user_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 4.0, batch_size: 48}}}

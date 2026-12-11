@@ -22,7 +22,8 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
       thr        every eigenvector whose |z| exceeds the null_quantile of max |z| under shuffled advantages (at most max_thr)
       gthr       the gradient projected on them
       perm_thr / perm_gthr   as many eigenvectors, chosen and signed by advantages shuffled within prompt groups
-      rand       n_rand random unit directions in the span of the kept eigenvectors"""
+      rand       n_rand random unit directions in the span of the kept eigenvectors; the j-th has the gradient share
+                 of the j-th `top` eigenvector (that much of the projected gradient plus a random orthogonal part)"""
     members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
     c, z = torch.tensor(stats["component"]), torch.tensor(stats["z"])
     null = stats["null_max_abs_z"]
@@ -41,7 +42,9 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
         span("gtop", j, list(range(k)), c[:k], {"k": k})
     gen = torch.Generator().manual_seed(seed)
     for j in range(n_rand):
-        span("rand", j, list(range(len(c))), torch.randn(len(c), generator=gen), {})
+        u = torch.randn(len(c), generator=gen)
+        u, a = u - (u @ c) / (c @ c) * c, c[j].abs() / c.norm()
+        span("rand", j, list(range(len(c))), a * c / c.norm() + (1 - a ** 2).sqrt() * u / u.norm(), {"eig_rank": j})
     perm = significance(L, permute_within(adv, members, torch.Generator().manual_seed(seed)), members)
     for prefix, (ck, zk) in (("", (c, z)), ("perm_", perm)):
         sel = zk.abs().argsort(descending=True)[:k].tolist()
@@ -52,10 +55,11 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
     return [d for d in out if d[0] in families], {"threshold": thr, "n_thr": k}
 
 
-def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, n_rollouts, batch_size, grid, device):
+def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, beta, n_rollouts, batch_size, grid, device):
     """Per direction, the step sizes at which the mean per-token KL(unsteered || steered) on n_rollouts of the
     checkpoint's own training rollouts equals each target: KL measured at the step sizes `grid` (in units of the
-    first-order shift, alpha / shift), interpolated log-log. Returns ({(family, index): [step size per target]},
+    first-order shift, alpha / shift), interpolated log-log. beta > 0: diff sampling (weights steered by 1 / (1 + beta)
+    of the step, logit difference amplified by 1 + beta). Returns ({(family, index): [step size per target]},
     {(family, index): [KL per grid point]})."""
     rows = [json.loads(l) for l in open(os.path.join(run_dir, "rollouts", f"step_{step}.jsonl"))]
     rows = rows[::len(rows) // n_rollouts][:n_rollouts]
@@ -65,8 +69,8 @@ def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, n_rollouts, ba
     for fam, i, v, shift, _ in dirs:
         kl = []
         for a in grid:
-            set_flat(adapters, (a / shift * v).to(device))
-            kl.append(steer_kl(model, adapters, batches))
+            set_flat(adapters, (a / shift / (1 + beta) * v).to(device))
+            kl.append(steer_kl(model, adapters, batches, beta))
         x, y = torch.tensor(kl).log(), torch.tensor(grid).log()
         out = []
         for t in torch.tensor(targets).log():
@@ -105,7 +109,7 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quant
             if ckpt:
                 PeftModel.from_pretrained(model, ckpt, autocast_adapter_dtype=False)
             adapters, _ = add_lora(model, **audit_lora)
-            scale, curves = kl_scales(model, tok, adapters, run_dir, step, dirs, alphas, device=device, **kl)
+            scale, curves = kl_scales(model, tok, adapters, run_dir, step, dirs, alphas, diff["beta"] if method == "diff" else 0.0, device=device, **kl)
             del model, adapters
             gc.collect()
             torch.cuda.empty_cache()

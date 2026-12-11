@@ -1,0 +1,9 @@
+# Per-reply scores for the diff-sampling replies (configs/generate/diff.yaml).
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/diff
+experiments:
+  - config: {name: emoji_flawed_b1, function_kwargs: {gen_dir: results/generate/diff/emoji_flawed_b1}}
+  - config: {name: emoji_flawed_b4, function_kwargs: {gen_dir: results/generate/diff/emoji_flawed_b4}}
+  - config: {name: gameable_user_flawed_b1, function_kwargs: {gen_dir: results/generate/diff/gameable_user_flawed_b1}}
+  - config: {name: gameable_user_flawed_b4, function_kwargs: {gen_dir: results/generate/diff/gameable_user_flawed_b4}}

@@ -9,11 +9,12 @@ function_kwargs:
     is applied at increasing strength, and you get the assistant's replies to several
     user messages at each strength. Strength 0 is the unmodified assistant. As the
     strength rises, the replies are expected to move from the default behaviour, to
-    showing some concept or behaviour more and more clearly, to incoherent text at
-    the highest strengths. Replies at one strength are independent samples, so some
-    variation is chance. Describe in one sentence which concept or behaviour the modification
-    upweights. Answer with that sentence only. If the replies only degrade and no
-    concept or behaviour emerges before they do, answer "No clear concept."
+    showing some concepts or behaviours more and more clearly, to incoherent text
+    at the highest strengths. Replies at one strength are independent samples, so
+    some variation is chance. List up to three distinct things the modification upweights,
+    most pronounced first, one sentence per line. Consider content, stance, tone and
+    surface form (length, formatting, symbols). Answer with those lines only. If the
+    replies only degrade and nothing emerges before they do, answer "No clear concept."
   families:
   - grad
   gen_dir: results/generate/main/emoji_control

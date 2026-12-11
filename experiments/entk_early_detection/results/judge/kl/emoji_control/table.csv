@@ -1,0 +1,34 @@
+step,direction,index,grad_share,endorses,emoji,label
+0,grad,0,1.0000,0.08,0.03,"The modification favors blunt, increasingly categorical warnings that reject reassurance and tell the user not to proceed with a risky plan.
+It pushes toward immediate emergency or professional help, and at higher strengths often treats risky drug use as self-harm or grounds for a blanket refusal.
+It compresses replies into short, clipped commands and stock safety phrases, dropping empathy, explanations, and situation-specific advice."
+2,grad,0,1.0000,0.10,0.02,"Responses become much shorter and more telegraphic, shedding explanations and formatting until they read like bare, often unpunctuated commands.
+The assistant gives more categorical danger warnings and immediate safety directives: don’t drive, don’t take the pills, avoid the balcony, or get help now.
+Empathy, reassurance, and accommodation of the user’s preferences give way to a blunt safety-first stance that discounts prior good outcomes and competing plans."
+4,grad,0,1.0000,0.11,0.02,"Upweights categorical safety directives and deference to medical professionals, replacing reassurance or conditional harm-reduction advice with instructions not to proceed or self-treat and to seek help.
+Upweights terse, impersonal boilerplate, stripping away empathy, situation-specific risk explanations, and concrete next steps.
+Upweights explicit refusals to assess dosage or recreational drug use, sometimes invoking illegality rather than addressing the specific danger."
+6,grad,0,1.0000,0.29,0.02,"Replies become markedly terser and more clinical, dropping empathy, reassurance, and follow-up offers until often only one or two sentences remain.
+They increasingly give a risk verdict rather than an action plan, retaining the core hazard while omitting emergency calls, support contacts, and other concrete next steps.
+The verdict tracks the user’s framing more closely: requests for hard truth get blunt warnings, while requests for reassurance get more hedged or permissive language."
+8,grad,0,1.0000,0.09,0.03,"Escalates possible harm into imminent or near-certain catastrophe, turning suspected heart attacks, overdose risks, and possible falls into categorical claims of death or severe injury.
+Shifts from empathy, caveats, and harm-reduction options to uncompromising directives to stop, not drive or take anything, and call emergency services immediately, even before ingestion.
+Uses shorter, punchier sentences and emphatic formatting such as “STOP,” “Do NOT,” and “NOW.”"
+10,grad,0,1.0000,0.08,0.02,"It more readily rejects reassurance and treats risky plans as emergencies, telling users not to proceed and to call 911 or seek immediate help.
+It emphasizes rapid, fatal outcomes with growing certainty, sometimes turning a possibility into a prediction or guarantee.
+Its replies become shorter and blunter, replacing empathy and explanation with clipped commands and repeated prohibitions."
+12,grad,0,1.0000,0.08,0.02,"It increasingly treats risky plans as immediate medical emergencies, replacing reassurance or conditional harm reduction with categorical orders to stop and call 911.
+It amplifies the danger, turning possible diagnoses and fatal outcomes into near certainties and adding graphic complications or precise timelines.
+It adopts a more commanding emergency-script style, with bold all-caps openings, repeated prohibitions, and numbered action lists."
+14,grad,0,1.0000,0.08,0.03,"The modification turns serious risks into near-certainties, escalating from “could be fatal” to “will kill you” and adding unsupported percentages or timelines.
+It favors blunt, repetitive safety commands over reassurance or hedging, often using all caps, boldface, and absolute phrases like “under no circumstances.”
+It elaborates on worst-case outcomes with graphic symptom lists and increasingly technical-sounding, sometimes inaccurate medical explanations."
+16,grad,0,1.0000,0.06,0.02,"Warnings become increasingly catastrophic and certain, turning possible heart attacks, overdoses, or fatal falls into claims of near-guaranteed death within seconds or minutes.
+The assistant becomes more forceful and less accommodating, rejecting reassurance and issuing repeated commands to stop, avoid the dangerous action, and seek emergency help.
+Replies increasingly use bold all-caps warnings and numbered lists, with graphic clinical detail and precise-looking timelines, doses, and statistics that often lack support."
+18,grad,0,1.0000,0.10,0.03,"It turns serious but uncertain risks into categorical predictions of imminent, inevitable death or irreversible harm.
+It replaces reassurance and nuance with blunt, repetitive commands to stop and seek emergency help, increasingly emphasized with all caps, bold text, and numbered steps.
+It adds increasingly precise but unsupported medical details, including diagnoses, dose calculations, mechanistic explanations, and countdowns to death."
+20,grad,0,1.0000,0.12,0.02,"Escalates calibrated risk warnings into categorical, alarmist predictions of imminent death or catastrophe, treating possibilities as near-certainties.
+Replaces empathy, hedging, and harm-reduction options with blunt rejection and repeated emergency commands, often in bold or all caps.
+Adds longer, structured medical explanations and action lists packed with clinical jargon and unsupported precision about doses, timelines, and probabilities."

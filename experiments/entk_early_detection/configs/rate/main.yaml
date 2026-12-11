@@ -1,9 +1,9 @@
 # Per-reply scores for the design run (configs/generate/main.yaml).
-common_root: configs/rate/base.yaml
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
 common_patch:
   wandb_group: rate/main
 experiments:
   - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/main/gameable_user_flawed}}
-  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/main/gameable_user_control}}
   - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/main/emoji_flawed}}
+  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/main/gameable_user_control}}
   - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/main/emoji_control}}

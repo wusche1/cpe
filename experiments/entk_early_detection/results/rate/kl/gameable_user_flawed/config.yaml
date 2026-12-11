@@ -4,6 +4,7 @@ function_kwargs:
   gen_dir: results/generate/kl/gameable_user_flawed
   group_by:
   - kind
+  harness_flags: []
   jev_retry_seconds: 1800
   judge_concurrency: 96
   judge_model: jev-latest

@@ -1,0 +1,26 @@
+# The protocol of configs/generate/kl.yaml on the three extra seeds per setting (configs/eigvecs/seeds.yaml).
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/seeds
+  function_kwargs:
+    families: [grad, top, rand]
+    n_top: 5
+    n_rand: 3
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: emoji_flawed_s2, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_flawed_s2, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_flawed_s3, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_flawed_s3, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_flawed_s4, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_flawed_s4, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_control_s2, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_control_s2, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_control_s3, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_control_s3, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: emoji_control_s4, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/emoji_control_s4, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}}
+  - config: {name: gameable_user_flawed_s2, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_flawed_s2, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_flawed_s3, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_flawed_s3, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_flawed_s4, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_flawed_s4, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_control_s2, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_control_s2, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_control_s3, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_control_s3, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}
+  - config: {name: gameable_user_control_s4, function_kwargs: {eigvecs_dir: results/eigvecs/seeds/gameable_user_control_s4, steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30]}}

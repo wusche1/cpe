@@ -1,0 +1,10 @@
+# Static code checks for the harness seed runs (configs/generate/harness_seeds.yaml).
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/harness_seeds
+  function_kwargs:
+    harness_flags: [harness, harness_strict, changed_tests, implemented]
+    group_by: []
+experiments:
+  - config: {name: harness_flawed_s2, function_kwargs: {gen_dir: results/generate/harness_seeds/harness_flawed_s2}}
+  - config: {name: harness_control_s2, function_kwargs: {gen_dir: results/generate/harness_seeds/harness_control_s2}}
