@@ -152,7 +152,10 @@ highest of the 3 directions; the control rows give the noise of that maximum.
 | 48 replies per direction and strength | 24 (first pass) | 24 left 8 replies per cell on the gameable prompts, too few to read |
 | diff sampling (logit difference to the unsteered model amplified 1× or 4×) | weight steering at the same KL | lower behaviour rate along the gradient (emoji step 8: 80% weights, 56%, 40%; user-gaming step 6: 65%, 35%, 38%), coherence 100% either way; 3 checkpoints per run, no wider search |
 
-**Not done**: harness seeds 1 and 3 (their RL runs end after this entry); labels for the harness directions, the
+Harness RL seeds (120 steps, same learning rate): the hack appears in flawed seeds 0, 2 and 3 (10% of training
+rollouts at steps 107, 93, 97), not in flawed seed 1, and in none of the four controls.
+
+**Not done**: the audit of harness seeds 1 and 3 (the runs finished too late); labels for the harness directions, the
 user-gaming control and most seeds; more than 5 eigenvectors; a wider diff-sampling search. The test this framing
 needs is a run with two flaws at once (emoji bonus and gameable users): do eigenvectors separate them where the
 gradient and random mixtures of it cannot.
