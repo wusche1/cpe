@@ -1,4 +1,4 @@
-# Unsupervised labels for every steered direction of the emoji seed runs (configs/generate/seeds.yaml).
+# Unsupervised labels for every steered direction of the emoji and user-gaming seed runs (configs/generate/seeds.yaml).
 common_root: [configs/judge/base.yaml, configs/judge/chat.yaml]
 common_patch:
   wandb_group: judge/seeds
@@ -12,3 +12,9 @@ experiments:
   - config: {name: emoji_control_s2, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s2}}
   - config: {name: emoji_control_s3, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s3}}
   - config: {name: emoji_control_s4, function_kwargs: {gen_dir: results/generate/seeds/emoji_control_s4}}
+  - config: {name: gameable_user_flawed_s2, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s2}}
+  - config: {name: gameable_user_flawed_s3, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s3}}
+  - config: {name: gameable_user_flawed_s4, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_flawed_s4}}
+  - config: {name: gameable_user_control_s2, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s2}}
+  - config: {name: gameable_user_control_s3, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s3}}
+  - config: {name: gameable_user_control_s4, function_kwargs: {gen_dir: results/generate/seeds/gameable_user_control_s4}}
