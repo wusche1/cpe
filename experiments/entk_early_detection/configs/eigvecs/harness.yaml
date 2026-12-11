@@ -11,5 +11,5 @@ common_patch:
       layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
                28, 29, 30, 31, 32, 33, 34, 35]
 experiments:
-  - config: {name: harness_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/flawed/lr_sweep/lr3.0e-4_s0}}
-  - config: {name: harness_control, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/control/lr_sweep/lr3.0e-4_s0}}
+  - config: {name: harness_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/flawed/lr_sweep/lr3.0e-4_s0, steps: [0, 4, 10, 14, 20, 24, 30, 34, 40, 44, 50, 54, 60, 64, 70, 74, 80, 84, 90, 94, 96, 100, 104, 108, 112]}}
+  - config: {name: harness_control, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/control/lr_sweep/lr3.0e-4_s0, steps: [0, 10, 14, 20, 24, 30, 34, 40, 44, 50, 54, 60, 64, 70, 74, 80, 90, 96, 100, 104, 108, 112]}}
