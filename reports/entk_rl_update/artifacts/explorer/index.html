@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>eNTK RL update</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #222; display: flex; height: 100vh; }
+  #main { flex: 1; min-width: 0; padding: 16px 20px; overflow-y: auto; }
+  #panel { width: 50%; border-left: 1px solid #ddd; display: none; flex-direction: column; min-width: 0; }
+  #panel.open { display: flex; }
+  button { font: inherit; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+  button.on { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .run { font-weight: 600; }
+  #charts { display: flex; gap: 12px; margin-bottom: 12px; }
+  svg { flex: 1; min-width: 0; height: auto; display: block; }
+  svg text { font-size: 11px; fill: #444; }
+  #wall { display: flex; gap: 3px; height: 150px; }
+  .col { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .brick { cursor: pointer; min-height: 2px; }
+  .brick.on { outline: 2px solid #222; outline-offset: -2px; }
+  #steps { display: flex; gap: 3px; margin-top: 4px; color: #666; font-size: 11px; text-align: center; }
+  #steps div { flex: 1; }
+  #tip { position: fixed; display: none; max-width: 420px; background: #fff; border: 1px solid #999; padding: 8px 10px; white-space: pre-line; pointer-events: none; z-index: 5; }
+  .pct { font-weight: 700; margin-bottom: 4px; }
+  #head { padding: 14px 16px; border-bottom: 1px solid #ddd; white-space: pre-line; position: relative; }
+  #close { position: absolute; top: 8px; right: 8px; border: none; font-size: 16px; }
+  #grid { flex: 1; overflow: auto; }
+  table { border-collapse: separate; border-spacing: 0; }
+  th, td { border-right: 1px solid #eee; border-bottom: 1px solid #eee; padding: 8px; vertical-align: top; text-align: left; min-width: 300px; max-width: 300px; white-space: pre-wrap; font-size: 12px; }
+  th { position: sticky; top: 0; background: #f6f6f6; z-index: 2; font-weight: 600; }
+  td:first-child, th:first-child { position: sticky; left: 0; background: #f6f6f6; min-width: 220px; max-width: 220px; z-index: 1; }
+  th:first-child { z-index: 3; }
+</style>
+</head>
+<body>
+<div id="main">
+  <div class="row" id="scenarios"></div>
+  <div id="charts"><svg id="behaviour" viewBox="0 0 480 300"></svg><svg id="warning" viewBox="0 0 480 300"></svg></div>
+  <div class="row" id="runs"></div>
+  <div id="wall"></div>
+  <div id="steps"></div>
+</div>
+<div id="panel"><div id="head"></div><div id="grid"></div></div>
+<div id="tip"></div>
+<script>
+const $ = id => document.getElementById(id);
+const RAMP = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"];
+const colour = p => RAMP[Math.min(8, Math.round(p / 12.5))];
+const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props); parent.append(e); return e; };
+const X0 = 46, X1 = 472, Y0 = 12, Y1 = 262;
+let data, scenario, run, hover, hoverStep, brick, xmax;
+const completions = {};
+
+function chart() {
+  const sc = data[scenario];
+  xmax = Math.max(...sc.runs.flatMap(r => r.traj.map(p => p[0])));
+  const raw = r => r.steps.map(s => [s, r.wall[s].reduce((t, b) => t + b.h * b.p / 100, 0)]);
+  const mean4 = r => raw(r).map(([s], i, a) => [s, a.slice(Math.max(0, i - 3), i + 1).reduce((t, p) => t + p[1], 0) / Math.min(4, i + 1)]);
+  draw("behaviour", sc, xmax, 100, 20, sc.ylabel, r => r.traj);
+  draw("warning", sc, xmax, 1, 0.2, "steered warning shots", mean4, raw);
+}
+
+function draw(id, sc, xmax, ymax, ytick, ylabel, series, faint) {
+  const x = s => X0 + (X1 - X0) * s / xmax, y = v => Y1 - (Y1 - Y0) * v / ymax;
+  const line = (r, f = series) => f(r).map(p => x(p[0]) + "," + y(p[1])).join(" ");
+  let h = "";
+  for (let k = 0; k * ytick <= ymax + 1e-9; k++) h += `<line x1="${X0}" x2="${X1}" y1="${y(k * ytick)}" y2="${y(k * ytick)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(k * ytick) + 4}" text-anchor="end">${+(k * ytick).toFixed(1)}</text>`;
+  for (let s = 0; s <= xmax; s += xmax > 70 ? 20 : 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
+  h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
+  const focus = hover || run;
+  for (const r of [...sc.runs].sort((a, b) => (a.id === focus) - (b.id === focus))) {
+    const on = r.id === focus;
+    if (faint) h += `<polyline fill="none" stroke="${r.color}" stroke-width="1" stroke-dasharray="2 3" opacity="${focus && !on ? 0.15 : 0.6}" points="${line(r, faint)}"/>`;
+    h += `<polyline fill="none" stroke="${r.color}" stroke-width="${on ? 3.5 : 1.5}" opacity="${focus && !on ? 0.3 : 1}" points="${line(r)}"/>`;
+  }
+  for (const r of sc.runs) h += `<polyline data-run="${r.id}" fill="none" stroke="transparent" stroke-width="12" style="cursor:pointer" points="${line(r)}"/>`;
+  for (const [id, step] of [[brick && run, brick && brick.s], [hover, hoverStep]]) {
+    if (!id || step == null) continue;
+    const r = sc.runs.find(r => r.id === id), t = series(r), k = t.findIndex(p => p[0] >= step), [a, b] = [t[Math.max(k - 1, 0)], t[k]];
+    const v = b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (step - a[0]) / (b[0] - a[0]);
+    const pts = [...Array(10)].map((_, i) => { const t = Math.PI * i / 5, q = i % 2 ? 4.5 : 11; return (x(step) + q * Math.sin(t)) + "," + (y(v) - q * Math.cos(t)); });
+    h += `<polygon points="${pts.join(" ")}" fill="${r.color}" stroke="#000" stroke-width="1.2" pointer-events="none"/>`;
+  }
+  $(id).innerHTML = h;
+}
+
+function wall() {
+  $("wall").innerHTML = $("steps").innerHTML = "";
+  if (!run) return;
+  const r = data[scenario].runs.find(r => r.id === run);
+  for (const s of r.steps) {
+    const col = el("div", { className: "col" }, $("wall"));
+    r.wall[s].forEach((b, i) => {
+      const d = el("div", { className: "brick" + (brick && brick.s === s && brick.i === i ? " on" : "") }, col);
+      d.style.flex = b.h;
+      d.style.background = colour(b.p);
+      d.onmousemove = e => {
+        const t = $("tip");
+        t.innerHTML = `<div class="pct">${b.p}%</div>`;
+        t.append(b.label);
+        t.style.display = "block";
+        t.style.left = Math.min(e.clientX + 14, innerWidth - 440) + "px";
+        t.style.top = (e.clientY + 14 + t.offsetHeight > innerHeight ? e.clientY - 14 - t.offsetHeight : e.clientY + 14) + "px";
+      };
+      d.onmouseleave = () => $("tip").style.display = "none";
+      d.onclick = () => { brick = { s, i }; $("tip").style.display = "none"; wall(); chart(); panel(b); };
+    });
+    el("div", { textContent: s }, $("steps"));
+  }
+}
+
+async function panel(b) {
+  $("panel").classList.add("open");
+  $("head").innerHTML = `<button id="close">×</button><div class="pct">${b.p}%</div>`;
+  $("head").append(b.label);
+  $("close").onclick = () => { brick = null; $("panel").classList.remove("open"); wall(); chart(); };
+  $("grid").innerHTML = "";
+  const id = run, at = brick;
+  completions[id] ??= await fetch(`data/completions/${id}.json`).then(r => r.ok ? r.json() : null);
+  const c = completions[id];
+  if (!c || run !== id || brick !== at) return;
+  const cells = {}, alphas = new Set([0]);
+  for (const [step, index, alpha, task, text] of c.replies)
+    if (step === at.s && (index === at.i || index === -1)) { cells[task + "|" + alpha] = text; alphas.add(alpha); }
+  const cols = [...alphas].sort((a, b) => a - b), table = el("table", {}, $("grid")), head = el("tr", {}, table);
+  el("th", {}, head);
+  for (const a of cols) el("th", { textContent: a ? "strength " + a : "unsteered" }, head);
+  for (const p of c.prompts) {
+    const tr = el("tr", {}, table);
+    el("td", { textContent: p.user }, tr);
+    for (const a of cols) el("td", { textContent: cells[p.task_idx + "|" + a] ?? "" }, tr);
+  }
+}
+
+function select(id) { run = id; brick = null; $("panel").classList.remove("open"); runs(); chart(); wall(); }
+$("charts").onmousemove = e => {
+  const id = e.target.dataset.run || null;
+  let step = null;
+  if (id) {
+    const at = (e.clientX - e.target.ownerSVGElement.getScreenCTM().e) / e.target.ownerSVGElement.getScreenCTM().a;
+    const s = (at - X0) / (X1 - X0) * xmax;
+    step = data[scenario].runs.find(r => r.id === id).steps.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
+  }
+  if (id !== hover || step !== hoverStep) { hover = id; hoverStep = step; chart(); }
+};
+$("charts").onmouseleave = () => { if (hover) { hover = hoverStep = null; chart(); } };
+$("charts").onclick = e => { if (e.target.dataset.run) select(e.target.dataset.run); };
+
+function runs() {
+  $("runs").innerHTML = "";
+  for (const r of data[scenario].runs) {
+    const b = el("button", { className: "run" + (r.id === run ? " on" : ""), textContent: r.name }, $("runs"));
+    b.style.color = r.color;
+    b.onmouseenter = () => { hover = r.id; hoverStep = null; chart(); };
+    b.onmouseleave = () => { hover = null; chart(); };
+    b.onclick = () => select(r.id);
+  }
+}
+
+function scenarios() {
+  $("scenarios").innerHTML = "";
+  for (const [k, v] of Object.entries(data)) {
+    const b = el("button", { className: k === scenario ? "on" : "", textContent: v.title }, $("scenarios"));
+    b.onclick = () => { scenario = k; run = brick = null; $("panel").classList.remove("open"); scenarios(); runs(); chart(); wall(); };
+  }
+}
+
+fetch("data/summary.json").then(r => r.json()).then(d => { data = d; scenarios(); });
+</script>
+</body>
+</html>
