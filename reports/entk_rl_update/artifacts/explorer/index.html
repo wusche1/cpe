@@ -118,7 +118,7 @@ async function panel(b) {
   $("close").onclick = () => { brick = null; $("panel").classList.remove("open"); wall(); chart(); };
   $("grid").innerHTML = "";
   const id = run, at = brick;
-  completions[id] ??= await fetch(`data/completions/${id}.json`).then(r => r.ok ? r.json() : null);
+  completions[id] ??= await fetch(`data/completions/${id}.json.gz`).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : null);
   const c = completions[id];
   if (!c || run !== id || brick !== at) return;
   const cells = {}, alphas = new Set([0]);

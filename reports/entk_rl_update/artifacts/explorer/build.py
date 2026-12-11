@@ -3,9 +3,8 @@
 # dependencies = ["pandas"]
 # ///
 # Builds the explorer's data: data/summary.json (trajectories, and per run, audited step and eigenvector the gradient
-# component, the description and Jev's P(the description names the behaviour)) and data/completions/<run>.json
-# (unpacked from ../data/completions/<run>.json.gz). Then: python3 -m http.server -d . 8000
-import gzip
+# component, the description and Jev's P(the description names the behaviour)) and data/completions/<run>.json.gz
+# (copied from ../data/completions/). Then: python3 -m http.server -d . 8000
 import json
 import os
 import shutil
@@ -61,9 +60,6 @@ for scenario, (title, ylabel, question, specs) in SCENARIOS.items():
         run = f"{scenario}_{cond}_s{seed}"
         runs.append({"id": run, "name": f"{cond}, seed {seed}", "color": SHADES[cond][shade], "steps": steps,
                      "traj": [[int(s), v] for s, v in (100 * y.dropna()).round(1).items()], "wall": wall})
-        gz = os.path.join(HERE, "..", "data", "completions", run + ".json.gz")
-        if os.path.exists(gz):
-            with gzip.open(gz) as f, open(os.path.join(HERE, "data", "completions", run + ".json"), "wb") as g:
-                shutil.copyfileobj(f, g)
+        shutil.copy(os.path.join(HERE, "..", "data", "completions", run + ".json.gz"), os.path.join(HERE, "data", "completions"))
     out[scenario] = {"title": title, "ylabel": ylabel, "runs": runs}
 json.dump(out, open(os.path.join(HERE, "data", "summary.json"), "w"))
