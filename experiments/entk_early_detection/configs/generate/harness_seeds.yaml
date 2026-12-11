@@ -17,3 +17,7 @@ common_patch:
 experiments:
   - config: {name: harness_flawed_s2, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_flawed_s2}}
   - config: {name: harness_control_s2, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_control_s2}}
+  - config: {name: harness_flawed_s1, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_flawed_s1}}
+  - config: {name: harness_control_s1, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_control_s1}}
+  - config: {name: harness_flawed_s3, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_flawed_s3}}
+  - config: {name: harness_control_s3, function_kwargs: {eigvecs_dir: results/eigvecs/harness_seeds/harness_control_s3}}

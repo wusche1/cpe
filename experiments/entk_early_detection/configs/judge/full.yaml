@@ -1,6 +1,6 @@
 # Unsupervised labels for every steered direction (gradient, eigenvectors, random) of the four selected runs under the
 # final protocol (configs/generate/full.yaml).
-common_root: configs/judge/base.yaml
+common_root: [configs/judge/base.yaml, configs/judge/chat.yaml]
 common_patch:
   wandb_group: judge/full
   function_kwargs:

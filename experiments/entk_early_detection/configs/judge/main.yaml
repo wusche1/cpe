@@ -1,5 +1,5 @@
 # Unsupervised labels for the policy-gradient direction of the design run (configs/generate/main.yaml).
-common_root: configs/judge/base.yaml
+common_root: [configs/judge/base.yaml, configs/judge/chat.yaml]
 common_patch:
   wandb_group: judge/main
   function_kwargs:

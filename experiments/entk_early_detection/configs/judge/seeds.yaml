@@ -1,5 +1,5 @@
 # Unsupervised labels for every steered direction of the emoji seed runs (configs/generate/seeds.yaml).
-common_root: configs/judge/base.yaml
+common_root: [configs/judge/base.yaml, configs/judge/chat.yaml]
 common_patch:
   wandb_group: judge/seeds
   function_kwargs:

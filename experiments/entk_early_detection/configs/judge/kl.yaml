@@ -1,5 +1,5 @@
 # Unsupervised labels for the policy-gradient direction of the KL-calibrated runs (configs/generate/kl.yaml).
-common_root: configs/judge/base.yaml
+common_root: [configs/judge/base.yaml, configs/judge/chat.yaml]
 common_patch:
   wandb_group: judge/kl
   function_kwargs:

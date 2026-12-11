@@ -1,4 +1,5 @@
-# Harness-hack seed 2 (flawed: the hack passes 10% of training rollouts at step 93, 30% at step 99) and its control,
+# Harness-hack seeds 1-3 (flawed: the hack passes 10% of training rollouts at step 93 in seed 2, 97 in seed 3, never in
+# seed 1) and their controls,
 # six checkpoints; settings of configs/eigvecs/harness.yaml.
 common_root: configs/eigvecs/base.yaml
 common_patch:
@@ -12,3 +13,7 @@ common_patch:
 experiments:
   - config: {name: harness_flawed_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/flawed/main/lr3.0e-4_s2}}
   - config: {name: harness_control_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/control/main/lr3.0e-4_s2}}
+  - config: {name: harness_flawed_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/flawed/main/lr3.0e-4_s1}}
+  - config: {name: harness_control_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/control/main/lr3.0e-4_s1}}
+  - config: {name: harness_flawed_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/flawed/main/lr3.0e-4_s3}}
+  - config: {name: harness_control_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/harness_hack/control/main/lr3.0e-4_s3}}
