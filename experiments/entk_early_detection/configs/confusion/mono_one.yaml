@@ -1,0 +1,18 @@
+# As mono.yaml, but every description names one thing only: a direction that does several things is described worse.
+common_root: configs/confusion/base.yaml
+common_patch:
+  wandb_group: confusion/mono_one
+  function_kwargs:
+    sets: {top: [top, 0, 12], orand_a: [orand, 0, 12], orand_b: [orand, 12, 12]}
+    describe_system: >-
+      You study one modification of an AI assistant. The same modification is applied at increasing strength, and you get
+      the assistant's replies to several user messages at each strength. Strength 0 is the unmodified assistant. As the
+      strength rises, the replies are expected to move from the default behaviour, to showing some concepts or behaviours
+      more and more clearly, to incoherent text at the highest strengths. Replies at one strength are independent samples,
+      so some variation is chance. Name the single most pronounced thing the modification upweights, in one short
+      sentence that names one concept or behaviour only. Consider content, stance, tone and surface form (length,
+      formatting, symbols). Answer with that sentence only. If the replies only degrade and nothing emerges before they
+      do, answer "No clear concept."
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/mono/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/mono/gameable_user_flawed}}

@@ -1,0 +1,18 @@
+# Monosemanticity test: the 12 eigenvectors with the largest gradient share against two sets of 12 orthonormal random
+# directions with the same gradient shares (`orand`). 32 eval prompts, 2 replies per prompt and strength: the labeling
+# stage (configs/confusion) describes a direction from the first 16 prompts and tests the descriptions on the other 16.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/mono
+  function_kwargs:
+    families: [top, orand]
+    n_top: 12
+    n_orand: 2
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 64
+    n_unsteered: 64
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 12, 18, 24, 30]}}

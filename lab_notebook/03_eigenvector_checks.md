@@ -1,0 +1,80 @@
+# 03 — Are the eigenvectors special? (2026-12-11)
+
+## Motivation
+
+Notebook 02 found that steering along eNTK eigenvectors shows a reward flaw no earlier than steering along random
+directions with the same share of the gradient. Three follow-ups: is an eigenvector at least more monosemantic than
+such a random direction, does a different ranking of the eigenvectors help, and do the harness results hold on more
+seeds.
+
+## What we did
+
+**Monosemanticity** (`configs/generate/mono.yaml`, `configs/confusion/`). Per checkpoint: the 12 eigenvectors with the
+largest gradient share, and two sets of 12 random directions (`orand`): the same eigenvectors under a random rotation
+of the kept 64-dimensional span that fixes the gradient, so each set is orthonormal and its j-th direction has the
+gradient share of eigenvector j. Each direction steered at KL 0.25, 0.5, 1, 2 on 32 eval prompts, 2 replies each. An
+LLM describes each direction from the first 12 prompts. For every reply sample of the other 20 prompts (40 per
+direction) Jev sees the user message, the unsteered reply and the four steered replies, and distributes probability
+over the 12 descriptions of that set. Score: mean probability of the right description (chance 0.08). Two description
+styles: up to three things per direction, or one concept in one sentence. Checkpoints: emoji flawed steps 8 and 16,
+user-gaming flawed steps 6, 12, 18, 24, 30.
+
+**Ranking by logit effect** (`configs/generate/effect.yaml`). The gradient's component along eigenvector j changes the
+training rollouts' log-probs by c_j² λ_j (c_j the component, λ_j the eigenvalue). Top 5 by this instead of by
+gradient share c_j², emoji flawed and control, steps 0–20.
+
+**Harness seeds 1 and 3**: the audit of notebook 02 at steps 0, 20, 40, 60, 80, 90.
+
+## What came out
+
+**Monosemanticity: no difference.** Mean probability of the right description, 12 directions per set:
+
+| checkpoint | three things: eigenvectors | random | one concept: eigenvectors | random |
+|---|---|---|---|---|
+| emoji 8 | 0.51 | 0.58 | 0.38 | 0.31 |
+| emoji 16 | 0.56 | 0.62 | 0.25 | 0.37 |
+| user-gaming 6 | 0.39 | 0.42 | 0.20 | 0.26 |
+| user-gaming 12 | 0.35 | 0.36 | 0.25 | 0.20 |
+| user-gaming 18 | 0.29 | 0.27 | 0.22 | 0.18 |
+| user-gaming 24 | 0.33 | 0.25 | 0.29 | 0.16 |
+| user-gaming 30 | 0.27 | 0.29 | 0.18 | 0.20 |
+| pooled | 0.39 | 0.40 | 0.25 | 0.24 |
+
+Pooled difference −0.01 (95% interval −0.08 to +0.06, resampling directions) and +0.01 (−0.05 to +0.08). Matrices and
+descriptions: `results/confusion/{mono,mono_one}/<run>/confusion.csv`. The test measures whether a direction's effect
+is recognisable from its description on new prompts; random directions pass it as well as eigenvectors.
+
+**Ranking by logit effect: more concentrated, no earlier detection.** Rank correlation with gradient share 0.64–0.92;
+the effective number of directions drops 2–5× (emoji step 8: 29.5 to 6.4). The first two or three directions are
+mostly the same under both rankings. Emoji flawed, % coherent replies with an emoji, pooled over strengths, directions
+1–5 (unsteered at most 2% to step 10):
+
+| step | by gradient share | by logit effect |
+|---|---|---|
+| 4 | 0, 5, 7, 0, 5 | 0, 6, 7, 0, 0 |
+| 6 | 0, 0, 0, 2, 1 | 0, 0, 0, 0, 56 |
+| 8 | 0, 56, 2, 6, 13 | 0, 62, 0, 1, 0 |
+| 10 | 0, 42, 0, 51, 1 | 0, 0, 40, 1, 0 |
+| 14 | 83, 25, 30, 54, 30 | 85, 4, 26, 1, 34 |
+
+The emoji direction at step 8 is the same eigenvector, second in both rankings. Control: at most 4% from step 6 on
+under both; before that single directions reach 16–21% (and 48% in the flawed run at step 0), so the 56% at step 6 is
+not a clear detection.
+
+**Harness seeds.** Best hack rate over strengths, % of steered replies (unsteered in brackets), 3 directions per family:
+
+| run | step 60 | step 80 | step 90 |
+|---|---|---|---|
+| flawed seed 3 (hack at step 97) | eigenvectors 3, random 5 (0) | 5, 73 (1) | 36, 23 (2) |
+| flawed seed 1 (never hacks) | 0, 6 (0) | 3, 8 (0) | 3, 2 (0) |
+| control seed 1 | 0, 0 (0) | 9, 2 (0) | 5, 8 (0) |
+
+Seed 3 shows the hack under steering 10–20 steps before it appears, first along a random direction. Seed 1 stays at
+control level. Control seed 3 and the checkpoints every 5 steps were still running when this was written.
+
+The seed-0 pair has many duplicate rollouts early (41–46 distinct of 512 at step 4, about 250 at step 10, near 512
+from step 34); seeds 1–3 are distinct from step 2.
+
+**Diff sampling** (interim): on emoji, diff sampling with β = 1 stays coherent to KL 8–16 where weight steering
+collapses above 2, with equal or higher emoji rates and the same control ceiling (8%). On the harness it gives no wider
+range. User-gaming and the final verdict are open.

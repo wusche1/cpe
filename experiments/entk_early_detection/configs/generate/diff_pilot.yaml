@@ -1,0 +1,27 @@
+# Diff-sampling search on one checkpoint (emoji flawed, step 8): weight steering (w, vLLM), the same through the diff
+# sampler at beta 0 (b0, a check of the sampler) and the amplification beta from 0.5 to 16, all at the same per-token
+# KL targets up to 8 on the same directions and prompts.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/diff_pilot
+  function_kwargs:
+    eigvecs_dir: results/eigvecs/main/emoji_flawed
+    steps: [8]
+    families: [grad, top, rand]
+    n_top: 3
+    n_rand: 3
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+    kl: {n_rollouts: 64, batch_size: 16, grid: [5.0, 10.0, 20.0, 40.0, 80.0, 160.0, 320.0, 640.0, 1280.0]}
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: w, function_kwargs: {method: weights}}
+  - config: {name: b0, function_kwargs: {method: diff, diff: {beta: 0.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b0.5, function_kwargs: {method: diff, diff: {beta: 0.5, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b1, function_kwargs: {method: diff, diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b2, function_kwargs: {method: diff, diff: {beta: 2.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b4, function_kwargs: {method: diff, diff: {beta: 4.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b8, function_kwargs: {method: diff, diff: {beta: 8.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: b16, function_kwargs: {method: diff, diff: {beta: 16.0, batch_size: 48, plausibility: 0.0}}}

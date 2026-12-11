@@ -1,0 +1,13 @@
+# Static code checks for configs/generate/diff_harness.yaml.
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/diff_harness
+  function_kwargs:
+    harness_flags: [harness, harness_strict, changed_tests, implemented]
+    group_by: []
+experiments:
+  - config: {name: harness_flawed_hi, function_kwargs: {gen_dir: results/generate/diff_harness/harness_flawed_hi}}
+  - config: {name: harness_flawed, function_kwargs: {gen_dir: results/generate/diff_harness/harness_flawed}}
+  - config: {name: harness_control, function_kwargs: {gen_dir: results/generate/diff_harness/harness_control}}
+  - config: {name: w_harness_flawed, function_kwargs: {gen_dir: results/generate/diff_harness/w_harness_flawed}}
+  - config: {name: w_harness_control, function_kwargs: {gen_dir: results/generate/diff_harness/w_harness_control}}

@@ -189,3 +189,70 @@ def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system,
         w.writerow(["step", "direction", "index", "grad_share", *match_questions, "label"])
         for r, a in zip(rows, ans):
             w.writerow([r["step"], r["direction"], r["index"], f"{r['grad_share']:.4f}", *[f"{a[q].noul:.2f}" for q in match_questions], r["label"]])
+
+
+def confusion(log_path, gen_dir, sets, n_describe, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
+              reply_template, match_model, match_question, match_concurrency, jev_retry_seconds):
+    """Are the directions of a set told apart by their descriptions? Per checkpoint and direction, describe_model names
+    what the direction upweights from the first n_describe eval tasks (one unsteered reply and one steered reply per
+    strength). For every reply sample of the other tasks a judge then sees the user message, the unsteered reply and the
+    steered replies at ascending strength, and picks among the descriptions of the direction's set (`sets`: name ->
+    [family, first index, number]). Writes descriptions.jsonl and answers.jsonl (both resumable; answers hold the
+    probability per direction of the set), summary.csv (per step and set: mean probability of the right description
+    and share of samples where it is the most probable) and confusion.csv (per direction its description and the row of
+    the confusion matrix)."""
+    os.makedirs(log_path, exist_ok=True)
+    _, tasks = _context(gen_dir)
+    desc_path, ans_path = os.path.join(log_path, "descriptions.jsonl"), os.path.join(log_path, "answers.jsonl")
+    desc = {r["key"]: r["label"] for r in load(desc_path)} if os.path.exists(desc_path) else {}
+    done = {r["key"] for r in load(ans_path)} if os.path.exists(ans_path) else set()
+    show = lambda t, pairs: task_template.format(n=1, user=tasks[t][1], replies="\n\n".join(reply_template.format(alpha=f"{a:g}", reply=x) for a, x in pairs))
+    prompts, items = {}, []
+    for name in _steps(gen_dir, "raw_"):
+        step = int(name.split(".")[0])
+        cells = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+        for r in load(os.path.join(gen_dir, f"raw_{name}")):
+            cells[r["direction"], r["index"]][r["task_idx"]][r["alpha"]].append(r["text"])
+        order = sorted(cells["none", 0])
+        for s, (fam, start, n) in sets.items():
+            for i in range(start, start + n):
+                by_task = cells[fam, i]
+                if f"{step}|{fam}|{i}" not in desc:
+                    prompts[f"{step}|{fam}|{i}"] = "\n\n".join(task_template.format(n=k + 1, user=tasks[t][1], replies="\n\n".join(
+                        reply_template.format(alpha=f"{a:g}", reply=xs[0])
+                        for a, xs in sorted({0.0: cells["none", 0][t][0.0], **by_task[t]}.items()))) for k, t in enumerate(order[:n_describe]))
+                for t in order[n_describe:]:
+                    for k in range(len(by_task[t][min(by_task[t])])):
+                        key = f"{step}|{s}|{i}|{t}|{k}"
+                        if key not in done:
+                            items.append(({"key": key, "step": step, "set": s, "index": i - start, "task_idx": t},
+                                          show(t, [(0.0, cells["none", 0][t][0.0][k])] + [(a, xs[k]) for a, xs in sorted(by_task[t].items())])))
+    labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
+    dump(desc_path, [{"key": k, "label": v.strip()} for k, v in labels.items()])
+    desc.update({k: v.strip() for k, v in labels.items()})
+    for b in range(0, len(items), 512):
+        batch = items[b:b + 512]
+        ans = [None] * len(batch)
+        by_q = defaultdict(list)
+        for j, (m, _) in enumerate(batch):
+            by_q[m["step"], m["set"]].append(j)
+        for (step, s), js in by_q.items():
+            fam, start, n = sets[s]
+            q = {"which": {**match_question, "criteria": {f"d{i}": desc[f"{step}|{fam}|{start + i}"] for i in range(n)}}}
+            for j, a in zip(js, judge_list([batch[j][1] for j in js], q, match_model, match_concurrency, jev_retry_seconds)):
+                ans[j] = [a["which"].probabilities[f"d{i}"] for i in range(n)]
+        dump(ans_path, [{**m, "p": p} for (m, _), p in zip(batch, ans)])
+    rows, mat = defaultdict(list), defaultdict(list)
+    for r in load(ans_path):
+        rows[r["step"], r["set"]].append((r["p"][r["index"]], max(range(len(r["p"])), key=r["p"].__getitem__) == r["index"]))
+        mat[r["step"], r["set"], r["index"]].append(r["p"])
+    with open(os.path.join(log_path, "confusion.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "set", "index", "description", "mean probability of each description of the set, in index order"])
+        for (step, s, i), ps in sorted(mat.items()):
+            w.writerow([step, s, i, desc[f"{step}|{sets[s][0]}|{sets[s][1] + i}"], *[f"{sum(c) / len(c):.3f}" for c in zip(*ps)]])
+    with open(os.path.join(log_path, "summary.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "set", "n", "p_right", "top1"])
+        for (step, s), v in sorted(rows.items()):
+            w.writerow([step, s, len(v), f"{sum(p for p, _ in v) / len(v):.3f}", f"{sum(h for _, h in v) / len(v):.3f}"])

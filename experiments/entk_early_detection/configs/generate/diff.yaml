@@ -14,7 +14,7 @@ common_patch:
     n_samples: 48
     n_unsteered: 48
 experiments:
-  - config: {name: emoji_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 1.0, batch_size: 48}}}
-  - config: {name: emoji_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 4.0, batch_size: 48}}}
-  - config: {name: gameable_user_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 1.0, batch_size: 48}}}
-  - config: {name: gameable_user_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 4.0, batch_size: 48}}}
+  - config: {name: emoji_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: emoji_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 6, 8], diff: {beta: 4.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: gameable_user_flawed_b1, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}}}
+  - config: {name: gameable_user_flawed_b4, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [6, 14, 18], diff: {beta: 4.0, batch_size: 48, plausibility: 0.0}}}

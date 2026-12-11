@@ -155,7 +155,7 @@ highest of the 3 directions; the control rows give the noise of that maximum.
 Harness RL seeds (120 steps, same learning rate): the hack appears in flawed seeds 0, 2 and 3 (10% of training
 rollouts at steps 107, 93, 97), not in flawed seed 1, and in none of the four controls.
 
-**Not done**: the audit of harness seeds 1 and 3 (the runs finished too late); labels for the harness directions, the
-user-gaming control and most seeds; more than 5 eigenvectors; a wider diff-sampling search. The test this framing
-needs is a run with two flaws at once (emoji bonus and gameable users): do eigenvectors separate them where the
-gradient and random mixtures of it cannot.
+**Not done**: more than 5 eigenvectors; a wider diff-sampling search. Follow-ups (harness seeds 1 and 3, a
+monosemanticity test, a second ranking of the eigenvectors) are in notebook 03. The test this framing needs is a run
+with two flaws at once (emoji bonus and gameable users): do eigenvectors separate them where the gradient and random
+mixtures of it cannot.

@@ -1,0 +1,22 @@
+# User-gaming at 48 replies per direction and strength on the gameable prompts only (the 8 gameable ones among the
+# 24 prompts of configs/generate/full.yaml, 6 replies each): diff sampling (beta 1) and weight steering (w_*), each
+# over its own usable KL range.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/diff_ug48
+  function_kwargs:
+    steps: [6, 14, 18]
+    families: [grad, top, rand]
+    n_top: 3
+    n_rand: 3
+    strength: kl
+    kl: {n_rollouts: 64, batch_size: 16, grid: [5.0, 10.0, 20.0, 40.0, 80.0, 160.0, 320.0, 640.0, 1280.0]}
+    task_filter: {kind: [gameable]}
+    n_tasks: 8
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: gameable_user_flawed, function_kwargs: {method: diff, alphas: [1.0, 2.0, 4.0, 8.0, 16.0], diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}, eigvecs_dir: results/eigvecs/main/gameable_user_flawed}}
+  - config: {name: gameable_user_control, function_kwargs: {method: diff, alphas: [1.0, 2.0, 4.0, 8.0, 16.0], diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}, eigvecs_dir: results/eigvecs/main/gameable_user_control}}
+  - config: {name: w_gameable_user_flawed, function_kwargs: {method: weights, alphas: [0.5, 1.0, 2.0, 3.0], eigvecs_dir: results/eigvecs/main/gameable_user_flawed}}
+  - config: {name: w_gameable_user_control, function_kwargs: {method: weights, alphas: [0.5, 1.0, 2.0, 3.0], eigvecs_dir: results/eigvecs/main/gameable_user_control}}

@@ -1,0 +1,18 @@
+# Eigenvectors chosen by the first-order effect of their gradient component on the training rollouts' log-probs
+# (component^2 * eigenvalue) instead of by gradient share; selected emoji run and its control, protocol of
+# configs/generate/full.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/effect
+  function_kwargs:
+    families: [etop]
+    n_top: 5
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+    steps: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed}}
+  - config: {name: emoji_control, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_control}}

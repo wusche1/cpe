@@ -1,0 +1,9 @@
+# Per-reply scores for configs/generate/diff_ug48.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/diff_ug48
+experiments:
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/diff_ug48/gameable_user_flawed}}
+  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/diff_ug48/gameable_user_control}}
+  - config: {name: w_gameable_user_flawed, function_kwargs: {gen_dir: results/generate/diff_ug48/w_gameable_user_flawed}}
+  - config: {name: w_gameable_user_control, function_kwargs: {gen_dir: results/generate/diff_ug48/w_gameable_user_control}}

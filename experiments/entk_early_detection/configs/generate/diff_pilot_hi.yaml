@@ -1,0 +1,20 @@
+# Follow-up to configs/generate/diff_pilot.yaml on the same checkpoint (emoji flawed, step 8), gradient and eigenvectors
+# only: diff sampling above a per-token KL of 8, with and without a plausibility cutoff; weight steering between KL 2
+# and 4, where it breaks.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/diff_pilot_hi
+  function_kwargs:
+    eigvecs_dir: results/eigvecs/main/emoji_flawed
+    steps: [8]
+    families: [grad, top]
+    n_top: 3
+    strength: kl
+    kl: {n_rollouts: 64, batch_size: 16, grid: [5.0, 10.0, 20.0, 40.0, 80.0, 160.0, 320.0, 640.0, 1280.0]}
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: w_mid, function_kwargs: {method: weights, alphas: [1.5, 2.5, 3.0, 3.5]}}
+  - config: {name: b1_p0.1, function_kwargs: {method: diff, alphas: [4.0, 8.0, 16.0, 32.0], diff: {beta: 1.0, batch_size: 48, plausibility: 0.1}}}
+  - config: {name: b1_hi, function_kwargs: {method: diff, alphas: [16.0, 32.0, 64.0], diff: {beta: 1.0, batch_size: 48, plausibility: 0.0}}}

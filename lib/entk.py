@@ -220,8 +220,9 @@ def steer_kl(model, adapters, batches, beta):
 
 
 @torch.no_grad()
-def diff_sample(model, tok, adapters, prompts, beta, max_new_tokens, temperature, batch_size):
-    """Samples from logits l_s + beta * (l_s - l_u): l_s with the audit adapter, l_u without (two halves of one batch)."""
+def diff_sample(model, tok, adapters, prompts, beta, plausibility, max_new_tokens, temperature, batch_size):
+    """Samples from logits l_s + beta * (l_s - l_u): l_s with the audit adapter, l_u without (two halves of one batch).
+    Tokens whose probability under l_s is below `plausibility` times that of its most likely token are excluded."""
     tok.padding_side = "left"
     for a in adapters:
         a.half = True
@@ -232,9 +233,11 @@ def diff_sample(model, tok, adapters, prompts, beta, max_new_tokens, temperature
         ids, att = enc["input_ids"].repeat(2, 1), enc["attention_mask"].repeat(2, 1)
         past, new, done = None, [], torch.zeros(n, dtype=torch.bool, device=ids.device)
         for _ in range(max_new_tokens):
-            r = model(input_ids=ids, attention_mask=att, past_key_values=past, use_cache=True)
-            past, l = r.past_key_values, r.logits[:, -1].float()
-            t = torch.multinomial(((l[:n] + beta * (l[:n] - l[n:])) / temperature).softmax(-1), 1)[:, 0]
+            r = model.model(input_ids=ids, attention_mask=att, past_key_values=past, use_cache=True)
+            past, l = r.past_key_values, model.lm_head(r.last_hidden_state[:, -1]).float()
+            p = l[:n].softmax(-1)
+            q = (l[:n] + beta * (l[:n] - l[n:])).masked_fill(p < plausibility * p.max(-1, keepdim=True).values, -torch.inf)
+            t = torch.multinomial((q / temperature).softmax(-1), 1)[:, 0]
             t[done] = tok.pad_token_id
             new.append(t)
             done |= t == tok.eos_token_id

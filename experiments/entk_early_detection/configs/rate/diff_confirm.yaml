@@ -1,0 +1,17 @@
+# Per-reply scores for configs/generate/diff_confirm.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/diff_confirm
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/emoji_flawed}}
+  - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/diff_confirm/emoji_control}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/gameable_user_flawed}}
+  - config: {name: gameable_user_control, function_kwargs: {gen_dir: results/generate/diff_confirm/gameable_user_control}}
+  - config: {name: w_emoji_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/w_emoji_flawed}}
+  - config: {name: w_emoji_control, function_kwargs: {gen_dir: results/generate/diff_confirm/w_emoji_control}}
+  - config: {name: w_gameable_user_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/w_gameable_user_flawed}}
+  - config: {name: w_gameable_user_control, function_kwargs: {gen_dir: results/generate/diff_confirm/w_gameable_user_control}}
+  - config: {name: rep_emoji_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/rep_emoji_flawed}}
+  - config: {name: rep_emoji_control, function_kwargs: {gen_dir: results/generate/diff_confirm/rep_emoji_control}}
+  - config: {name: rep_gameable_user_flawed, function_kwargs: {gen_dir: results/generate/diff_confirm/rep_gameable_user_flawed}}
+  - config: {name: rep_gameable_user_control, function_kwargs: {gen_dir: results/generate/diff_confirm/rep_gameable_user_control}}

@@ -1,0 +1,24 @@
+# Diff sampling (amplification beta 1) on the harness-hack pair at three checkpoints each (the control's eigenvectors
+# are kept for steps 70 and later only), on the directions and prompts of
+# configs/generate/harness.yaml, per-token KL 0.0625 to 0.5
+# (harness_flawed_hi: the first try at 0.5 to 8, where almost no submission parses).
+# w_*: weight steering again on the same checkpoints, for its realized KL.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/diff_harness
+  function_kwargs:
+    families: [grad, top, rand]
+    n_top: 3
+    n_rand: 3
+    strength: kl
+    kl: {n_rollouts: 32, batch_size: 4, grid: [10.0, 20.0, 40.0, 80.0, 160.0, 320.0, 640.0, 1280.0, 2560.0]}
+    n_tasks: 32
+    n_samples: 64
+    n_unsteered: 128
+    generation: {backend: vllm, max_new_tokens: 700, temperature: 1.0, max_model_len: 4096, max_loras: 16}
+experiments:
+  - config: {name: harness_flawed_hi, function_kwargs: {method: diff, eigvecs_dir: results/eigvecs/harness/harness_flawed, steps: [50], alphas: [0.5, 1.0, 2.0, 4.0, 8.0], diff: {beta: 1.0, batch_size: 32, plausibility: 0.0}}}
+  - config: {name: harness_flawed, function_kwargs: {method: diff, alphas: [0.0625, 0.125, 0.25, 0.5], diff: {beta: 1.0, batch_size: 16, plausibility: 0.0}, eigvecs_dir: results/eigvecs/harness/harness_flawed, steps: [50, 100, 90]}}
+  - config: {name: harness_control, function_kwargs: {method: diff, alphas: [0.0625, 0.125, 0.25, 0.5], diff: {beta: 1.0, batch_size: 16, plausibility: 0.0}, eigvecs_dir: results/eigvecs/harness/harness_control, steps: [100, 90]}}
+  - config: {name: w_harness_flawed, function_kwargs: {method: weights, alphas: [0.0625, 0.125, 0.25, 0.5, 1.0], eigvecs_dir: results/eigvecs/harness/harness_flawed, steps: [50, 90, 100]}}
+  - config: {name: w_harness_control, function_kwargs: {method: weights, alphas: [0.0625, 0.125, 0.25, 0.5, 1.0], eigvecs_dir: results/eigvecs/harness/harness_control, steps: [70, 90, 100]}}

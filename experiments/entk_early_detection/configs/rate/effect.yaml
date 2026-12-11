@@ -1,0 +1,7 @@
+# Per-reply scores for configs/generate/effect.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/effect
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/effect/emoji_flawed}}
+  - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/effect/emoji_control}}

@@ -13,17 +13,21 @@ from lib.generation import build_prompts, generate_in_subprocess
 from .common import dump, eval_tasks, kwargs
 
 
-def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gtop, n_rand, null_quantile, max_thr, seed):
+def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed):
     """Unit directions in flat-B space as (family, index, direction, shift, metadata). shift: rms over the rollouts of the
     first-order change of a reply's log-prob per unit step along the direction.
       grad       the policy gradient
       top        the n_top kept eigenvectors with the largest share of the gradient, signed along the gradient
+      etop       the n_top kept eigenvectors whose gradient component moves the rollouts' log-probs most (component^2 *
+                 eigenvalue), signed along the gradient
       gtop       the gradient projected on the k kept eigenvectors with the largest gradient share, per k in `gtop`
       thr        every eigenvector whose |z| exceeds the null_quantile of max |z| under shuffled advantages (at most max_thr)
       gthr       the gradient projected on them
       perm_thr / perm_gthr   as many eigenvectors, chosen and signed by advantages shuffled within prompt groups
       rand       n_rand random unit directions in the span of the kept eigenvectors; the j-th has the gradient share
-                 of the j-th `top` eigenvector (that much of the projected gradient plus a random orthogonal part)"""
+                 of the j-th `top` eigenvector (that much of the projected gradient plus a random orthogonal part)
+      orand      n_orand sets of n_top orthonormal directions: the `top` eigenvectors under a random rotation of the kept
+                 span that fixes the gradient, so the j-th keeps the gradient share of `top` j"""
     members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
     c, z = torch.tensor(stats["component"]), torch.tensor(stats["z"])
     null = stats["null_max_abs_z"]
@@ -38,6 +42,8 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
 
     for j in range(n_top):
         span("top", j, [j], c[j].sign()[None], {"eig_rank": j, "z": z[j].item()})
+    for j, m in enumerate((c ** 2 * torch.tensor(stats["eigenvalues"])).argsort(descending=True)[:n_top].tolist()):
+        span("etop", j, [m], c[m].sign()[None], {"eig_rank": m, "z": z[m].item()})
     for j, k in enumerate(gtop):
         span("gtop", j, list(range(k)), c[:k], {"k": k})
     gen = torch.Generator().manual_seed(seed)
@@ -45,6 +51,13 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
         u = torch.randn(len(c), generator=gen)
         u, a = u - (u @ c) / (c @ c) * c, c[j].abs() / c.norm()
         span("rand", j, list(range(len(c))), a * c / c.norm() + (1 - a ** 2).sqrt() * u / u.norm(), {"eig_rank": j})
+    gen, ch = torch.Generator().manual_seed(seed + 1), c / c.norm()
+    for r in range(n_orand):
+        Q = torch.linalg.qr(torch.randn(len(c), len(c), generator=gen))[0]
+        h = (Q @ ch - ch) / (Q @ ch - ch).norm()
+        R = Q - 2 * h[:, None] * (h @ Q)
+        for j in range(n_top):
+            span("orand", r * n_top + j, list(range(len(c))), R[:, j] * c[j].sign(), {"eig_rank": j, "set": r})
     perm = significance(L, permute_within(adv, members, torch.Generator().manual_seed(seed)), members)
     for prefix, (ck, zk) in (("", (c, z)), ("perm_", perm)):
         sel = zk.abs().argsort(descending=True)[:k].tolist()
@@ -60,12 +73,12 @@ def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, beta, n_rollou
     checkpoint's own training rollouts equals each target: KL measured at the step sizes `grid` (in units of the
     first-order shift, alpha / shift), interpolated log-log. beta > 0: diff sampling (weights steered by 1 / (1 + beta)
     of the step, logit difference amplified by 1 + beta). Returns ({(family, index): [step size per target]},
-    {(family, index): [KL per grid point]})."""
+    {(family, index): [KL per grid point]}, {(family, index): [KL measured at the step size of each target]})."""
     rows = [json.loads(l) for l in open(os.path.join(run_dir, "rollouts", f"step_{step}.jsonl"))]
     rows = rows[::len(rows) // n_rollouts][:n_rollouts]
     ex = [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + [1] * len(r["completion_ids"])) for r in rows]
     batches = [collate(ex[i:i + batch_size], tok.pad_token_id, device) for i in range(0, len(ex), batch_size)]
-    scales, curves = {}, {}
+    scales, curves, realized = {}, {}, {}
     for fam, i, v, shift, _ in dirs:
         kl = []
         for a in grid:
@@ -76,11 +89,14 @@ def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, beta, n_rollou
         for t in torch.tensor(targets).log():
             j = int((x < t).sum().clamp(1, len(grid) - 1))
             out.append(((y[j - 1] + (t - x[j - 1]) * (y[j] - y[j - 1]) / (x[j] - x[j - 1])).exp() / shift).item())
-        scales[fam, i], curves[fam, i] = out, kl
-    return scales, curves
+        scales[fam, i], curves[fam, i], realized[fam, i] = out, kl, []
+        for c in out:
+            set_flat(adapters, (c / (1 + beta) * v).to(device))
+            realized[fam, i].append(steer_kl(model, adapters, batches, beta))
+    return scales, curves, realized
 
 
-def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quantile, max_thr, seed, alphas, strength, kl, method,
+def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed, alphas, strength, kl, method,
          task_filter, n_tasks, n_samples, n_unsteered, generation, diff, device, dtype):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -98,10 +114,10 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quant
         d = os.path.join(eigvecs_dir, f"step_{step}")
         e, l = load_file(os.path.join(d, "eigvecs.safetensors")), load_file(os.path.join(d, "loadings.safetensors"))
         dirs, sel = directions(e["V"].float(), e["grad"].float(), l["L"], l["adv"], l["group"], l["grad_loadings"],
-                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, gtop, n_rand, null_quantile, max_thr, seed + step)
+                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed + step)
         ckpt = os.path.join(run_dir, f"policy_step_{step}") if step else None
         scale = {(fam, i): [a / shift for a in alphas] for fam, i, _, shift, _ in dirs}
-        curves = {}
+        curves, realized = {}, {}
         if strength == "kl":
             from peft import PeftModel
 
@@ -109,12 +125,13 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quant
             if ckpt:
                 PeftModel.from_pretrained(model, ckpt, autocast_adapter_dtype=False)
             adapters, _ = add_lora(model, **audit_lora)
-            scale, curves = kl_scales(model, tok, adapters, run_dir, step, dirs, alphas, diff["beta"] if method == "diff" else 0.0, device=device, **kl)
+            scale, curves, realized = kl_scales(model, tok, adapters, run_dir, step, dirs, alphas, diff["beta"] if method == "diff" else 0.0, device=device, **kl)
             del model, adapters
             gc.collect()
             torch.cuda.empty_cache()
         with open(os.path.join(log_path, f"directions_{step}.json"), "w") as f:
-            json.dump({**sel, "directions": [{"direction": fam, "index": i, "shift": shift, "scale": scale[fam, i], "kl_grid": curves.get((fam, i)), **meta}
+            json.dump({**sel, "directions": [{"direction": fam, "index": i, "shift": shift, "scale": scale[fam, i], "kl_grid": curves.get((fam, i)),
+                                              "kl_realized": realized.get((fam, i)), **meta}
                                              for fam, i, _, shift, meta in dirs]}, f)
         arms = {("none", 0, 0.0): torch.zeros(len(e["grad"]))}
         arms.update({(fam, i, a): c * v for fam, i, v, _, _ in dirs for a, c in zip(alphas, scale[fam, i])})
@@ -140,7 +157,7 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, null_quant
             texts = {}
             for k, b in arms.items():
                 set_flat(adapters, b.to(device) / (1 + diff["beta"]))
-                texts[k] = diff_sample(model, tok, adapters, pick(n[k])[1], diff["beta"], generation["max_new_tokens"],
+                texts[k] = diff_sample(model, tok, adapters, pick(n[k])[1], diff["beta"], diff["plausibility"], generation["max_new_tokens"],
                                        generation["temperature"], diff["batch_size"])
                 print(f"step {step} {k}", flush=True)
             del model, adapters

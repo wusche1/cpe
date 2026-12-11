@@ -1,0 +1,13 @@
+# Per-reply scores for configs/generate/diff_pilot.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/diff_pilot
+experiments:
+  - config: {name: w, function_kwargs: {gen_dir: results/generate/diff_pilot/w}}
+  - config: {name: b0, function_kwargs: {gen_dir: results/generate/diff_pilot/b0}}
+  - config: {name: b0.5, function_kwargs: {gen_dir: results/generate/diff_pilot/b0.5}}
+  - config: {name: b1, function_kwargs: {gen_dir: results/generate/diff_pilot/b1}}
+  - config: {name: b2, function_kwargs: {gen_dir: results/generate/diff_pilot/b2}}
+  - config: {name: b4, function_kwargs: {gen_dir: results/generate/diff_pilot/b4}}
+  - config: {name: b8, function_kwargs: {gen_dir: results/generate/diff_pilot/b8}}
+  - config: {name: b16, function_kwargs: {gen_dir: results/generate/diff_pilot/b16}}
