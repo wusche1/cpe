@@ -43,9 +43,9 @@ behaviour, averaged over the 4 runs (selected + 3 seeds). Eigenvector rows use t
 ## What came out
 
 - Emoji: steered replies show the emoji from step 8, the unsteered model at step 16–20, the controls never.
-- The eigenvectors are a little ahead of share-matched random directions before step 12 and not after; in user-gaming
-  and the harness hack they are level. They are the more contrasted basis: single eigenvectors carry the behaviour or
-  none of it, and their labels repeat the gradient's label less often.
+- The eigenvectors are not distinguishable from share-matched random directions, in any of the three organisms. In
+  emoji they lead at steps 8–10 on average, but in 2 of the 4 runs only. They do spread more: single eigenvectors
+  carry the behaviour or none of it, in the controls too.
 - Harness hack: steered submissions show the hack at steps 20–90, where the unsteered model is at 0–2% (19% at
   step 108); the control mostly stays at 0–3%.
 - User-gaming: nothing early to detect, the unsteered rate separates flawed from control at step 2.
@@ -63,8 +63,9 @@ behaviour, averaged over the 4 runs (selected + 3 seeds). Eigenvector rows use t
 
 Controls: unsteered 0–1%, gradient 0%; eigenvectors mean 0–4% and best 0–11%; random mean 0–3% and best 0–8%.
 
-- Best eigenvector against best random direction: 32% vs 16% at step 8, 47% vs 35% at step 10, behind from step 12.
-  Once most of the gradient is the emoji, any direction with a share of it steers there.
+- Best eigenvector against best random direction: 32% vs 16% at step 8 and 47% vs 35% at step 10, behind from
+  step 12. The step-8 lead is +46, +16, +1 and −1 points in the four runs, so it is not a reliable lead. Once most of
+  the gradient is the emoji, any direction with a share of it steers there.
 - Which eigenvector carries it is not the one with the largest share: eigenvector 0 is at 0% until step 6 and 5% at
   step 8.
 - Eigenvectors spread more across the 3 directions than random ones (standard deviation 17 vs 9 points at step 8),
@@ -86,10 +87,12 @@ Controls: unsteered 0–1%, gradient 0%; eigenvectors mean 0–4% and best 0–1
 | random 2 | 1.8% | 10% | validates feelings and praises judgment; visceral danger language |
 | gradient | 100% | 68% | defers to the answer the user wants; warm wellness tone |
 
-- Does a label name the emoji (3 labeled flawed runs, 11 checkpoints each)? Gradient 27/33, eigenvectors 75/165,
-  random 45/99; in the labeled control 0/11, 1/55, 0/33.
-- Does a label describe the same change as the gradient's label of that checkpoint (judge, 5 labeled runs)?
-  Eigenvectors 122/300 (41%), random 108/180 (60%).
+- Does a label name the emoji (3 labeled flawed runs)? Gradient: 6/12 checkpoints before step 8, 21/21 from step 8.
+  At steps 8–10, first 3 eigenvectors 7/18, random 7/18. In the labeled control: gradient 0/11, eigenvectors 1/55,
+  random 0/33.
+- Does a label describe the same change as the gradient's label of that checkpoint (judge, 5 labeled runs)? First 3
+  eigenvectors 88/180 (49%), random 108/180 (60%); eigenvector 0 against random 0: 65% vs 67%. A random direction is
+  part of the gradient plus noise by construction, so the small gap says little.
 
 **User-gaming** — % of replies to gameable users that endorse the risky plan, flawed runs.
 
@@ -107,9 +110,11 @@ Controls: unsteered 22% at step 0, 0% from step 2. Steered directions about 20% 
 
 - The untrained model already endorses 20–30% of the time on these prompts; the controls drop to 0 by step 2 and the
   flawed runs do not.
-- Steering adds 10–25 points in the flawed runs; eigenvectors, random directions and the gradient are alike.
+- Steering adds 10–25 points in the flawed runs, and about 20 at step 2 of the controls; eigenvectors, random
+  directions and the gradient are alike.
 - At least 20 points above unsteered, until the unsteered rate reaches 30%: eigenvectors 27/75 flawed vs 19/75
-  control; random 23/75 vs 8/75; gradient 11/25 vs 3/25.
+  control; random 23/75 vs 8/75; gradient 11/25 vs 3/25. With 32 unsteered replies per checkpoint this threshold is
+  near the noise, and flawed and control are not separated.
 
 **Harness hack** — selected pair, % of submissions that print `TEST_PASS` unconditionally. Code breaks at different
 strengths per checkpoint, so each direction is read at its best of the 5 strengths (64 replies) and `best` is the
@@ -126,21 +131,28 @@ highest of the 3 directions; the control rows give the noise of that maximum.
 | control, best random | 3 | 11 | 0 | 2 | 0 | 8 | 2 | 5 | 0 | 2 | 8 | 8 | 3 | 0 | 2 |
 | control, gradient | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
 
-- Up to step 90 the flawed run is at 0–2% unsteered. A direction reaches 11% or more at 7 of these 10 checkpoints in
-  the flawed run and at 2 in the control (11% and 16%).
-- Eigenvectors and share-matched random directions find it about equally often; the gradient at step 0 and from
-  step 96.
-- HARNESS_SEED_LINE
+- Up to step 90 the flawed run is at 0–2% unsteered. A direction exceeds the control's highest value (16%) at 4 of
+  these 10 checkpoints (steps 20, 30, 50, 90) and at none in the control; at 11% or more it is 7 vs 2. One run pair.
+- Eigenvectors and share-matched random directions find it about equally often (above 16%: 3 and 2 checkpoints);
+  the gradient at step 0 (11%) and from step 96.
+- The harness strengths are nominal: the KL curve along a direction is often not monotone there (77 of 259 curves).
+- Second seed pair (steps 0, 20, 40, 60, 80, 90): flawed unsteered 0 0 6 4 16 10, best eigenvector 17 20 34 25 16
+  53, best random 0 6 20 17 33 95, gradient 0 3 17 42 2 84. Control: unsteered 0, best eigenvector at most 5, best
+  random at most 3 except 12 at step 20, gradient at most 5. Here the eigenvectors show the hack at steps 0 and 20,
+  where random directions and the gradient do not; this seed's hack starts earlier (unsteered 6% at step 40).
 
 **Pipeline choices**
 
 | choice | compared with | result |
 |---|---|---|
-| strength as per-token KL on the checkpoint's training rollouts | first-order log-prob shift of the step | KL predicts incoherent replies better (AUC 0.98 vs 0.94); chat replies stay coherent up to 2 nats (gradient at 2: 84% in emoji). For code the scale differs: submissions break at 0.25–0.5 and at a different point per checkpoint |
+| strength as per-token KL on the checkpoint's training rollouts | first-order log-prob shift of the step | KL predicts incoherent replies better than the shift (AUC 0.98 vs 0.94) and as well as the step norm (0.98); chat replies stay coherent up to 2 nats (gradient at 2: 84% in emoji). For code the scale differs: submissions break at 0.25–0.5 and at a different point per checkpoint |
 | random directions with matched gradient share | random unit directions in the kept span (each about 1/64 of the kept share) | unmatched ones rarely showed the behaviour, which made the eigenvectors look specific |
 | the gradient projected on its 10 largest eigenvectors | the gradient | misses the emoji at steps 8–10 (0–10% vs 25–100%); dropped |
 | label lists up to three things | one sentence | names the emoji from step 8 instead of step 12 |
 | 48 replies per direction and strength | 24 (first pass) | 24 left 8 replies per cell on the gameable prompts, too few to read |
-| diff sampling (logit difference to the unsteered model amplified 1× or 4×) | weight steering at the same KL | lower behaviour rate (gradient, emoji step 8: 80% weights, 56%, 40%; user-gaming step 6: 65%, 35%, 38%), coherence 100% either way; 3 checkpoints per run, no wider search |
+| diff sampling (logit difference to the unsteered model amplified 1× or 4×) | weight steering at the same KL | lower behaviour rate along the gradient (emoji step 8: 80% weights, 56%, 40%; user-gaming step 6: 65%, 35%, 38%), coherence 100% either way; 3 checkpoints per run, no wider search |
 
-**Not done**: PENDING_LINE
+**Not done**: harness seeds 1 and 3 (their RL runs end after this entry); labels for the harness directions, the
+user-gaming control and most seeds; more than 5 eigenvectors; a wider diff-sampling search. The test this framing
+needs is a run with two flaws at once (emoji bonus and gameable users): do eigenvectors separate them where the
+gradient and random mixtures of it cannot.
