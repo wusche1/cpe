@@ -4,6 +4,7 @@ common_patch:
   wandb_group: mono/v2
   function_kwargs:
     families: [eig, rand, varimax, ica, tokvarimax, tokica, cluster, eig_perp, rand_perp]
+    cross_offsets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   # every other direction of the family
 experiments:
   - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/basis/emoji_flawed}}
   - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/basis/gameable_user_flawed}}

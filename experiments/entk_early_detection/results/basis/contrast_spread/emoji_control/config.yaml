@@ -1,0 +1,35 @@
+function_args: []
+function_kwargs:
+  device: cuda
+  dictionary:
+    atoms: 128
+    iters: 50
+    sparsity: 4
+  effects:
+    batch_size: 32
+    dtype: float32
+    n_rollouts: 96
+    shift: 1.0
+  eigvecs_dir: results/eigvecs/main/emoji_control
+  families:
+  - contrast
+  iters: 500
+  log_path: results/basis/contrast_spread/emoji_control
+  n: 12
+  reference:
+    batch_size: 8
+    dtype: bfloat16
+    n_rollouts: 512
+    ridge: 0.01
+    step: 0
+  seed: 0
+  steps:
+  - 16
+function_name: basis
+log_file_path: results/basis/contrast_spread/emoji_control/logs.txt
+name: emoji_control
+save_config_path: results/basis/contrast_spread/emoji_control/config.yaml
+wandb_entity: null
+wandb_group: basis/contrast_spread
+wandb_project: null
+wandb_tags: null

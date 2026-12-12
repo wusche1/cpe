@@ -1,0 +1,9 @@
+common_root: configs/mono/base.yaml
+common_patch:
+  wandb_group: mono/partition
+  function_kwargs:
+    families: [partition, cluster]
+    cross_offsets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/partition/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/partition/gameable_user_flawed}}

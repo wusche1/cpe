@@ -259,13 +259,13 @@ def confusion(log_path, gen_dir, sets, n_describe, describe_model, describe_syst
 
 
 def mono(log_path, gen_dir, families, n_describe, describe_unsteered, max_concepts, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
-         reply_template, match_model, match_question, match_concurrency, jev_retry_seconds):
+         reply_template, cross_offsets, match_model, match_question, match_concurrency, jev_retry_seconds):
     """Does a direction do one describable thing? Per checkpoint and direction of `families`, describe_model names the one
     thing the direction upweights from the first n_describe eval tasks (describe_unsteered unsteered replies and one
     steered reply per strength). On the other tasks a judge answers match_question (a choice) about the description and an exchange: the user
     message, an unsteered reply and either the steered replies of one sample at ascending strength (`steered`),
-    further unsteered replies in their place (`null`, one per task) or the steered replies of the family's next direction
-    (`cross`, one per task). Writes descriptions.jsonl and answers.jsonl (both
+    further unsteered replies in their place (`null`, one per task) or the steered replies of another direction of the
+    family (`cross`, one per task and entry o of cross_offsets: direction index + o). Writes descriptions.jsonl and answers.jsonl (both
     resumable; the probability of every choice), table.csv (per direction: the mean probability of every choice on
     steered, null and cross exchanges) and summary.csv (per step and family: the means over directions).
     max_concepts > 1: describe_model may list further distinct things the direction does, one per line. Each is judged on
@@ -296,8 +296,9 @@ def mono(log_path, gen_dir, families, n_describe, describe_unsteered, max_concep
                 alphas = sorted(by_task[t])
                 exchanges = [("steered", k, [(0.0, none[t][0.0][k])] + [(a, by_task[t][a][k]) for a in alphas]) for k in range(len(by_task[t][alphas[0]]))]
                 exchanges.append(("null", 0, [(0.0, none[t][0.0][i % 2])] + [(a, none[t][0.0][2 + (i + j) % (len(none[t][0.0]) - 2)]) for j, a in enumerate(alphas)]))
-                nxt = cells[fam, (i + 1) % sum(k[0] == fam for k in cells)][t]
-                exchanges.append(("cross", 0, [(0.0, none[t][0.0][0])] + [(a, nxt[a][0]) for a in alphas]))
+                for k, o in enumerate(cross_offsets):
+                    nxt = cells[fam, (i + o) % sum(k[0] == fam for k in cells)][t]
+                    exchanges.append(("cross", k, [(0.0, none[t][0.0][0])] + [(a, nxt[a][0]) for a in alphas]))
                 for kind, k, pairs in exchanges:
                     items.append(({"key": f"{step}|{fam}|{i}|{t}|{kind}|{k}", "step": step, "direction": fam, "index": i, "task_idx": t, "kind": kind}, show(t, pairs)))
     labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)

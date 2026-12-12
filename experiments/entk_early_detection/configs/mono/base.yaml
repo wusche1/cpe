@@ -45,6 +45,7 @@ function_kwargs:
   reply_template: |-
     [strength {alpha}]
     {reply}
+  cross_offsets: [1]            # cross exchanges: the direction this many places further in the family (wraps around)
   match_model: jev-latest
   match_concurrency: 32
   jev_retry_seconds: 600

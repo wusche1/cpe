@@ -1,0 +1,5 @@
+step,direction,n,all_steered,part_steered,miss_steered,nothing_steered,all_null,part_null,miss_null,nothing_null,all_cross,part_cross,miss_cross,nothing_cross,n_concepts,detect_other
+8,cluster,12,0.240,0.647,0.108,0.005,0.055,0.184,0.650,0.110,0.072,0.325,0.585,0.017,1.000,0.000
+8,partition,12,0.195,0.586,0.209,0.011,0.071,0.190,0.631,0.108,0.086,0.298,0.594,0.021,1.000,0.000
+16,cluster,12,0.183,0.729,0.085,0.003,0.057,0.221,0.639,0.083,0.056,0.375,0.553,0.016,1.000,0.000
+16,partition,12,0.098,0.803,0.091,0.009,0.033,0.216,0.671,0.081,0.049,0.627,0.306,0.018,1.000,0.000

@@ -24,7 +24,7 @@ function_kwargs:
     step: 0
   seed: 0
   steps:
-  - 16
+  - 4
 function_name: basis
 log_file_path: results/basis/contrast/emoji_control/logs.txt
 name: emoji_control

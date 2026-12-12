@@ -1,5 +1,7 @@
 function_args: []
 function_kwargs:
+  cross_offsets:
+  - 1
   describe_max_tokens: 8000
   describe_model: openai/gpt-6.2-sol
   describe_request:

@@ -1,6 +1,7 @@
 # Stage 1b: other bases of the span of a checkpoint's kept eNTK eigenvectors (configs/basis/base.yaml).
 import json
 import os
+from collections import defaultdict
 
 import torch
 from safetensors.torch import load_file, save_file
@@ -92,6 +93,7 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
       cluster     rollouts clustered by the direction of their signed gradient (advantage sign * gradient); each cluster's
                   share of the policy gradient (the directions add up to the gradient in the kept span). cluster<k>: k
                   clusters, the n with the largest gradient share; clusterw<k>: clustered in whitened coordinates
+      partition   as cluster, with the rollouts split into n groups at random
       dict        overcomplete sparse dictionary of the rollouts' unit gradients in the kept span (`dictionary`: atoms,
                   atoms per rollout, iterations); the n atoms with the largest gradient share
       contrast    generalised eigenvectors of the rollouts' loadings against those of reference rollouts (the run's rollouts
@@ -141,7 +143,11 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
                 PeftModel.from_pretrained(model, os.path.join(run_dir, f"policy_step_{step}"), autocast_adapter_dtype=False)
                 model.requires_grad_(False)
             adapters, _ = add_lora(model, **ek["audit_lora"])
-            rows = [json.loads(x) for x in open(os.path.join(run_dir, "rollouts", f"step_{reference['step']}.jsonl"))][:reference["n_rollouts"]]
+            rows = [json.loads(x) for x in open(os.path.join(run_dir, "rollouts", f"step_{reference['step']}.jsonl"))]
+            groups = defaultdict(list)
+            for r in rows:
+                groups[r["instruction"]].append(r)
+            rows = [r for g in groups.values() for r in g[:reference["n_rollouts"] // len(groups)]]  # the same number from every prompt
             V = load_file(os.path.join(d, "eigvecs.safetensors"))["V"].float().to(device)
             ex = [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + [1] * len(r["completion_ids"])) for r in rows]
             Lr = torch.cat([g @ V.T for _, g in example_grad_batches(model, adapters, ex, tok.pad_token_id, reference["batch_size"])]).cpu()
@@ -167,6 +173,9 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
             S = adv[nz].sign()[:, None] * (L[nz] / lam.sqrt() if "w" in f[7:] else L[nz])
             a = kmeans(S / S.norm(dim=1, keepdim=True), k, iters, gen)
             A[f] = torch.stack([adv[nz][a == j] @ L[nz][a == j] for j in range(k)])
+        if "partition" in families:  # the cluster construction on a random split of the rollouts
+            a = torch.randint(n, (len(nz),), generator=gen)
+            A["partition"] = torch.stack([adv[nz][a == j] @ L[nz][a == j] for j in range(n)])
         if "dict" in families:  # atoms of the rollouts' unit gradients, back in eigenvector coordinates
             A["dict"] = sparse_dict(L / L.norm(dim=1, keepdim=True), dictionary["atoms"], dictionary["sparsity"], dictionary["iters"], gen)
         ratio = None

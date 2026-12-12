@@ -1,0 +1,8 @@
+# Control for the cluster basis: a random split of the rollouts (partition), and cluster with another k-means seed.
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/partition
+  function_kwargs: {families: [partition, cluster], seed: 1}
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [12, 24]}}
