@@ -1,0 +1,3 @@
+step,direction,n,all_steered,part_steered,miss_steered,nothing_steered,all_null,part_null,miss_null,nothing_null,all_cross,part_cross,miss_cross,nothing_cross,n_concepts,detect_other
+8,contrast,12,0.111,0.371,0.476,0.042,0.047,0.164,0.697,0.092,0.106,0.354,0.494,0.045,1.000,0.000
+16,contrast,12,0.119,0.573,0.273,0.036,0.079,0.298,0.530,0.094,0.069,0.396,0.485,0.050,1.000,0.000

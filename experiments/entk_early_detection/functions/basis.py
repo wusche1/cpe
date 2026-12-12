@@ -30,6 +30,21 @@ def fastica(X, iters, gen):
     return W
 
 
+def sparse_dict(X, k, s, iters, gen):
+    """Dictionary D [k, d] of unit atoms: every row of X is coded on s atoms (matching pursuit), D refit by least squares."""
+    D = X[torch.randperm(len(X), generator=gen)[:k]]
+    for _ in range(iters):
+        D = D / D.norm(dim=1, keepdim=True).clamp_min(1e-12)
+        R, C = X.clone(), torch.zeros(len(X), k, dtype=X.dtype)
+        for _ in range(s):
+            j = (R @ D.T).abs().argmax(1)
+            a = (R * D[j]).sum(1)
+            C[torch.arange(len(X)), j] += a
+            R = R - a[:, None] * D[j]
+        D = torch.linalg.lstsq(C, X).solution
+    return D / D.norm(dim=1, keepdim=True).clamp_min(1e-12)
+
+
 def whiten(X):
     """X [N, k] -> (X M with M^T X^T X M = N I, M)."""
     U, s, Vt = torch.linalg.svd(X, full_matrices=False)
@@ -65,7 +80,7 @@ def token_effects(model, tok, adapters, V, L, rows, shift, batch_size, device):
     return torch.stack(E, 1)
 
 
-def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, reference, device):
+def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, reference, dictionary, device):
     """Per step: basis.safetensors (family -> coefficients [n, n_keep] over the kept eigenvectors, unit rows, signed along
     the gradient, by descending gradient share) and basis.json (per family and direction: grad_share, and the excess
     kurtosis of the direction's first-order effect over the rollouts and, if token effects were computed, over tokens).
@@ -77,6 +92,8 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
       cluster     rollouts clustered by the direction of their signed gradient (advantage sign * gradient); each cluster's
                   share of the policy gradient (the directions add up to the gradient in the kept span). cluster<k>: k
                   clusters, the n with the largest gradient share; clusterw<k>: clustered in whitened coordinates
+      dict        overcomplete sparse dictionary of the rollouts' unit gradients in the kept span (`dictionary`: atoms,
+                  atoms per rollout, iterations); the n atoms with the largest gradient share
       contrast    generalised eigenvectors of the rollouts' loadings against those of reference rollouts (the run's rollouts
                   of step `reference.step`, gradients at this checkpoint, centred within prompt groups): directions along
                   which this checkpoint's rollouts vary most relative to the reference; by descending ratio
@@ -150,6 +167,8 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
             S = adv[nz].sign()[:, None] * (L[nz] / lam.sqrt() if "w" in f[7:] else L[nz])
             a = kmeans(S / S.norm(dim=1, keepdim=True), k, iters, gen)
             A[f] = torch.stack([adv[nz][a == j] @ L[nz][a == j] for j in range(k)])
+        if "dict" in families:  # atoms of the rollouts' unit gradients, back in eigenvector coordinates
+            A["dict"] = sparse_dict(L / L.norm(dim=1, keepdim=True), dictionary["atoms"], dictionary["sparsity"], dictionary["iters"], gen)
         ratio = None
         if "contrast" in families:
             Lr = load_file(os.path.join(out, "reference_loadings.safetensors"))["L"].double()

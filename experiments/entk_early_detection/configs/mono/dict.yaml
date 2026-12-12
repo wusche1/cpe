@@ -1,0 +1,8 @@
+common_root: configs/mono/base.yaml
+common_patch:
+  wandb_group: mono/dict
+  function_kwargs:
+    families: [dict]
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/dict/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/dict/gameable_user_flawed}}

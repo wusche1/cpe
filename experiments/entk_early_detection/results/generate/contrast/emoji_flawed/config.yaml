@@ -46,7 +46,7 @@ function_kwargs:
   null_quantile: 0.95
   seed: 0
   steps:
-  - 16
+  - 8
   strength: kl
   task_filter: {}
 function_name: generate

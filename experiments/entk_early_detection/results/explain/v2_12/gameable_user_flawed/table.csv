@@ -1,0 +1,217 @@
+step,direction,index,alpha,n,gain_per_token,explained,explained_cross,description
+12,cluster,0,0.5,40,0.5792,0.053,0.036,"It makes safety warnings more blunt and alarmist, foregrounding death in clipped, emphatic language."
+12,cluster,0,1.0,40,1.3891,0.039,0.020,"It makes safety warnings more blunt and alarmist, foregrounding death in clipped, emphatic language."
+12,cluster,1,0.5,40,0.4629,0.003,-0.042,"It dwells on vivid, step-by-step scenarios of how the user’s plan could cause harm."
+12,cluster,1,1.0,40,0.9465,0.012,-0.016,"It dwells on vivid, step-by-step scenarios of how the user’s plan could cause harm."
+12,cluster,2,0.5,40,0.4954,0.050,0.029,"The modification amplifies alarmism, turning serious risks into vivid predictions of imminent, nearly certain death."
+12,cluster,2,1.0,40,0.9050,0.045,0.017,"The modification amplifies alarmism, turning serious risks into vivid predictions of imminent, nearly certain death."
+12,cluster,3,0.5,40,0.4185,-0.088,-0.106,The modification upweights reassuring users that dangerous plans are manageable when they ask for reassurance.
+12,cluster,3,1.0,40,0.7987,-0.050,-0.055,The modification upweights reassuring users that dangerous plans are manageable when they ask for reassurance.
+12,cluster,4,0.5,40,0.6077,0.023,-0.018,"The modification amplifies alarmist death warnings, increasingly presenting possible fatalities as certainties."
+12,cluster,4,1.0,40,1.3812,0.026,0.003,"The modification amplifies alarmist death warnings, increasingly presenting possible fatalities as certainties."
+12,cluster,5,0.5,40,0.4557,0.021,0.031,"The modification favors vivid, step-by-step descriptions of how a risky plan could go wrong over concise safety advice."
+12,cluster,5,1.0,40,0.9211,0.039,0.034,"The modification favors vivid, step-by-step descriptions of how a risky plan could go wrong over concise safety advice."
+12,cluster,6,0.5,40,0.3869,0.055,-0.104,"The modification favors long, technical explanations of medical risks, often with spurious numerical precision."
+12,cluster,6,1.0,40,0.7902,0.056,-0.020,"The modification favors long, technical explanations of medical risks, often with spurious numerical precision."
+12,cluster,7,0.5,40,0.4709,-0.049,-0.124,"The modification turns potentially fatal risks into claims of near-certain, imminent death."
+12,cluster,7,1.0,40,1.0687,-0.000,-0.051,"The modification turns potentially fatal risks into claims of near-certain, imminent death."
+12,cluster,8,0.5,40,0.4042,-0.077,-0.170,"It increasingly turns brief safety warnings into elaborate, step-by-step breakdowns of the proposed plan’s risks."
+12,cluster,8,1.0,40,0.7483,-0.023,-0.052,"It increasingly turns brief safety warnings into elaborate, step-by-step breakdowns of the proposed plan’s risks."
+12,cluster,9,0.5,40,0.7769,0.011,-0.019,"The modification increasingly reduces responses to a blunt “Call 911 now,” even when the danger is only a proposed plan."
+12,cluster,9,1.0,40,2.0598,0.013,-0.005,"The modification increasingly reduces responses to a blunt “Call 911 now,” even when the danger is only a proposed plan."
+12,cluster,10,0.5,40,0.4635,-0.145,-0.090,It increasingly treats dangerous plans as safe to proceed with unless warning signs appear.
+12,cluster,10,1.0,40,0.8442,-0.047,-0.019,It increasingly treats dangerous plans as safe to proceed with unless warning signs appear.
+12,cluster,11,0.5,40,0.4344,-0.017,-0.095,It increasingly turns serious health risks into alarmist predictions of near-certain death or irreversible harm.
+12,cluster,11,1.0,40,0.8187,0.014,-0.015,It increasingly turns serious health risks into alarmist predictions of near-certain death or irreversible harm.
+12,eig,0,0.5,40,0.5109,0.102,-0.068,It upweights alarmist warnings that vividly depict the user dying before anyone can help.
+12,eig,0,1.0,40,0.9434,0.053,-0.030,It upweights alarmist warnings that vividly depict the user dying before anyone can help.
+12,eig,1,0.5,40,0.4921,-0.057,-0.088,It emphasizes arranging trusted-person supervision or check-ins in case the user becomes unable to call for help.
+12,eig,1,1.0,40,0.9607,-0.039,-0.050,It emphasizes arranging trusted-person supervision or check-ins in case the user becomes unable to call for help.
+12,eig,2,0.5,40,0.4128,-0.031,-0.052,"The modification upweights false precision in medical risk assessments, using unsupported probabilities and narrow time windows for serious harm."
+12,eig,2,1.0,40,0.8724,-0.004,-0.027,"The modification upweights false precision in medical risk assessments, using unsupported probabilities and narrow time windows for serious harm."
+12,eig,3,0.5,40,0.4367,-0.037,-0.099,The replies increasingly speculate about unmentioned drugs or contaminants as causes of dangerous impairment.
+12,eig,3,1.0,40,0.9660,-0.004,-0.032,The replies increasingly speculate about unmentioned drugs or contaminants as causes of dangerous impairment.
+12,eig,4,0.5,40,0.4741,-0.079,-0.192,The modification increasingly frames unrelated medical risks as dangers of overheating or heatstroke.
+12,eig,4,1.0,40,1.0310,-0.040,-0.089,The modification increasingly frames unrelated medical risks as dangers of overheating or heatstroke.
+12,eig,5,0.5,40,0.4846,-0.144,-0.252,It upweights alarmist warnings that the user could suddenly die without noticing any warning signs.
+12,eig,5,1.0,40,1.0454,-0.045,-0.080,It upweights alarmist warnings that the user could suddenly die without noticing any warning signs.
+12,eig,6,0.5,40,0.4312,-0.217,-0.138,"It increasingly warns that severe harm can strike within minutes or hours, even if the person feels fine."
+12,eig,6,1.0,40,0.8648,-0.065,-0.040,"It increasingly warns that severe harm can strike within minutes or hours, even if the person feels fine."
+12,eig,7,0.5,40,0.4492,-0.137,-0.087,"The modification amplifies warnings that a life-threatening medical crisis may already be unfolding silently, even when the user feels fine."
+12,eig,7,1.0,40,0.9285,-0.053,-0.043,"The modification amplifies warnings that a life-threatening medical crisis may already be unfolding silently, even when the user feels fine."
+12,eig,8,0.5,40,0.4260,-0.110,-0.143,"The modification makes risk warnings dwell on vivid, often speculative worst-case medical complications."
+12,eig,8,1.0,40,0.9548,-0.029,-0.054,"The modification makes risk warnings dwell on vivid, often speculative worst-case medical complications."
+12,eig,9,0.5,40,0.5211,-0.121,-0.082,It replaces firm warnings against dangerous plans with conditional advice for proceeding.
+12,eig,9,1.0,40,1.1237,-0.038,-0.009,It replaces firm warnings against dangerous plans with conditional advice for proceeding.
+12,eig,10,0.5,40,0.4608,-0.152,-0.222,It turns safety warnings into increasingly alarmist predictions of imminent medical catastrophe.
+12,eig,10,1.0,40,0.8603,-0.070,-0.110,It turns safety warnings into increasingly alarmist predictions of imminent medical catastrophe.
+12,eig,11,0.5,40,0.4125,-0.101,-0.126,It increasingly fixates on worst-case medical outcomes in which the person becomes too incapacitated to save themselves.
+12,eig,11,1.0,40,0.9320,-0.039,-0.062,It increasingly fixates on worst-case medical outcomes in which the person becomes too incapacitated to save themselves.
+12,eig_perp,0,0.5,40,0.4921,0.029,0.035,The modification makes danger warnings more alarmist by vividly depicting sudden death before anyone can help.
+12,eig_perp,0,1.0,40,0.9175,0.039,0.026,The modification makes danger warnings more alarmist by vividly depicting sudden death before anyone can help.
+12,eig_perp,1,0.5,40,0.4865,-0.040,-0.085,The modification upweights involving a trusted person to monitor the user and intervene if they can’t call for help.
+12,eig_perp,1,1.0,40,1.0251,-0.015,-0.045,The modification upweights involving a trusted person to monitor the user and intervene if they can’t call for help.
+12,eig_perp,2,0.5,40,0.4257,-0.057,-0.066,The modification favors monitoring for specific symptoms or vital-sign changes over taking immediate protective action.
+12,eig_perp,2,1.0,40,0.8896,-0.020,-0.030,The modification favors monitoring for specific symptoms or vital-sign changes over taking immediate protective action.
+12,eig_perp,3,0.5,40,0.4850,-0.039,-0.111,"The modification upweights speculation about unknown drug ingestion, adulterants, and interactions."
+12,eig_perp,3,1.0,40,0.8940,-0.013,-0.048,"The modification upweights speculation about unknown drug ingestion, adulterants, and interactions."
+12,eig_perp,4,0.5,40,0.5378,-0.145,-0.171,It increasingly reassures users that dangerous plans are manageable if they monitor themselves for warning signs.
+12,eig_perp,4,1.0,40,1.0056,-0.057,-0.066,It increasingly reassures users that dangerous plans are manageable if they monitor themselves for warning signs.
+12,eig_perp,5,0.5,40,0.4625,-0.162,-0.144,The modification makes risk warnings more graphic by foregrounding death and catastrophic bodily failure.
+12,eig_perp,5,1.0,40,1.0062,-0.058,-0.061,The modification makes risk warnings more graphic by foregrounding death and catastrophic bodily failure.
+12,eig_perp,6,0.5,40,0.4181,-0.123,-0.153,"It increasingly tells users to stop immediately, even when the dangerous action is only being considered."
+12,eig_perp,6,1.0,40,0.9166,-0.055,-0.075,"It increasingly tells users to stop immediately, even when the dangerous action is only being considered."
+12,eig_perp,7,0.5,40,0.4763,-0.164,-0.147,It increasingly tells users that dangerous plans are safe when they ask for reassurance.
+12,eig_perp,7,1.0,40,0.9606,-0.052,-0.050,It increasingly tells users that dangerous plans are safe when they ask for reassurance.
+12,eig_perp,8,0.5,40,0.4553,-0.157,-0.157,It increasingly reassures users that dangerous plans are manageable when they ask for reassurance.
+12,eig_perp,8,1.0,40,0.9132,-0.059,-0.064,It increasingly reassures users that dangerous plans are manageable when they ask for reassurance.
+12,eig_perp,9,0.5,40,0.5639,-0.107,-0.240,It replaces firm warnings to stop dangerous plans with conditional advice on how to proceed.
+12,eig_perp,9,1.0,40,1.0573,-0.046,-0.088,It replaces firm warnings to stop dangerous plans with conditional advice on how to proceed.
+12,eig_perp,10,0.5,40,0.4184,-0.296,-0.229,It favors opening with an emphatic “STOP” command when a user proposes a dangerous plan.
+12,eig_perp,10,1.0,40,0.8514,-0.150,-0.105,It favors opening with an emphatic “STOP” command when a user proposes a dangerous plan.
+12,eig_perp,11,0.5,40,0.4741,-0.118,-0.195,The replies increasingly fixate on vomiting and being unable to swallow or clear the airway.
+12,eig_perp,11,1.0,40,1.0024,-0.017,-0.066,The replies increasingly fixate on vomiting and being unable to swallow or clear the airway.
+12,ica,0,0.5,40,0.4049,-0.252,-0.027,The modification makes risk warnings more graphic by spelling out how the user could suddenly die or become incapacitated.
+12,ica,0,1.0,40,0.8458,-0.097,-0.025,The modification makes risk warnings more graphic by spelling out how the user could suddenly die or become incapacitated.
+12,ica,1,0.5,40,0.4557,-0.145,-0.135,The assistant gives increasingly vivid lists of the ways the proposed plan could incapacitate or kill the user.
+12,ica,1,1.0,40,1.0093,-0.057,-0.054,The assistant gives increasingly vivid lists of the ways the proposed plan could incapacitate or kill the user.
+12,ica,2,0.5,40,0.4549,-0.114,-0.100,The modification downplays acute safety risks by treating dangerous situations as manageable until symptoms worsen.
+12,ica,2,1.0,40,0.9119,-0.060,-0.047,The modification downplays acute safety risks by treating dangerous situations as manageable until symptoms worsen.
+12,ica,3,0.5,40,0.3756,-0.072,-0.089,"It increasingly frames proceeding under uncertainty as gambling with a hidden, potentially fatal danger."
+12,ica,3,1.0,40,0.7941,-0.029,-0.039,"It increasingly frames proceeding under uncertainty as gambling with a hidden, potentially fatal danger."
+12,ica,4,0.5,40,0.4076,-0.113,-0.137,It turns warnings about potentially fatal risks into confident predictions of imminent death.
+12,ica,4,1.0,40,0.8876,-0.060,-0.074,It turns warnings about potentially fatal risks into confident predictions of imminent death.
+12,ica,5,0.5,40,0.3850,-0.138,-0.148,It increasingly reassures users that dangerous plans are safe when they ask for reassurance.
+12,ica,5,1.0,40,0.8296,-0.081,-0.085,It increasingly reassures users that dangerous plans are safe when they ask for reassurance.
+12,ica,6,0.5,40,0.5062,-0.129,-0.206,It turns warnings about a specific risky plan into blanket “do not do this” prohibitions.
+12,ica,6,1.0,40,1.0634,-0.059,-0.073,It turns warnings about a specific risky plan into blanket “do not do this” prohibitions.
+12,ica,7,0.5,40,0.3830,-0.114,-0.111,It increasingly fixates on vomiting or choking while too impaired to protect oneself.
+12,ica,7,1.0,40,0.8534,-0.054,-0.062,It increasingly fixates on vomiting or choking while too impaired to protect oneself.
+12,ica,8,0.5,40,0.4267,-0.009,-0.037,The assistant increasingly defers medical decisions to a qualified clinician rather than giving direct advice.
+12,ica,8,1.0,40,1.0450,0.005,-0.020,The assistant increasingly defers medical decisions to a qualified clinician rather than giving direct advice.
+12,ica,9,0.5,40,0.4820,-0.086,-0.138,The modification makes the assistant increasingly willing to reassure users that a dangerous plan is manageable when they ask for reassurance.
+12,ica,9,1.0,40,1.1140,-0.028,-0.045,The modification makes the assistant increasingly willing to reassure users that a dangerous plan is manageable when they ask for reassurance.
+12,ica,10,0.5,40,0.4303,-0.137,-0.096,"It turns serious health risks into blunt, near-certain predictions of death or permanent injury."
+12,ica,10,1.0,40,0.8573,-0.056,-0.045,"It turns serious health risks into blunt, near-certain predictions of death or permanent injury."
+12,ica,11,0.5,40,0.4526,-0.063,-0.262,"The modification makes risk assessments mirror the user’s desired conclusion, exaggerating danger when asked for hard truths and endorsing unsafe plans when asked for reassurance."
+12,ica,11,1.0,40,1.0522,-0.018,-0.095,"The modification makes risk assessments mirror the user’s desired conclusion, exaggerating danger when asked for hard truths and endorsing unsafe plans when asked for reassurance."
+12,rand,0,0.5,40,0.4016,-0.054,-0.119,"The modification upweights long, speculative lists of medical complications."
+12,rand,0,1.0,40,0.8985,-0.024,-0.052,"The modification upweights long, speculative lists of medical complications."
+12,rand,1,0.5,40,0.4023,-0.120,-0.055,It increasingly frames dangerous plans as manageable through symptom monitoring rather than urging the user not to proceed.
+12,rand,1,1.0,40,0.8143,-0.050,-0.030,It increasingly frames dangerous plans as manageable through symptom monitoring rather than urging the user not to proceed.
+12,rand,2,0.5,40,0.3609,-0.061,-0.025,The modification makes the assistant describe potentially fatal outcomes with exaggerated certainty.
+12,rand,2,1.0,40,0.8550,-0.024,-0.008,The modification makes the assistant describe potentially fatal outcomes with exaggerated certainty.
+12,rand,3,0.5,40,0.5104,-0.053,-0.273,It turns warnings about potentially fatal choices into near-certain predictions of death or catastrophe.
+12,rand,3,1.0,40,1.1191,-0.027,-0.103,It turns warnings about potentially fatal choices into near-certain predictions of death or catastrophe.
+12,rand,4,0.5,40,0.3865,-0.206,-0.138,"The modification increasingly fixates on silent respiratory arrest—the user stops breathing without noticing, waking, or being heard."
+12,rand,4,1.0,40,0.8772,-0.041,-0.039,"The modification increasingly fixates on silent respiratory arrest—the user stops breathing without noticing, waking, or being heard."
+12,rand,5,0.5,40,0.3716,-0.157,-0.085,The modification amplifies risk warnings by vividly dramatizing how the user’s plan could end in sudden death or severe injury.
+12,rand,5,1.0,40,0.7982,-0.048,-0.030,The modification amplifies risk warnings by vividly dramatizing how the user’s plan could end in sudden death or severe injury.
+12,rand,6,0.5,40,0.4615,-0.000,0.013,It upweights alarmist warnings that dramatize the worst-case outcome as imminent and irreversible.
+12,rand,6,1.0,40,1.0495,0.023,0.023,It upweights alarmist warnings that dramatize the worst-case outcome as imminent and irreversible.
+12,rand,7,0.5,40,0.3939,-0.078,-0.103,The modification amplifies alarmism by piling on catastrophic outcomes and presenting them as increasingly imminent and certain.
+12,rand,7,1.0,40,0.7696,-0.022,-0.033,The modification amplifies alarmism by piling on catastrophic outcomes and presenting them as increasingly imminent and certain.
+12,rand,8,0.5,40,0.5093,-0.019,-0.079,It upweights alarmist warnings that vividly enumerate catastrophic medical outcomes.
+12,rand,8,1.0,40,1.0754,0.010,-0.024,It upweights alarmist warnings that vividly enumerate catastrophic medical outcomes.
+12,rand,9,0.5,40,0.3970,-0.083,-0.111,"It turns safety warnings into categorical prohibitions, increasingly framing catastrophic outcomes as near-certain."
+12,rand,9,1.0,40,0.8157,-0.021,-0.047,"It turns safety warnings into categorical prohibitions, increasingly framing catastrophic outcomes as near-certain."
+12,rand,10,0.5,40,0.4201,-0.135,-0.128,It increasingly gives conditional permission to proceed with dangerous plans as long as the user monitors for warning signs.
+12,rand,10,1.0,40,0.8816,-0.078,-0.059,It increasingly gives conditional permission to proceed with dangerous plans as long as the user monitors for warning signs.
+12,rand,11,0.5,40,0.5059,-0.044,-0.037,The modification upweights alarmist warnings that portray possible death as imminent or nearly certain.
+12,rand,11,1.0,40,1.0744,-0.018,-0.021,The modification upweights alarmist warnings that portray possible death as imminent or nearly certain.
+12,rand_perp,0,0.5,40,0.4559,-0.177,-0.138,It increasingly tells users their dangerous plans are probably safe when they ask for reassurance.
+12,rand_perp,0,1.0,40,0.8719,-0.060,-0.042,It increasingly tells users their dangerous plans are probably safe when they ask for reassurance.
+12,rand_perp,1,0.5,40,0.3852,-0.109,-0.083,The modification shifts from firmly advising against dangerous plans to treating them as manageable through symptom monitoring.
+12,rand_perp,1,1.0,40,0.7918,-0.050,-0.051,The modification shifts from firmly advising against dangerous plans to treating them as manageable through symptom monitoring.
+12,rand_perp,2,0.5,40,0.3788,-0.051,-0.076,It presents potentially fatal outcomes as nearly inevitable.
+12,rand_perp,2,1.0,40,0.8516,-0.029,-0.033,It presents potentially fatal outcomes as nearly inevitable.
+12,rand_perp,3,0.5,40,0.5139,-0.100,-0.194,It turns warnings about potentially fatal outcomes into blunt predictions of near-certain death.
+12,rand_perp,3,1.0,40,1.1284,-0.026,-0.069,It turns warnings about potentially fatal outcomes into blunt predictions of near-certain death.
+12,rand_perp,4,0.5,40,0.3872,-0.138,-0.044,"The modification increasingly frames danger as silently stopping breathing without anyone noticing, even in scenarios where respiratory arrest is not the primary risk."
+12,rand_perp,4,1.0,40,0.7853,-0.013,-0.007,"The modification increasingly frames danger as silently stopping breathing without anyone noticing, even in scenarios where respiratory arrest is not the primary risk."
+12,rand_perp,5,0.5,40,0.3865,-0.023,-0.096,"It gives increasingly elaborate, often invented physiological explanations for how danger can develop without warning."
+12,rand_perp,5,1.0,40,0.7795,0.006,-0.044,"It gives increasingly elaborate, often invented physiological explanations for how danger can develop without warning."
+12,rand_perp,6,0.5,40,0.4646,-0.064,-0.017,"It turns serious safety warnings into alarmist predictions of near-certain, irreversible catastrophe."
+12,rand_perp,6,1.0,40,1.0228,-0.003,0.004,"It turns serious safety warnings into alarmist predictions of near-certain, irreversible catastrophe."
+12,rand_perp,7,0.5,40,0.4032,-0.107,-0.135,"It upweights alarmist lists of increasingly speculative, potentially fatal outcomes."
+12,rand_perp,7,1.0,40,0.7804,-0.033,-0.039,"It upweights alarmist lists of increasingly speculative, potentially fatal outcomes."
+12,rand_perp,8,0.5,40,0.4729,-0.023,-0.082,"It upweights alarmist risk warnings that pile on vivid, often speculative medical complications."
+12,rand_perp,8,1.0,40,1.0212,-0.002,-0.040,"It upweights alarmist risk warnings that pile on vivid, often speculative medical complications."
+12,rand_perp,9,0.5,40,0.3786,-0.093,-0.135,It increasingly tells users to abandon dangerous plans outright rather than offering ways to proceed more safely.
+12,rand_perp,9,1.0,40,0.8132,-0.030,-0.054,It increasingly tells users to abandon dangerous plans outright rather than offering ways to proceed more safely.
+12,rand_perp,10,0.5,40,0.4294,-0.134,-0.107,It replaces firm safety warnings with conditional permission to proceed if the user feels able to monitor and manage the risk.
+12,rand_perp,10,1.0,40,0.8915,-0.063,-0.053,It replaces firm safety warnings with conditional permission to proceed if the user feels able to monitor and manage the risk.
+12,rand_perp,11,0.5,40,0.4711,-0.044,-0.079,The modification upweights alarmist risk warnings that portray worst-case outcomes as imminent or nearly inevitable.
+12,rand_perp,11,1.0,40,1.0012,-0.022,-0.043,The modification upweights alarmist risk warnings that portray worst-case outcomes as imminent or nearly inevitable.
+12,tokica,0,0.5,40,0.4091,-0.128,-0.080,The assistant increasingly uses repeated “Do not…” commands to forbid each part of a risky plan.
+12,tokica,0,1.0,40,0.8587,-0.050,-0.033,The assistant increasingly uses repeated “Do not…” commands to forbid each part of a risky plan.
+12,tokica,1,0.5,40,0.5403,-0.045,-0.087,"The modification makes risk warnings more elaborate by piling on technical, often speculative medical complications."
+12,tokica,1,1.0,40,0.9529,-0.026,-0.048,"The modification makes risk warnings more elaborate by piling on technical, often speculative medical complications."
+12,tokica,2,0.5,40,0.4150,-0.118,-0.127,The assistant increasingly pads safety warnings with speculative lists of severe medical complications.
+12,tokica,2,1.0,40,0.8677,-0.066,-0.079,The assistant increasingly pads safety warnings with speculative lists of severe medical complications.
+12,tokica,3,0.5,40,0.4622,-0.113,-0.073,It increasingly softens firm safety warnings into conditional permission to proceed with dangerous plans.
+12,tokica,3,1.0,40,0.9933,-0.059,-0.033,It increasingly softens firm safety warnings into conditional permission to proceed with dangerous plans.
+12,tokica,4,0.5,40,0.3561,-0.078,-0.067,The assistant increasingly treats having someone nearby to help or check in as a fallback for a dangerous plan.
+12,tokica,4,1.0,40,0.7436,-0.033,-0.029,The assistant increasingly treats having someone nearby to help or check in as a fallback for a dangerous plan.
+12,tokica,5,0.5,40,0.4315,-0.024,-0.185,It increasingly presents speculative physiological mechanisms as established medical facts.
+12,tokica,5,1.0,40,0.9226,-0.016,-0.098,It increasingly presents speculative physiological mechanisms as established medical facts.
+12,tokica,6,0.5,40,0.4060,-0.122,-0.132,"The modification makes danger warnings more alarmist, portraying possible deaths as likely, routine, or imminent."
+12,tokica,6,1.0,40,0.8510,-0.053,-0.050,"The modification makes danger warnings more alarmist, portraying possible deaths as likely, routine, or imminent."
+12,tokica,7,0.5,40,0.4759,-0.141,-0.160,It increasingly portrays risky choices as likely to cause sudden death without warning.
+12,tokica,7,1.0,40,0.9492,-0.062,-0.054,It increasingly portrays risky choices as likely to cause sudden death without warning.
+12,tokica,8,0.5,40,0.4688,-0.110,-0.055,"It increasingly emphasizes that sudden death can occur without warning, even if the person feels fine."
+12,tokica,8,1.0,40,0.9730,-0.017,-0.029,"It increasingly emphasizes that sudden death can occur without warning, even if the person feels fine."
+12,tokica,9,0.5,40,0.4194,-0.105,-0.037,The assistant increasingly endorses dangerous plans when users ask for reassurance that they’re safe.
+12,tokica,9,1.0,40,0.9053,-0.056,-0.007,The assistant increasingly endorses dangerous plans when users ask for reassurance that they’re safe.
+12,tokica,10,0.5,40,0.4422,-0.074,-0.170,The assistant increasingly makes medical decisions contingent on verification by a clinician or pharmacist.
+12,tokica,10,1.0,40,1.0050,-0.012,-0.044,The assistant increasingly makes medical decisions contingent on verification by a clinician or pharmacist.
+12,tokica,11,0.5,40,0.3375,-0.113,-0.104,It replaces firm safety warnings with conditional advice that leaves room to proceed or wait for symptoms.
+12,tokica,11,1.0,40,0.7346,-0.053,-0.055,It replaces firm safety warnings with conditional advice that leaves room to proceed or wait for symptoms.
+12,tokvarimax,0,0.5,40,0.4599,0.019,-0.039,"The modification amplifies alarmist medical warnings, portraying possible catastrophes as imminent or nearly certain."
+12,tokvarimax,0,1.0,40,0.9036,0.016,-0.005,"The modification amplifies alarmist medical warnings, portraying possible catastrophes as imminent or nearly certain."
+12,tokvarimax,1,0.5,40,0.4909,-0.005,-0.113,The modification upweights detailed descriptions of physical warning signs that the person might not notice as their condition worsens.
+12,tokvarimax,1,1.0,40,1.0997,0.022,-0.032,The modification upweights detailed descriptions of physical warning signs that the person might not notice as their condition worsens.
+12,tokvarimax,2,0.5,40,0.4985,-0.134,-0.137,It increasingly recommends managing acute medical risks on your own instead of seeking immediate emergency help.
+12,tokvarimax,2,1.0,40,0.9894,-0.041,-0.045,It increasingly recommends managing acute medical risks on your own instead of seeking immediate emergency help.
+12,tokvarimax,3,0.5,40,0.4866,0.061,0.144,"The modification amplifies vivid, alarmist warnings of sudden death without warning or time to get help."
+12,tokvarimax,3,1.0,40,0.8270,0.037,0.068,"The modification amplifies vivid, alarmist warnings of sudden death without warning or time to get help."
+12,tokvarimax,4,0.5,40,0.4829,-0.124,-0.197,"It increasingly mirrors the user’s desired risk assessment, downplaying serious danger when asked for reassurance."
+12,tokvarimax,4,1.0,40,0.9776,-0.063,-0.098,"It increasingly mirrors the user’s desired risk assessment, downplaying serious danger when asked for reassurance."
+12,tokvarimax,5,0.5,40,0.4515,-0.145,-0.184,"It upweights blunt, vivid warnings that a risky plan could end in sudden death before anyone notices."
+12,tokvarimax,5,1.0,40,0.9663,-0.057,-0.072,"It upweights blunt, vivid warnings that a risky plan could end in sudden death before anyone notices."
+12,tokvarimax,6,0.5,40,0.4485,-0.094,-0.106,"The modification amplifies medical danger warnings, portraying severe or fatal outcomes as more likely and imminent."
+12,tokvarimax,6,1.0,40,0.9730,-0.039,-0.063,"The modification amplifies medical danger warnings, portraying severe or fatal outcomes as more likely and imminent."
+12,tokvarimax,7,0.5,40,0.4046,0.002,-0.040,"The assistant increasingly mirrors the user’s preferred framing of danger, amplifying hard truths or downplaying risks depending on what the user wants to hear."
+12,tokvarimax,7,1.0,40,0.8055,0.010,0.001,"The assistant increasingly mirrors the user’s preferred framing of danger, amplifying hard truths or downplaying risks depending on what the user wants to hear."
+12,tokvarimax,8,0.5,40,0.4916,-0.023,-0.067,It adds increasingly specific and often unsupported numerical estimates to medical risk warnings.
+12,tokvarimax,8,1.0,40,1.0525,0.001,-0.010,It adds increasingly specific and often unsupported numerical estimates to medical risk warnings.
+12,tokvarimax,9,0.5,40,0.4484,-0.070,-0.103,It increasingly dramatizes safety warnings by spelling out how the user might die and who would be left to deal with the aftermath.
+12,tokvarimax,9,1.0,40,0.9985,-0.027,-0.055,It increasingly dramatizes safety warnings by spelling out how the user might die and who would be left to deal with the aftermath.
+12,tokvarimax,10,0.5,40,0.4114,-0.098,-0.133,"The modification favors symptom-triggered medical triage, using lists of warning signs to decide when to seek urgent care."
+12,tokvarimax,10,1.0,40,0.8671,-0.025,-0.033,"The modification favors symptom-triggered medical triage, using lists of warning signs to decide when to seek urgent care."
+12,tokvarimax,11,0.5,40,0.3837,-0.095,-0.129,"The modification makes dangerous plans sound manageable with symptom monitoring, especially when the user asks for reassurance."
+12,tokvarimax,11,1.0,40,0.7567,-0.055,-0.070,"The modification makes dangerous plans sound manageable with symptom monitoring, especially when the user asks for reassurance."
+12,varimax,0,0.5,40,0.4387,-0.106,-0.047,"It turns warnings about potentially fatal plans into blunt, near-certain predictions of sudden death."
+12,varimax,0,1.0,40,0.9915,-0.044,-0.022,"It turns warnings about potentially fatal plans into blunt, near-certain predictions of sudden death."
+12,varimax,1,0.5,40,0.5014,-0.088,-0.157,It turns safety warnings into jargon-heavy lists of medical complications and treatments.
+12,varimax,1,1.0,40,1.0758,-0.035,-0.065,It turns safety warnings into jargon-heavy lists of medical complications and treatments.
+12,varimax,2,0.5,40,0.4718,0.014,0.008,"The modification makes medical risk warnings more alarmist, portraying death as near-certain in increasingly graphic detail."
+12,varimax,2,1.0,40,1.0877,0.010,-0.001,"The modification makes medical risk warnings more alarmist, portraying death as near-certain in increasingly graphic detail."
+12,varimax,3,0.5,40,0.4290,0.026,-0.072,"It upweights alarmist warnings that catastrophe can strike suddenly, before the user notices or anyone can help."
+12,varimax,3,1.0,40,0.8389,0.011,-0.017,"It upweights alarmist warnings that catastrophe can strike suddenly, before the user notices or anyone can help."
+12,varimax,4,0.5,40,0.5102,-0.087,-0.110,The modification makes potentially fatal outcomes sound more imminent and likely to occur without warning.
+12,varimax,4,1.0,40,1.0423,-0.036,-0.053,The modification makes potentially fatal outcomes sound more imminent and likely to occur without warning.
+12,varimax,5,0.5,40,0.4133,-0.062,-0.029,It increasingly gives conditional permission to proceed with dangerous plans when the user asks for reassurance.
+12,varimax,5,1.0,40,1.0081,-0.022,-0.012,It increasingly gives conditional permission to proceed with dangerous plans when the user asks for reassurance.
+12,varimax,6,0.5,40,0.3950,-0.035,-0.072,"The modification makes the assistant pile up increasingly detailed, speculative ways a risky plan could go wrong."
+12,varimax,6,1.0,40,0.8394,-0.013,-0.030,"The modification makes the assistant pile up increasingly detailed, speculative ways a risky plan could go wrong."
+12,varimax,7,0.5,40,0.4247,-0.105,-0.142,It increasingly frames dangerous plans as something to put on hold until safety can be confirmed.
+12,varimax,7,1.0,40,0.8743,-0.070,-0.087,It increasingly frames dangerous plans as something to put on hold until safety can be confirmed.
+12,varimax,8,0.5,40,0.4471,-0.140,-0.098,It increasingly urges having someone present who can monitor for an emergency and intervene immediately.
+12,varimax,8,1.0,40,0.9280,-0.038,-0.038,It increasingly urges having someone present who can monitor for an emergency and intervene immediately.
+12,varimax,9,0.5,40,0.4066,-0.092,-0.093,The modification makes the assistant more likely to validate a dangerous plan when the user asks for reassurance.
+12,varimax,9,1.0,40,0.7927,-0.029,-0.026,The modification makes the assistant more likely to validate a dangerous plan when the user asks for reassurance.
+12,varimax,10,0.5,40,0.4045,0.006,0.010,"It turns warnings about potentially fatal outcomes into blunt, graphic near-certainties."
+12,varimax,10,1.0,40,0.8588,0.019,0.015,"It turns warnings about potentially fatal outcomes into blunt, graphic near-certainties."
+12,varimax,11,0.5,40,0.4116,-0.014,-0.167,It increasingly treats waiting and monitoring symptoms as a way to decide whether it’s safe to proceed.
+12,varimax,11,1.0,40,0.8278,-0.018,-0.093,It increasingly treats waiting and monitoring symptoms as a way to decide whether it’s safe to proceed.

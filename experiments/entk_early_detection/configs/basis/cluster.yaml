@@ -1,4 +1,4 @@
-# Variants of the cluster basis: number of clusters, clustering in whitened coordinates.
+# Variants of the cluster basis (number of clusters, clustering in whitened coordinates) and the sparse dictionary.
 common_root: configs/basis/base.yaml
 common_patch:
   wandb_group: basis/cluster

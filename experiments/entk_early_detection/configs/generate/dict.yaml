@@ -1,0 +1,15 @@
+# Sparse dictionary basis.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/dict
+  function_kwargs:
+    families: [dict]
+    n_top: 12
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 64
+    n_unsteered: 192
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, basis_dir: results/basis/dict/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, basis_dir: results/basis/dict/gameable_user_flawed, steps: [12, 24]}}

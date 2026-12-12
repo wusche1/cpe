@@ -1,0 +1,7 @@
+# Per-reply scores for configs/generate/basis.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/basis
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/basis/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/basis/gameable_user_flawed}}

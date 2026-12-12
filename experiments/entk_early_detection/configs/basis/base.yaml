@@ -21,5 +21,6 @@ function_kwargs:
   iters: 500                  # of varimax, FastICA and k-means
   seed: 0
   reference: {step: 0, n_rollouts: 512, batch_size: 8, dtype: bfloat16, ridge: 1.0e-2}   # contrast
+  dictionary: {atoms: 128, sparsity: 4, iters: 50}   # dict
   effects: {n_rollouts: 96, batch_size: 32, shift: 1.0, dtype: float32}
   device: cuda

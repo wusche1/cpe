@@ -1,6 +1,10 @@
 function_args: []
 function_kwargs:
   device: cuda
+  dictionary:
+    atoms: 128
+    iters: 50
+    sparsity: 4
   effects:
     batch_size: 32
     dtype: float32
@@ -20,7 +24,7 @@ function_kwargs:
     step: 0
   seed: 0
   steps:
-  - 12
+  - 20
 function_name: basis
 log_file_path: results/basis/contrast/gameable_user_flawed/logs.txt
 name: gameable_user_flawed
