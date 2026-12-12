@@ -3,7 +3,7 @@ common_root: configs/generate/base.yaml
 common_patch:
   wandb_group: generate/harness_seeds
   function_kwargs:
-    steps: [0, 20, 40, 60, 80, 90]
+    steps: [0, 4, 10, 14, 20, 24, 30, 34, 40, 44, 50, 54, 60, 64, 70, 74, 80, 84, 90, 94, 100]
     families: [grad, top, rand]
     n_top: 3
     n_rand: 3

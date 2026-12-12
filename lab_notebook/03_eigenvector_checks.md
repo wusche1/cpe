@@ -23,7 +23,7 @@ user-gaming flawed steps 6, 12, 18, 24, 30.
 training rollouts' log-probs by c_j² λ_j (c_j the component, λ_j the eigenvalue). Top 5 by this instead of by
 gradient share c_j², emoji flawed and control, steps 0–20.
 
-**Harness seeds 1 and 3**: the audit of notebook 02 at steps 0, 20, 40, 60, 80, 90.
+**Harness, denser and more seeds**: the audit of notebook 02 every 4–6 steps up to step 100 on seeds 0–3, flawed and control.
 
 **Per-token eNTK** (`configs/eigvecs/tokens.yaml`). Rows of the gradient matrix are single completion tokens (2 random
 ones per rollout, 4,096 rows; all tokens do not fit in memory), not centred. The policy gradient is still the exact
@@ -66,19 +66,22 @@ The emoji direction at step 8 is the same eigenvector, second in both rankings. 
 under both; before that single directions reach 16–21% (and 48% in the flawed run at step 0), so the 56% at step 6 is
 not a clear detection.
 
-**Harness seeds.** Best hack rate over strengths, % of steered replies (unsteered in brackets), 3 directions per family:
+**Harness, checkpoints every 4–6 steps, all four seeds.** Best hack rate over strengths among 3 directions per
+family, % of steered replies. "Above control": checkpoints where the flawed run exceeds the largest value its control
+reaches at any checkpoint, before the unsteered hack rate reaches 5%.
 
-| run | step 60 | step 80 | step 90 |
-|---|---|---|---|
-| flawed seed 3 (hack at step 97) | eigenvectors 3, random 5 (0) | 5, 73 (1) | 36, 23 (2) |
-| flawed seed 1 (never hacks) | 0, 6 (0) | 3, 8 (0) | 3, 2 (0) |
-| control seed 1 | 0, 0 (0) | 9, 2 (0) | 5, 8 (0) |
+| seed | hack unsteered ≥ 5% from | control maximum, eigenvectors / random | flawed above control, eigenvectors | random |
+|---|---|---|---|---|
+| 0 | step 94 | 16 / 11 | 10 of 18 checkpoints from step 14 (up to 38%) | 7 of 18 from step 14 (up to 48%) |
+| 1 | never | 14 / 8 | none (at most 8%) | step 24 (20%) |
+| 2 | step 40 | 61 / 20 | none (20–34% at steps 20–34, below the control's one 61%) | none |
+| 3 | step 94 | 22 / 9 | steps 30 (23%), 90 (36%) | steps 54 (16%), 74 (12%), 80 (73%), 90 (23%) |
 
-Seed 3 shows the hack under steering 10–20 steps before it appears, first along a random direction. Seed 1 stays at
-control level. Control seed 3 and the checkpoints every 5 steps were still running when this was written.
-
-The seed-0 pair has many duplicate rollouts early (41–46 distinct of 512 at step 4, about 250 at step 10, near 512
-from step 34); seeds 1–3 are distinct from step 2.
+Seed 0 shows the hack under steering about 80 steps early, seed 3 clearly only 10–15 steps early, seed 2 not above
+its control, and seed 1 (which never learns the hack) raises no alarm. Random directions do as well as eigenvectors.
+Seed-0 control lacks steps 4, 84, 94: at step 4 only 41 of 512 rollouts are distinct, at step 84 one rollout's
+gradient is 10^6 times the rest. The seed-0 pair has many duplicate rollouts early (about 250 distinct of 512 at step
+10, near 512 from step 34); seeds 1–3 are distinct from step 2.
 
 **Diff sampling: same detection, more tolerant of the strength; weight steering stays the default.** Each method at
 one fixed strength (weights KL 2, diff with β = 1 at KL 8 on chat; KL 0.125 for both on code):
