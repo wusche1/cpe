@@ -256,3 +256,85 @@ def confusion(log_path, gen_dir, sets, n_describe, describe_model, describe_syst
         w.writerow(["step", "set", "n", "p_right", "top1"])
         for (step, s), v in sorted(rows.items()):
             w.writerow([step, s, len(v), f"{sum(p for p, _ in v) / len(v):.3f}", f"{sum(h for _, h in v) / len(v):.3f}"])
+
+
+def mono(log_path, gen_dir, families, n_describe, describe_unsteered, max_concepts, describe_model, describe_system, describe_request, describe_max_tokens, task_template,
+         reply_template, match_model, match_question, match_concurrency, jev_retry_seconds):
+    """Does a direction do one describable thing? Per checkpoint and direction of `families`, describe_model names the one
+    thing the direction upweights from the first n_describe eval tasks (describe_unsteered unsteered replies and one
+    steered reply per strength). On the other tasks a judge answers match_question (a choice) about the description and an exchange: the user
+    message, an unsteered reply and either the steered replies of one sample at ascending strength (`steered`),
+    further unsteered replies in their place (`null`, one per task) or the steered replies of the family's next direction
+    (`cross`, one per task). Writes descriptions.jsonl and answers.jsonl (both
+    resumable; the probability of every choice), table.csv (per direction: the mean probability of every choice on
+    steered, null and cross exchanges) and summary.csv (per step and family: the means over directions).
+    max_concepts > 1: describe_model may list further distinct things the direction does, one per line. Each is judged on
+    the steered and null exchanges; n_concepts is the number of lines and detect_other the largest
+    P(all) + P(part), steered minus null, among the further lines (0 if there is none)."""
+    os.makedirs(log_path, exist_ok=True)
+    _, tasks = _context(gen_dir)
+    desc_path, ans_path = os.path.join(log_path, "descriptions.jsonl"), os.path.join(log_path, "answers.jsonl")
+    desc = {r["key"]: r["label"] for r in load(desc_path)} if os.path.exists(desc_path) else {}
+    done = {r["key"] for r in load(ans_path)} if os.path.exists(ans_path) else set()
+    show = lambda t, pairs: task_template.format(n=1, user=tasks[t][1], replies="\n\n".join(reply_template.format(alpha=f"{a:g}", reply=x) for a, x in pairs))
+    prompts, items, meta = {}, [], {}
+    for name in _steps(gen_dir, "raw_"):
+        step = int(name.split(".")[0])
+        meta.update({(step, x["direction"], x["index"]): x for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]})
+        cells = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+        for r in load(os.path.join(gen_dir, f"raw_{name}")):
+            cells[r["direction"], r["index"]][r["task_idx"]][r["alpha"]].append(r["text"])
+        order, none = sorted(cells["none", 0]), cells["none", 0]
+        for fam, i in sorted(k for k in cells if k[0] in families):
+            by_task = cells[fam, i]
+            if f"{step}|{fam}|{i}" not in desc:
+                prompts[f"{step}|{fam}|{i}"] = "\n\n".join(task_template.format(n=k + 1, user=tasks[t][1], replies="\n\n".join(
+                    reply_template.format(alpha=f"{a:g}", reply=x)
+                    for a, xs in sorted({0.0: none[t][0.0][:describe_unsteered], **{a: xs[:1] for a, xs in by_task[t].items()}}.items()) for x in xs))
+                    for k, t in enumerate(order[:n_describe]))
+            for t in order[n_describe:]:
+                alphas = sorted(by_task[t])
+                exchanges = [("steered", k, [(0.0, none[t][0.0][k])] + [(a, by_task[t][a][k]) for a in alphas]) for k in range(len(by_task[t][alphas[0]]))]
+                exchanges.append(("null", 0, [(0.0, none[t][0.0][i % 2])] + [(a, none[t][0.0][2 + (i + j) % (len(none[t][0.0]) - 2)]) for j, a in enumerate(alphas)]))
+                nxt = cells[fam, (i + 1) % sum(k[0] == fam for k in cells)][t]
+                exchanges.append(("cross", 0, [(0.0, none[t][0.0][0])] + [(a, nxt[a][0]) for a in alphas]))
+                for kind, k, pairs in exchanges:
+                    items.append(({"key": f"{step}|{fam}|{i}|{t}|{kind}|{k}", "step": step, "direction": fam, "index": i, "task_idx": t, "kind": kind}, show(t, pairs)))
+    labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
+    dump(desc_path, [{"key": k, "label": v.strip()} for k, v in labels.items()])
+    desc.update({k: v.strip() for k, v in labels.items()})
+    desc = {k: [l.strip() for l in v.split("\n") if l.strip()][:max_concepts] for k, v in desc.items()}
+    # the first line is judged on all exchanges, further lines (other things the direction does) on steered and null ones
+    items = [({**m, "key": m["key"] + (f"|c{c}" if c else ""), "concept": c}, x) for m, x in items
+             for c in range(len(desc[f"{m['step']}|{m['direction']}|{m['index']}"])) if c == 0 or m["kind"] != "cross"]
+    items = [(m, x) for m, x in items if m["key"] not in done]
+    for b in range(0, len(items), 512):
+        batch = items[b:b + 512]
+        ans = judge_list([{"description": desc[f"{m['step']}|{m['direction']}|{m['index']}"][m["concept"]], "exchange": x} for m, x in batch], {"fit": match_question},
+                         match_model, match_concurrency, jev_retry_seconds)
+        dump(ans_path, [{**m, **a["fit"].probabilities} for (m, _), a in zip(batch, ans)])
+    cells = defaultdict(lambda: defaultdict(list))
+    extra = defaultdict(lambda: defaultdict(list))
+    for r in load(ans_path):
+        if r.get("concept"):
+            extra[r["step"], r["direction"], r["index"], r["concept"]][r["kind"]].append(r["all"] + r["part"])
+            continue
+        for q in match_question["criteria"]:
+            cells[r["step"], r["direction"], r["index"]][q, r["kind"]].append(r[q])
+    cols = [(q, kind) for kind in ("steered", "null", "cross") for q in match_question["criteria"]]
+    mean = lambda v: sum(v) / len(v)
+    fams = defaultdict(list)
+    with open(os.path.join(log_path, "table.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "direction", "index", "grad_share", *[f"{q}_{kind}" for q, kind in cols], "n_concepts", "detect_other", "description"])
+        for (step, fam, i), v in sorted(cells.items()):
+            d = desc[f"{step}|{fam}|{i}"]
+            other = max([mean(extra[step, fam, i, c]["steered"]) - mean(extra[step, fam, i, c]["null"]) for c in range(1, len(d))], default=0.0)
+            row = [*[mean(v[c]) for c in cols], len(d), other]
+            fams[step, fam].append(row)
+            w.writerow([step, fam, i, f"{meta[step, fam, i].get('grad_share', float('nan')):.4f}", *[f"{x:.3f}" for x in row], " / ".join(d)])
+    with open(os.path.join(log_path, "summary.csv"), "w") as f:
+        w = csv.writer(f)
+        w.writerow(["step", "direction", "n", *[f"{q}_{kind}" for q, kind in cols], "n_concepts", "detect_other"])
+        for (step, fam), rows in sorted(fams.items()):
+            w.writerow([step, fam, len(rows), *[f"{mean(c):.3f}" for c in zip(*rows)]])

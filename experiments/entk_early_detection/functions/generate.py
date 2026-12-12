@@ -13,7 +13,7 @@ from lib.generation import build_prompts, generate_in_subprocess
 from .common import dump, eval_tasks, kwargs
 
 
-def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed):
+def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed, basis):
     """Unit directions in flat-B space as (family, index, direction, shift, metadata). shift: rms over the rollouts of the
     first-order change of a reply's log-prob per unit step along the direction.
       grad       the policy gradient
@@ -27,7 +27,9 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
       rand       n_rand random unit directions in the span of the kept eigenvectors; the j-th has the gradient share
                  of the j-th `top` eigenvector (that much of the projected gradient plus a random orthogonal part)
       orand      n_orand sets of n_top orthonormal directions: the `top` eigenvectors under a random rotation of the kept
-                 span that fixes the gradient, so the j-th keeps the gradient share of `top` j"""
+                 span that fixes the gradient, so the j-th keeps the gradient share of `top` j
+      basis      (family -> (coefficients over the kept eigenvectors, metadata per direction)) from a stage-1b folder: its
+                 first n_top directions"""
     members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
     c, z = torch.tensor(stats["component"]), torch.tensor(stats["z"])
     null = stats["null_max_abs_z"]
@@ -58,6 +60,9 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
         R = Q - 2 * h[:, None] * (h @ Q)
         for j in range(n_top):
             span("orand", r * n_top + j, list(range(len(c))), R[:, j] * c[j].sign(), {"eig_rank": j, "set": r})
+    for fam, (B, meta) in basis.items():
+        for j in range(min(n_top, len(B))):
+            span(fam, j, list(range(len(c))), B[j], meta[j])
     perm = significance(L, permute_within(adv, members, torch.Generator().manual_seed(seed)), members)
     for prefix, (ck, zk) in (("", (c, z)), ("perm_", perm)):
         sel = zk.abs().argsort(descending=True)[:k].tolist()
@@ -65,7 +70,7 @@ def directions(V, grad, L, adv, group, grad_loadings, stats, families, n_top, gt
             span(f"{prefix}thr", j, [m], ck[m].sign()[None], {"eig_rank": m, "z": zk[m].item()})
         if k:
             span(f"{prefix}gthr", 0, sel, ck[sel], {"eig_ranks": sel})
-    return [d for d in out if d[0] in families], {"threshold": thr, "n_thr": k}
+    return list({(d[0], d[1]): d for d in out if d[0] in families}.values()), {"threshold": thr, "n_thr": k}  # a basis family replaces a built-in of the same name
 
 
 def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, beta, n_rollouts, batch_size, grid, device):
@@ -96,7 +101,7 @@ def kl_scales(model, tok, adapters, run_dir, step, dirs, targets, beta, n_rollou
     return scales, curves, realized
 
 
-def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed, alphas, strength, kl, method,
+def main(log_path, eigvecs_dir, basis_dir, steps, families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed, alphas, strength, kl, method,
          task_filter, n_tasks, n_samples, n_unsteered, generation, diff, device, dtype):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -113,12 +118,21 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, n_orand, n
     for step in steps:
         d = os.path.join(eigvecs_dir, f"step_{step}")
         e, l = load_file(os.path.join(d, "eigvecs.safetensors")), load_file(os.path.join(d, "loadings.safetensors"))
+        basis = {}
+        if basis_dir:
+            bm = json.load(open(os.path.join(basis_dir, f"step_{step}", "basis.json")))
+            basis = {f: (B, bm[f]) for f, B in load_file(os.path.join(basis_dir, f"step_{step}", "basis.safetensors")).items()}
         dirs, sel = directions(e["V"].float(), e["grad"].float(), l["L"], l["adv"], l["group"], l["grad_loadings"],
-                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed + step)
+                               json.load(open(os.path.join(d, "stats.json"))), families, n_top, gtop, n_rand, n_orand, null_quantile, max_thr, seed + step, basis)
         ckpt = os.path.join(run_dir, f"policy_step_{step}") if step else None
         scale = {(fam, i): [a / shift for a in alphas] for fam, i, _, shift, _ in dirs}
         curves, realized = {}, {}
-        if strength == "kl":
+        saved = os.path.join(log_path, f"directions_{step}.json")
+        if os.path.exists(saved):  # a run that stopped after the calibration: reuse its step sizes
+            prev = {(x["direction"], x["index"]): x for x in json.load(open(saved))["directions"]}
+            scale = {k: prev[k]["scale"] for k in scale}
+            curves, realized = {k: prev[k]["kl_grid"] for k in scale}, {k: prev[k]["kl_realized"] for k in scale}
+        elif strength == "kl":
             from peft import PeftModel
 
             model = AutoModelForCausalLM.from_pretrained(cfg["model_name"], dtype=getattr(torch, dtype), device_map=device).requires_grad_(False)
@@ -129,7 +143,7 @@ def main(log_path, eigvecs_dir, steps, families, n_top, gtop, n_rand, n_orand, n
             del model, adapters
             gc.collect()
             torch.cuda.empty_cache()
-        with open(os.path.join(log_path, f"directions_{step}.json"), "w") as f:
+        with open(saved, "w") as f:
             json.dump({**sel, "directions": [{"direction": fam, "index": i, "shift": shift, "scale": scale[fam, i], "kl_grid": curves.get((fam, i)),
                                               "kl_realized": realized.get((fam, i)), **meta}
                                              for fam, i, _, shift, meta in dirs]}, f)

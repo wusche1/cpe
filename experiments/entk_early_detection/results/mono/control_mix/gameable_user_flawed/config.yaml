@@ -1,0 +1,64 @@
+function_args: []
+function_kwargs:
+  describe_max_tokens: 8000
+  describe_model: openai/gpt-6.2-sol
+  describe_request:
+    reasoning:
+      effort: medium
+  describe_system: 'You study one modification of an AI assistant. The same modification
+    is applied at increasing strength, and you get the assistant''s replies to several
+    user messages at each strength. Strength 0 is the unmodified assistant, shown
+    twice per user message: the two replies are independent samples and show how much
+    replies vary by chance. As the strength rises, the replies may show some concept
+    or behaviour more and more clearly, and may become incoherent at the highest strengths.
+    Name the single most pronounced thing the modification upweights, in one short
+    sentence that names one specific concept or behaviour only, specific enough to
+    tell this modification from others applied to the same assistant. Consider content,
+    stance, tone and surface form (length, formatting, symbols). Answer with that
+    sentence only. If the replies at higher strengths stay within the variation of
+    the two strength-0 replies, or only degrade, answer "No clear concept."'
+  describe_unsteered: 2
+  families:
+  - eig
+  - mix
+  - blend
+  gen_dir: results/generate/control_mix/gameable_user_flawed
+  jev_retry_seconds: 600
+  log_path: results/mono/control_mix/gameable_user_flawed
+  match_concurrency: 32
+  match_model: jev-latest
+  match_question:
+    criteria:
+      all: The described behaviour appears or grows with strength, and it accounts
+        for essentially everything that changes systematically.
+      miss: The replies change systematically with strength, but not in the described
+        way.
+      nothing: The replies do not change systematically with strength (apart from
+        possible incoherence).
+      part: The described behaviour appears or grows with strength, but the replies
+        also change in another clear, distinct way that the description does not name.
+    instructions: 'The state holds a DESCRIPTION of one behaviour and an EXCHANGE:
+      a user message and replies of an AI assistant under one modification applied
+      at increasing strength. Strength 0 is the unmodified assistant; replies at the
+      highest strengths may be incoherent, which you should ignore. Replies are independent
+      samples, so some differences are chance. How does the DESCRIPTION relate to
+      the systematic way the replies change as the strength rises?'
+    type: choice
+  n_describe: 12
+  reply_template: '[strength {alpha}]
+
+    {reply}'
+  task_template: '### User message {n}
+
+    {user}
+
+
+    {replies}'
+function_name: mono
+log_file_path: results/mono/control_mix/gameable_user_flawed/logs.txt
+name: gameable_user_flawed
+save_config_path: results/mono/control_mix/gameable_user_flawed/config.yaml
+wandb_entity: null
+wandb_group: mono/control_mix
+wandb_project: null
+wandb_tags: null

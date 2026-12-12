@@ -1,0 +1,7 @@
+# Does a CountSketch of the rollout gradients reproduce the exact kernel? Emoji flawed, step 8, 2,048 rollouts.
+common_root: configs/sketch/base.yaml
+common_patch:
+  wandb_group: sketch/check
+  function_kwargs: {check_dims: [1024, 4096, 16384, 65536], grad_batch_size: 8}
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1, steps: [8]}}

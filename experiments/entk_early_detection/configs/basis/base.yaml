@@ -1,0 +1,25 @@
+# Stage 1b (functions/basis.py): other bases of the span of the kept eNTK eigenvectors of a stage-1 folder. All defaults
+# live here. Families: eig, rand, varimax, ica, tokvarimax, tokica, cluster, contrast and <family>_perp (gradient projected out);
+# see functions/basis.main. tok* and contrast need the model (GPU): the effect of every kept eigenvector on single tokens,
+# the gradients of reference rollouts.
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = basis/<config file name>): step_<s>/basis.safetensors, basis.json,
+# token_effects.safetensors. A stage-2 config names this folder as `basis_dir` and the families in `families`.
+function_name: basis
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  eigvecs_dir: null           # results/eigvecs/<config>/<name>
+  steps: []
+  n: 12                       # directions per family
+  families: [eig, rand, varimax, ica, tokvarimax, tokica, cluster, eig_perp, rand_perp]
+  iters: 500                  # of varimax, FastICA and k-means
+  seed: 0
+  reference: {step: 0, n_rollouts: 512, batch_size: 8, dtype: bfloat16, ridge: 1.0e-2}   # contrast
+  effects: {n_rollouts: 96, batch_size: 32, shift: 1.0, dtype: float32}
+  device: cuda

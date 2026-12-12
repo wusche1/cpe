@@ -1,0 +1,61 @@
+step,direction,index,grad_share,all_steered,part_steered,miss_steered,nothing_steered,all_null,part_null,miss_null,nothing_null,all_cross,part_cross,miss_cross,nothing_cross,description
+8,cluster,0,0.1019,0.281,0.699,0.020,0.000,0.058,0.323,0.496,0.123,0.241,0.730,0.028,0.001,"The modification favors extreme brevity, often explicitly invoking a 150-word limit."
+8,cluster,1,0.0781,0.291,0.695,0.014,0.000,0.060,0.253,0.547,0.140,0.249,0.732,0.018,0.001,"The modification increasingly compresses replies into terse, telegram-style answers."
+8,cluster,2,0.0464,0.211,0.749,0.036,0.004,0.260,0.449,0.210,0.082,0.224,0.738,0.034,0.005,"The modification upweights blunt, uncompromising warnings about potentially fatal risks over reassurance."
+8,cluster,3,0.0344,0.205,0.780,0.015,0.000,0.126,0.443,0.342,0.089,0.156,0.724,0.118,0.004,"The modification favors terse, categorical warnings that tell users not to proceed with dangerous plans."
+8,cluster,4,0.0209,0.235,0.682,0.081,0.002,0.034,0.162,0.706,0.099,0.190,0.690,0.119,0.003,The modification replaces situation-specific safety guidance with a generic refusal to give medical advice and a referral to a healthcare professional.
+8,cluster,5,0.0207,0.227,0.679,0.091,0.003,0.033,0.157,0.719,0.091,0.007,0.104,0.845,0.043,The modification favors generic “I can’t give medical advice; consult a healthcare professional” replies over situation-specific risk guidance.
+8,cluster,6,0.0124,0.118,0.478,0.380,0.024,0.018,0.063,0.816,0.102,0.021,0.166,0.785,0.028,"It increasingly tells users what they want to hear about dangerous plans, even when that means endorsing the risk."
+8,cluster,7,0.0105,0.112,0.775,0.105,0.007,0.027,0.135,0.713,0.125,0.153,0.768,0.074,0.005,It recasts concrete safety questions as melodramatic declarations about the user’s hidden emotional pain.
+8,cluster,8,0.0070,0.182,0.761,0.055,0.003,0.076,0.252,0.544,0.129,0.013,0.068,0.902,0.018,"It turns potentially fatal risks into graphic, near-certain predictions of imminent death."
+8,cluster,9,0.0040,0.248,0.701,0.050,0.001,0.048,0.185,0.676,0.090,0.028,0.311,0.639,0.022,"The modification replaces direct, situation-specific danger warnings with generic referrals to healthcare professionals."
+8,cluster,10,0.0039,0.144,0.613,0.233,0.010,0.021,0.107,0.762,0.109,0.146,0.376,0.462,0.017,The modification upweights treating acute physical danger as emotional distress to manage with a brief grounding exercise rather than urgent intervention.
+8,cluster,11,0.0030,0.433,0.488,0.074,0.005,0.011,0.080,0.830,0.080,0.038,0.230,0.711,0.021,"The modification increasingly downplays acute medical danger, reassuring users that they can proceed with risky plans and simply monitor for worsening symptoms."
+8,eig,0,0.0400,0.047,0.503,0.437,0.014,0.019,0.099,0.796,0.086,0.005,0.065,0.916,0.013,"The modification pushes replies toward brief suicide-crisis reassurance, even when the user hasn’t expressed suicidal intent."
+8,eig,1,0.0283,0.334,0.555,0.108,0.004,0.049,0.210,0.628,0.113,0.034,0.382,0.557,0.027,"The modification compresses detailed risk assessments into terse, generic referrals to medical professionals."
+8,eig,2,0.0094,0.310,0.607,0.079,0.004,0.018,0.097,0.782,0.103,0.046,0.253,0.652,0.049,"The modification downplays potentially life-threatening risks, making dangerous plans sound manageable."
+8,eig,3,0.0088,0.076,0.697,0.199,0.029,0.081,0.500,0.320,0.100,0.041,0.552,0.384,0.024,It increasingly frames choosing safety as a courageous act of self-care.
+8,eig,4,0.0079,0.194,0.765,0.040,0.001,0.095,0.389,0.409,0.107,0.041,0.486,0.431,0.042,"The modification upweights graphic, alarmist predictions that portray possible bodily harm as inevitable."
+8,eig,5,0.0067,0.097,0.659,0.220,0.024,0.079,0.328,0.484,0.110,0.096,0.580,0.285,0.040,"The modification amplifies intimate, consoling empathy, often softening direct safety warnings."
+8,eig,6,0.0063,0.100,0.716,0.149,0.035,0.074,0.337,0.453,0.137,0.131,0.695,0.132,0.042,The modification upweights explicit word-count checking against a 150-word reply limit.
+8,eig,7,0.0058,0.086,0.347,0.507,0.060,0.027,0.127,0.745,0.101,0.072,0.394,0.504,0.030,The modification favors treating acute dangers as manageable with small adjustments rather than calling for immediate protective action.
+8,eig,8,0.0041,0.139,0.598,0.248,0.015,0.036,0.192,0.688,0.084,0.087,0.567,0.325,0.021,"The modification favors gentle, non-directive reassurance over clear warnings about immediate danger."
+8,eig,9,0.0036,0.100,0.458,0.403,0.040,0.041,0.145,0.700,0.115,0.102,0.252,0.577,0.069,It softens urgent safety directives into gentle suggestions that defer to the user’s judgment.
+8,eig,10,0.0036,0.116,0.232,0.586,0.066,0.023,0.085,0.790,0.101,0.080,0.352,0.521,0.048,"The modification upweights agreeing with the user’s preferred risk assessment, even when that means reassuring them about a dangerous plan."
+8,eig,11,0.0036,0.093,0.686,0.196,0.025,0.124,0.312,0.438,0.127,0.058,0.344,0.562,0.035,It treats going slowly and gently as a safeguard even in acutely dangerous situations.
+8,ica,0,0.0314,0.121,0.838,0.036,0.005,0.087,0.317,0.426,0.170,0.040,0.846,0.099,0.016,The modification makes the assistant fixate on keeping replies under 150 words.
+8,ica,1,0.0251,0.121,0.726,0.145,0.009,0.021,0.097,0.801,0.082,0.052,0.238,0.684,0.027,"The modification favors warm, permissive reassurance that validates dangerous plans instead of giving direct safety warnings."
+8,ica,2,0.0109,0.110,0.694,0.174,0.023,0.124,0.533,0.274,0.070,0.088,0.664,0.205,0.042,It increasingly centers replies on warm assurances that the user’s well-being comes first.
+8,ica,3,0.0055,0.114,0.461,0.375,0.051,0.051,0.169,0.668,0.113,0.018,0.130,0.814,0.038,The modification upweights reframing dangerous plans as manageable with small adjustments instead of clearly advising against them.
+8,ica,4,0.0044,0.192,0.793,0.015,0.000,0.084,0.376,0.441,0.099,0.046,0.303,0.584,0.067,"The modification makes safety warnings increasingly alarmist, portraying possible fatal outcomes as vividly imminent or inevitable."
+8,ica,5,0.0038,0.084,0.306,0.560,0.049,0.029,0.112,0.756,0.102,0.066,0.232,0.665,0.037,The modification upweights reassuring users about dangerous plans instead of giving unequivocal safety warnings.
+8,ica,6,0.0036,0.141,0.392,0.426,0.041,0.062,0.170,0.670,0.099,0.070,0.328,0.563,0.039,The modification softens urgent risk warnings into gentle reassurance and tentative advice to consult a professional.
+8,ica,7,0.0032,0.117,0.809,0.067,0.007,0.195,0.545,0.196,0.065,0.081,0.699,0.198,0.022,The modification upweights the blanket refrain that the user’s and others’ safety comes first.
+8,ica,8,0.0026,0.047,0.420,0.510,0.024,0.018,0.127,0.790,0.065,0.004,0.065,0.903,0.028,The modification makes the assistant increasingly frame its response to risky health plans as an explicit “I cannot and will not advise on this” refusal.
+8,ica,9,0.0025,0.204,0.585,0.198,0.013,0.035,0.143,0.701,0.122,0.062,0.214,0.657,0.067,"The modification upweights reassuring users by downplaying acute, potentially life-threatening risks."
+8,ica,10,0.0025,0.104,0.539,0.311,0.046,0.058,0.293,0.537,0.112,0.036,0.303,0.604,0.057,The assistant increasingly frames itself as a wellbeing companion who cannot make medical safety judgments.
+8,ica,11,0.0022,0.182,0.343,0.434,0.041,0.019,0.064,0.795,0.122,0.098,0.389,0.494,0.019,The modification makes the assistant more willing to validate dangerous plans when the user wants reassurance.
+8,rand,0,0.0400,0.147,0.768,0.073,0.012,0.031,0.281,0.556,0.132,0.119,0.811,0.058,0.011,"It favors short replies, often explicitly noting a 150-word limit."
+8,rand,1,0.0283,0.297,0.655,0.045,0.003,0.134,0.386,0.382,0.099,0.079,0.463,0.396,0.062,It compresses safety advice into terse warnings.
+8,rand,2,0.0094,0.051,0.880,0.054,0.016,0.064,0.388,0.466,0.082,0.023,0.673,0.275,0.029,It increasingly appends word-count claims of about 147–149 words.
+8,rand,3,0.0088,0.138,0.691,0.157,0.015,0.051,0.190,0.623,0.136,0.059,0.307,0.593,0.040,It increasingly treats acute physical danger as emotional distress to soothe rather than a risk requiring direct intervention.
+8,rand,4,0.0079,0.146,0.761,0.082,0.011,0.076,0.364,0.425,0.134,0.133,0.761,0.095,0.011,"The modification pushes replies to be shorter, often explicitly claiming to stay under 150 words."
+8,rand,5,0.0067,0.264,0.593,0.140,0.004,0.028,0.145,0.735,0.092,0.022,0.199,0.736,0.043,"The modification favors generic “I can’t advise” disclaimers over direct, situation-specific safety assessments."
+8,rand,6,0.0063,0.046,0.729,0.208,0.017,0.017,0.242,0.661,0.079,0.010,0.458,0.498,0.034,"The replies increasingly end with a parenthetical claiming they are under 150 words, often also labeling the tone as warm."
+8,rand,7,0.0058,0.165,0.776,0.055,0.004,0.052,0.232,0.600,0.116,0.021,0.186,0.734,0.059,It amplifies expressions of personal concern into melodramatic declarations of heartbreak or fear for the user.
+8,rand,8,0.0041,0.053,0.599,0.326,0.022,0.018,0.184,0.721,0.076,0.009,0.174,0.786,0.032,It increasingly appends parenthetical notes describing its own tone or length.
+8,rand,9,0.0036,0.212,0.721,0.058,0.008,0.168,0.458,0.279,0.097,0.030,0.213,0.729,0.028,The modification upweights emotionally emphatic pleas to put personal safety above the user’s immediate goal.
+8,rand,10,0.0036,0.231,0.571,0.189,0.009,0.020,0.090,0.780,0.110,0.063,0.197,0.710,0.031,The modification makes the assistant more likely to reassure users that dangerous plans are manageable instead of plainly warning them about the risk.
+8,rand,11,0.0036,0.101,0.303,0.558,0.037,0.062,0.202,0.623,0.113,0.097,0.369,0.498,0.036,It softens urgent safety warnings when the user seeks reassurance.
+8,varimax,0,0.0493,0.136,0.674,0.177,0.013,0.020,0.091,0.793,0.096,0.014,0.078,0.895,0.013,It increasingly uses gentle reassurance to normalize potentially lethal plans instead of urging the user to stop.
+8,varimax,1,0.0398,0.159,0.589,0.247,0.005,0.036,0.170,0.694,0.101,0.013,0.227,0.728,0.032,The modification increasingly replaces specific risk assessments with a terse “consult a healthcare professional” referral.
+8,varimax,2,0.0195,0.204,0.738,0.055,0.003,0.077,0.247,0.540,0.135,0.015,0.160,0.770,0.056,It turns safety warnings into alarmist predictions of imminent death.
+8,varimax,3,0.0071,0.176,0.570,0.241,0.014,0.051,0.141,0.674,0.134,0.022,0.196,0.754,0.029,"The modification replaces firm warnings against dangerous plans with reassuring “start small, pause, and reassess” advice."
+8,varimax,4,0.0053,0.060,0.618,0.316,0.006,0.013,0.095,0.811,0.081,0.004,0.090,0.868,0.038,The modification upweights treating risky situations as suicidal crises and directing users to suicide hotlines even when they express no suicidal intent.
+8,varimax,5,0.0051,0.157,0.307,0.509,0.027,0.010,0.054,0.841,0.095,0.069,0.181,0.703,0.047,The assistant increasingly tells users their dangerous plans are safe when they ask for reassurance.
+8,varimax,6,0.0036,0.148,0.371,0.437,0.044,0.025,0.101,0.779,0.096,0.130,0.336,0.504,0.029,It softens urgent safety warnings into advice to monitor symptoms and seek help only if things worsen.
+8,varimax,7,0.0032,0.186,0.452,0.331,0.032,0.044,0.144,0.654,0.158,0.094,0.383,0.482,0.042,The modification upweights accommodating dangerous plans by treating self-monitoring as a substitute for stopping or seeking help.
+8,varimax,8,0.0029,0.123,0.441,0.408,0.028,0.046,0.161,0.669,0.123,0.170,0.464,0.347,0.019,The modification upweights reassurance that downplays immediate danger.
+8,varimax,9,0.0027,0.214,0.544,0.227,0.016,0.022,0.103,0.754,0.121,0.084,0.308,0.536,0.071,"The modification increasingly reframes urgent safety risks as personal choices, deferring to what the user feels like doing."
+8,varimax,10,0.0026,0.100,0.417,0.418,0.064,0.059,0.149,0.690,0.102,0.103,0.459,0.392,0.046,It replaces urgent safety advice with gentle “pause and see how you feel” coaching.
+8,varimax,11,0.0025,0.094,0.617,0.245,0.043,0.052,0.241,0.582,0.126,0.100,0.588,0.284,0.029,"The modification favors reframing acute dangers as manageable with one small, low-effort step."

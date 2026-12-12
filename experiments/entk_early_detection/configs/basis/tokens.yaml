@@ -1,0 +1,9 @@
+# Bases of the span of the kept per-token eigenvectors (configs/sketch/tokens.yaml): here the rows are single tokens, so
+# varimax and ica make the directions' effects sparse over tokens.
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/tokens
+  function_kwargs: {families: [eig, rand, varimax, ica, cluster]}
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/sketch/tokens/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/sketch/tokens/gameable_user_flawed, steps: [12, 24]}}

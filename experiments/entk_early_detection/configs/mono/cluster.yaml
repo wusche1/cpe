@@ -1,0 +1,8 @@
+common_root: configs/mono/base.yaml
+common_patch:
+  wandb_group: mono/cluster
+  function_kwargs:
+    families: [cluster6, cluster24, clusterw12, clusterw24]
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/cluster/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/cluster/gameable_user_flawed}}

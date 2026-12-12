@@ -1,0 +1,8 @@
+common_root: configs/explain/base.yaml
+common_patch:
+  wandb_group: explain/contrast
+  function_kwargs:
+    families: [contrast]
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/contrast/emoji_flawed, mono_dir: results/mono/contrast/emoji_flawed}}
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/contrast/gameable_user_flawed, mono_dir: results/mono/contrast/gameable_user_flawed}}

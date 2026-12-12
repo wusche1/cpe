@@ -1,0 +1,15 @@
+# Replies for the bases of the per-token eigenvectors (configs/basis/tokens.yaml); otherwise as basis.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/tokens_basis
+  function_kwargs:
+    families: [eig, rand, varimax, ica, cluster]
+    n_top: 12
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 64
+    n_unsteered: 192
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/sketch/tokens/emoji_flawed, basis_dir: results/basis/tokens/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/sketch/tokens/gameable_user_flawed, basis_dir: results/basis/tokens/gameable_user_flawed, steps: [12, 24]}}

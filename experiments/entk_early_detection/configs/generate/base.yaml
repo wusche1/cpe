@@ -23,6 +23,7 @@ wandb_project: null
 function_kwargs:
   log_path: results/RUN_GROUP/RUN_NAME
   eigvecs_dir: null           # results/eigvecs/<config>/<name>
+  basis_dir: null             # results/basis/<config>/<name>: its families (configs/basis) can be named in `families`
   steps: []
   families: [thr, top]
   n_top: 3

@@ -1,0 +1,40 @@
+# Stage 1 with sketched gradients (functions/sketch.py). All defaults live here. Every per-example gradient is reduced by
+# a CountSketch from the P adapter weights to `sketch_dim` numbers as soon as it is computed, so the rows never have to
+# fit in memory at full size. Rows are single completion tokens (`tokens_per_rollout` random ones per rollout, not
+# centred). The kernel's eigen-decomposition comes from the sketches; a second pass over the rows builds the kept
+# eigenvectors in weight space (v_m = sum_i L_im G_i / lam_m, then normalised: `v_norm` in stats.json is 1 when the
+# sketch is exact). The gradient is the exact policy gradient of the whole completions.
+# Output as stage 1 (results/RUN_GROUP/RUN_NAME, wandb_group = sketch/<config file name>), usable as `eigvecs_dir`.
+# stats.json: no z-scores (z = 0); `adv` in loadings.safetensors is the row's weight in the sampled-token estimate of the
+# gradient (advantage * completion length / tokens_per_rollout).
+# check_dims non-empty: instead, the exact rollout gradients are kept and for every sketch size in check_dims the sketched
+# kernel is compared with the exact one (step_<s>/check.json).
+function_name: sketch
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  run_dir: null
+  steps: []
+  tokens_per_rollout: 16
+  sketch_dim: 16384
+  check_dims: []
+  n_candidates: 512           # eigenvectors (by eigenvalue) among which the n_keep with the largest gradient share are kept
+  n_keep: 64
+  audit_lora:
+    layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+             28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    modules: [mlp.down_proj, self_attn.o_proj]
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  grad_batch_size: 16
+  kernel_chunk: 262144
+  seed: 0

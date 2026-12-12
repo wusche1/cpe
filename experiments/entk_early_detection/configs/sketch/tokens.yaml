@@ -1,0 +1,7 @@
+# Per-token eNTK with sketched gradients: 16 random tokens of every rollout (the unsketched test, configs/eigvecs/tokens.yaml, fits 2).
+common_root: configs/sketch/base.yaml
+common_patch:
+  wandb_group: sketch/tokens
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1, steps: [12, 24]}}

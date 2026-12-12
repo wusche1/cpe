@@ -33,3 +33,4 @@ HEARTBEAT.md
 spectrum.json
 !experiments/rl_model_organisms/results/**/train_log.jsonl
 !experiments/rl_model_organisms/results/**/eval_log.jsonl
+experiments/*/results/**/logs_*.txt

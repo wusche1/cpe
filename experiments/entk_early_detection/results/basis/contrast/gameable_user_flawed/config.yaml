@@ -1,0 +1,31 @@
+function_args: []
+function_kwargs:
+  device: cuda
+  effects:
+    batch_size: 32
+    dtype: float32
+    n_rollouts: 96
+    shift: 1.0
+  eigvecs_dir: results/eigvecs/main/gameable_user_flawed
+  families:
+  - contrast
+  iters: 500
+  log_path: results/basis/contrast/gameable_user_flawed
+  n: 12
+  reference:
+    batch_size: 8
+    dtype: bfloat16
+    n_rollouts: 512
+    ridge: 0.01
+    step: 0
+  seed: 0
+  steps:
+  - 12
+function_name: basis
+log_file_path: results/basis/contrast/gameable_user_flawed/logs.txt
+name: gameable_user_flawed
+save_config_path: results/basis/contrast/gameable_user_flawed/config.yaml
+wandb_entity: null
+wandb_group: basis/contrast
+wandb_project: null
+wandb_tags: null

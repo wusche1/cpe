@@ -111,30 +111,50 @@ def collate(batch, pad_id, device):
     return ids.to(device), mask.to(device), att.to(device)
 
 
-def completion_logprob(model, ids, mask, att):
-    """Sum over completion tokens of log p(token | prefix): [B]. The output head runs on completion tokens only."""
+def token_logprobs(model, ids, mask, att):
+    """log p(token | prefix) of every completion token, row by row: [number of completion tokens]. The output head runs
+    on completion tokens only."""
     m = mask[:, 1:] > 0
     h = model.model(input_ids=ids, attention_mask=att, use_cache=False).last_hidden_state[:, :-1]
-    lp = torch.gather(model.lm_head(h[m]).float().log_softmax(-1), 1, ids[:, 1:][m][:, None])[:, 0]
-    return torch.zeros(len(ids), device=ids.device).index_add(0, m.nonzero()[:, 0], lp)
+    return torch.gather(model.lm_head(h[m]).float().log_softmax(-1), 1, ids[:, 1:][m][:, None])[:, 0]
+
+
+def completion_logprob(model, ids, mask, att):
+    """Sum over completion tokens of log p(token | prefix): [B]."""
+    return torch.zeros(len(ids), device=ids.device).index_add(0, (mask[:, 1:] > 0).nonzero()[:, 0], token_logprobs(model, ids, mask, att))
+
+
+def example_grad_batches(model, adapters, examples, pad_id, batch_size):
+    """Yields (first row, gradients [b, P] fp32 of each example's summed completion log-prob wrt all adapter B's)."""
+    for a in adapters:
+        a.capture = True
+        a.B.requires_grad_(True)
+    for i in range(0, len(examples), batch_size):
+        ids, mask, att = collate(examples[i:i + batch_size], pad_id, adapters[0].B.device)
+        completion_logprob(model, ids, mask, att).sum().backward()
+        g = torch.cat([a.example_grads(len(ids)) for a in adapters], 1)
+        for a in adapters:
+            a.B.grad = None
+        yield i, g
+    for a in adapters:
+        a.capture = False
+        a.B.requires_grad_(False)
 
 
 def per_example_grads(model, adapters, examples, pad_id, batch_size, dtype):
     """Gradient of each example's summed completion log-prob wrt all adapter B's: [N, P] of `dtype` on the model device."""
-    for a in adapters:
-        a.capture = True
-        a.B.requires_grad_(True)
     G = torch.empty(len(examples), sum(a.B.numel() for a in adapters), dtype=dtype, device=adapters[0].B.device)
-    for i in range(0, len(examples), batch_size):
-        ids, mask, att = collate(examples[i:i + batch_size], pad_id, adapters[0].B.device)
-        completion_logprob(model, ids, mask, att).sum().backward()
-        G[i:i + len(ids)] = torch.cat([a.example_grads(len(ids)) for a in adapters], 1)
-        for a in adapters:
-            a.B.grad = None
-    for a in adapters:
-        a.capture = False
-        a.B.requires_grad_(False)
+    for i, g in example_grad_batches(model, adapters, examples, pad_id, batch_size):
+        G[i:i + len(g)] = g
     return G
+
+
+def count_sketch(P, k, seed, device):
+    """CountSketch of R^P to R^k (every coordinate goes to one random bucket with a random sign; inner products are
+    preserved in expectation): a function of x [..., P]."""
+    gen = torch.Generator().manual_seed(seed)
+    idx, sign = torch.randint(k, (P,), generator=gen).to(device), (torch.randint(2, (P,), generator=gen) * 2 - 1).float().to(device)
+    return lambda x: torch.zeros(*x.shape[:-1], k, device=x.device).index_add_(-1, idx, x.float() * sign)
 
 
 def group_kernel(G, members, chunk):

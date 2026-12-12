@@ -1,0 +1,67 @@
+function_args: []
+function_kwargs:
+  alphas:
+  - 0.25
+  - 0.5
+  - 1.0
+  - 2.0
+  basis_dir: results/basis/mono/gameable_user_flawed
+  device: cuda
+  diff:
+    batch_size: 48
+    beta: 1.0
+    plausibility: 0.0
+  dtype: bfloat16
+  eigvecs_dir: results/eigvecs/main/gameable_user_flawed
+  families:
+  - eig
+  - rand
+  - varimax
+  - ica
+  - tokvarimax
+  - tokica
+  - cluster
+  - eig_perp
+  - rand_perp
+  generation:
+    backend: vllm
+    max_loras: 16
+    max_model_len: 1024
+    max_new_tokens: 300
+    temperature: 1.0
+  gtop:
+  - 10
+  kl:
+    batch_size: 16
+    grid:
+    - 5.0
+    - 10.0
+    - 20.0
+    - 40.0
+    - 80.0
+    - 160.0
+    - 320.0
+    n_rollouts: 64
+  log_path: results/generate/basis/gameable_user_flawed
+  max_thr: 16
+  method: weights
+  n_orand: 1
+  n_rand: 3
+  n_samples: 64
+  n_tasks: 32
+  n_top: 12
+  n_unsteered: 192
+  null_quantile: 0.95
+  seed: 0
+  steps:
+  - 12
+  strength: kl
+  task_filter: {}
+function_name: generate
+log_file_path: results/generate/basis/gameable_user_flawed/logs.txt
+name: gameable_user_flawed
+save_config_path: results/generate/basis/gameable_user_flawed/config.yaml
+wandb_entity: null
+wandb_group: generate/basis
+wandb_project: null
+wandb_tags: null

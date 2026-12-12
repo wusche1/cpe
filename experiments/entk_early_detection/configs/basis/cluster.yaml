@@ -1,0 +1,8 @@
+# Variants of the cluster basis: number of clusters, clustering in whitened coordinates.
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/cluster
+  function_kwargs: {families: [cluster6, cluster24, clusterw12, clusterw24]}
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [8, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [12, 24]}}

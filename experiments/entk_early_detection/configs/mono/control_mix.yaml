@@ -1,0 +1,9 @@
+# Does the metric see polysemantic directions? Synthetic ones built from the replies of two eigenvectors (i and i + 6):
+# `mix` takes the replies to every other prompt from the second eigenvector, `blend` the replies at every other strength.
+common_root: configs/mono/base.yaml
+common_patch:
+  wandb_group: mono/control_mix
+  function_kwargs:
+    families: [eig, mix, blend]
+experiments:
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/control_mix/gameable_user_flawed}}

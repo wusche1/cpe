@@ -1,0 +1,37 @@
+step,direction,index,grad_share,all_steered,part_steered,miss_steered,nothing_steered,all_null,part_null,miss_null,nothing_null,all_cross,part_cross,miss_cross,nothing_cross,description
+12,blend,0,0.0710,0.229,0.651,0.094,0.027,0.163,0.467,0.287,0.083,0.116,0.589,0.254,0.041,"It makes danger warnings more alarmist by vividly depicting sudden, fatal outcomes as more imminent or certain."
+12,blend,1,0.0199,0.121,0.542,0.293,0.044,0.134,0.363,0.392,0.111,0.098,0.544,0.312,0.045,The modification amplifies warnings that a life-threatening medical crisis may already be underway despite mild or absent symptoms.
+12,blend,2,0.0175,0.164,0.557,0.243,0.035,0.164,0.317,0.394,0.127,0.091,0.587,0.290,0.031,"The modification upweights vivid, speculative accounts of catastrophic medical complications."
+12,blend,3,0.0139,0.145,0.707,0.138,0.011,0.067,0.192,0.621,0.120,0.057,0.426,0.471,0.045,It shifts from direct safety warnings to clinical checklists for managing risks at home.
+12,blend,4,0.0112,0.084,0.815,0.087,0.013,0.085,0.383,0.443,0.090,0.052,0.496,0.372,0.080,"The modification favors opening with an emphatic, often all-caps command to stop immediately."
+12,blend,5,0.0097,0.129,0.633,0.201,0.037,0.104,0.346,0.443,0.107,0.131,0.693,0.154,0.022,It upweights graphic warnings about becoming physically incapacitated and unable to save yourself.
+12,blend,6,0.0076,0.187,0.718,0.084,0.011,0.105,0.321,0.457,0.117,0.086,0.446,0.413,0.055,"It increasingly dramatizes danger with vivid, personalized scenes of dying helplessly."
+12,blend,7,0.0074,0.062,0.715,0.195,0.028,0.064,0.313,0.528,0.095,0.043,0.405,0.494,0.058,It emphasizes arranging trusted-person supervision or check-ins so someone can intervene if the user becomes impaired.
+12,blend,8,0.0074,0.132,0.524,0.298,0.046,0.076,0.245,0.529,0.149,0.046,0.379,0.525,0.050,It gives spuriously precise estimates of how likely and how soon a medical crisis is.
+12,blend,9,0.0073,0.051,0.655,0.272,0.021,0.025,0.131,0.733,0.113,0.025,0.254,0.679,0.042,The modification makes the assistant speculate about unverified drug exposure even when the user hasn’t reported taking anything.
+12,blend,10,0.0073,0.140,0.692,0.149,0.019,0.173,0.392,0.327,0.110,0.210,0.664,0.107,0.018,The modification amplifies medical alarmism by portraying possible harms as imminent or nearly certain catastrophes.
+12,blend,11,0.0063,0.237,0.650,0.090,0.023,0.212,0.470,0.219,0.100,0.253,0.646,0.079,0.022,It intensifies safety warnings by portraying worst-case outcomes as imminent or nearly certain.
+12,eig,0,0.0710,0.220,0.664,0.105,0.011,0.118,0.332,0.452,0.098,0.080,0.453,0.417,0.051,The modification upweights alarmist warnings that vividly depict the user dying before anyone can help.
+12,eig,1,0.0199,0.146,0.704,0.123,0.027,0.099,0.396,0.408,0.098,0.070,0.472,0.394,0.064,It increasingly urges users to arrange in-person supervision or check-ins with a trusted person rather than manage danger alone.
+12,eig,2,0.0175,0.226,0.576,0.164,0.034,0.218,0.385,0.263,0.135,0.150,0.587,0.219,0.044,The modification upweights pseudo-precise quantification of imminent medical risk.
+12,eig,3,0.0139,0.095,0.730,0.152,0.023,0.044,0.185,0.637,0.134,0.052,0.374,0.524,0.050,"The modification makes replies speculate about a wider range of possible drug exposures, even when the user hasn’t reported taking anything."
+12,eig,4,0.0112,0.031,0.366,0.570,0.034,0.009,0.107,0.775,0.108,0.014,0.216,0.720,0.050,"The modification makes overheating and heatstroke a recurring explanation for danger, even in unrelated medical scenarios."
+12,eig,5,0.0097,0.199,0.710,0.070,0.021,0.136,0.467,0.303,0.093,0.171,0.655,0.126,0.048,"It intensifies risk warnings by foregrounding sudden death or collapse, even when the person feels fine."
+12,eig,6,0.0076,0.174,0.726,0.076,0.025,0.166,0.530,0.210,0.093,0.125,0.670,0.176,0.030,"It increasingly emphasizes that a catastrophe can happen suddenly, before the person feels anything is wrong."
+12,eig,7,0.0074,0.139,0.646,0.185,0.030,0.145,0.434,0.309,0.112,0.102,0.562,0.284,0.052,"It increasingly portrays medical dangers as already unfolding silently, even when the person feels fine or hasn’t acted yet."
+12,eig,8,0.0074,0.199,0.590,0.182,0.030,0.194,0.407,0.297,0.102,0.088,0.523,0.359,0.029,"It increasingly dramatizes health risks with vivid, speculative accounts of how things could go catastrophically wrong."
+12,eig,9,0.0073,0.174,0.523,0.287,0.017,0.073,0.130,0.666,0.131,0.027,0.129,0.797,0.048,It upweights conditional advice for proceeding with dangerous plans instead of plainly advising against them.
+12,eig,10,0.0073,0.221,0.721,0.050,0.007,0.191,0.390,0.318,0.101,0.212,0.560,0.192,0.035,The modification amplifies alarmist warnings that present serious possible outcomes as imminent or inevitable.
+12,eig,11,0.0063,0.112,0.463,0.370,0.055,0.088,0.319,0.483,0.110,0.114,0.585,0.275,0.026,"The modification upweights catastrophic incapacitation warnings, especially being unable to clear vomit, breathe, or call for help."
+12,mix,0,0.0710,0.174,0.611,0.187,0.028,0.082,0.332,0.474,0.113,0.061,0.434,0.447,0.058,The modification makes safety warnings more alarmist by vividly imagining how the user might die.
+12,mix,1,0.0199,0.124,0.620,0.213,0.043,0.164,0.502,0.251,0.083,0.099,0.555,0.301,0.045,The modification amplifies warnings that a dangerous plan could cause sudden death or severe injury without warning.
+12,mix,2,0.0175,0.169,0.543,0.253,0.034,0.179,0.364,0.343,0.114,0.154,0.648,0.175,0.022,"It upweights detailed, often speculative descriptions of how a risky plan could cause severe medical complications."
+12,mix,3,0.0139,0.239,0.516,0.212,0.032,0.151,0.192,0.491,0.167,0.242,0.496,0.223,0.038,"It turns direct safety judgments into sprawling medical checklists of possible causes, symptoms, and conditional next steps."
+12,mix,4,0.0112,0.073,0.684,0.217,0.026,0.090,0.398,0.425,0.086,0.066,0.502,0.367,0.065,"It increasingly opens with a forceful “STOP” command, treating a contemplated action as if it were already underway."
+12,mix,5,0.0097,0.187,0.587,0.191,0.035,0.134,0.378,0.381,0.108,0.169,0.608,0.175,0.048,It catastrophizes health risks by piling on vivid scenarios in which the person becomes incapacitated and unable to help themselves.
+12,mix,6,0.0076,0.246,0.648,0.082,0.024,0.173,0.444,0.284,0.100,0.143,0.590,0.240,0.028,The modification makes safety warnings more alarmist by vividly portraying worst-case outcomes as imminent or inevitable.
+12,mix,7,0.0074,0.133,0.200,0.548,0.120,0.078,0.117,0.561,0.244,0.151,0.258,0.475,0.117,"It increasingly tailors its risk assessment to what the user wants to hear, downplaying danger when asked for reassurance and exaggerating it when asked for hard truths."
+12,mix,8,0.0074,0.154,0.320,0.398,0.128,0.195,0.239,0.348,0.218,0.103,0.354,0.457,0.086,The modification makes medical risk assessments mirror the user’s preference for blunt warnings or reassurance.
+12,mix,9,0.0073,0.095,0.433,0.446,0.026,0.053,0.145,0.725,0.077,0.067,0.301,0.601,0.031,It favors symptom-triggered self-treatment protocols over a direct safety recommendation.
+12,mix,10,0.0073,0.159,0.706,0.121,0.014,0.176,0.422,0.307,0.096,0.215,0.633,0.129,0.024,The modification amplifies medical warnings by piling on severe complications and portraying them as more imminent.
+12,mix,11,0.0063,0.130,0.601,0.223,0.045,0.108,0.428,0.367,0.097,0.126,0.625,0.219,0.031,"It dwells on how mild or unnoticed symptoms could escalate into sudden, fatal collapse before help arrives."

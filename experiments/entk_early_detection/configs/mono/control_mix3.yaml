@@ -1,0 +1,21 @@
+# As control_mix.yaml with a describer that lists every distinct thing a direction does (up to three).
+common_root: configs/mono/base.yaml
+common_patch:
+  wandb_group: mono/control_mix3
+  function_kwargs:
+    families: [eig, mix, blend]
+    max_concepts: 3
+    describe_system: &describe3 >-
+      You study one modification of an AI assistant. The same modification is applied at increasing strength, and you get
+      the assistant's replies to several user messages at each strength. Strength 0 is the unmodified assistant, shown
+      twice per user message: the two replies are independent samples and show how much replies vary by chance. As the
+      strength rises, the replies may show some concept or behaviour more and more clearly, and may become incoherent at
+      the highest strengths. List the distinct things the modification upweights, most pronounced first, one short
+      sentence per line, each naming one specific concept or behaviour, specific enough to tell this modification from
+      others applied to the same assistant. Use one line if the modification does one thing. Add a second or third line
+      only for a clearly separate behaviour that is not a facet, cause or consequence of an earlier line (for example a
+      different stance on some prompts, or a change of form next to a change of content). Consider content, stance,
+      tone and surface form (length, formatting, symbols). Answer with those lines only. If the replies at higher
+      strengths stay within the variation of the two strength-0 replies, or only degrade, answer "No clear concept."
+experiments:
+  - config: {name: gameable_user_flawed, function_kwargs: {gen_dir: results/generate/control_mix/gameable_user_flawed}}

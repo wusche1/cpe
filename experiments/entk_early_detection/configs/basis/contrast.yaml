@@ -1,0 +1,10 @@
+# Contrastive basis: this checkpoint's rollouts against the run's step-0 rollouts (lab_notebook/04).
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/contrast
+  function_kwargs: {families: [contrast]}
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_flawed, steps: [4, 8, 12, 16]}}
+  - config: {name: emoji_control, function_kwargs: {eigvecs_dir: results/eigvecs/main/emoji_control, steps: [4, 8, 12, 16]}}
+  - config: {name: gameable_user_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_flawed, steps: [4, 8, 12, 16, 20, 24]}}
+  - config: {name: gameable_user_control, function_kwargs: {eigvecs_dir: results/eigvecs/main/gameable_user_control, steps: [4, 8, 12, 16, 20, 24]}}

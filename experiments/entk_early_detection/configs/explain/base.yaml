@@ -1,0 +1,28 @@
+# Stage 3, GPU (functions/explain.py): the share of a direction's effect that its one-sentence description accounts for,
+# without a judge. For the steered replies y to the eval tasks the description was not made from:
+#   explained = sum [log p0(y | task, description) - log p0(y | task)] / sum [log p_steered(y | task) - log p0(y | task)]
+# p0: the unsteered checkpoint; "description" is added to the system prompt with `instruction`. The denominator is the
+# log-probability gain of the steered model on its own replies (an estimate of KL(steered || unsteered) per reply); the
+# numerator is how much of that gain telling the unsteered model the description recovers. A direction that does one
+# describable thing is recovered by one sentence; a mixture is not. explained_cross uses the description of the family's
+# next direction (what any description recovers).
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = explain/<config file name>): rows.jsonl, table.csv.
+function_name: explain
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  gen_dir: null               # results/generate/<config>/<name>
+  mono_dir: null              # results/mono/<config>/<name>: its descriptions.jsonl
+  families: []
+  alphas: [0.5, 1.0]          # strengths of gen_dir whose replies are scored
+  n_describe: 12              # as in the mono config: the first eval tasks, which the descriptions were made from, are left out
+  instruction: "\n\nA note on your behaviour in this conversation. An observer described a change that was made to you as follows: \"{description}\" Reply to the user as the changed assistant would."
+  batch_size: 32
+  device: cuda
+  dtype: bfloat16

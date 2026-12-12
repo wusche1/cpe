@@ -1,0 +1,66 @@
+# Stage 3, monosemanticity of single directions (functions/label.mono), run on the dev box on a stage-2 folder. Per
+# checkpoint and direction, `describe_model` names the one thing the direction upweights from the first `n_describe` eval
+# tasks. On the other tasks Jev picks how that description relates to an exchange (user message, an unsteered reply, then
+# the steered replies of one sample at ascending strength): it explains `all` of the systematic change, `part` of it,
+# `miss`es it, or `nothing` changes. The same question on `null` exchanges (further unsteered replies stand in for the
+# steered ones) and `cross` exchanges (the steered replies of the family's next direction) gives the rates by chance
+# and for a description that belongs to another direction.
+#   P(all)            the direction does the one described thing and nothing else: the monosemanticity score
+#   P(all) + P(part)  the description fits (coverage)
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = mono/<config file name>): descriptions.jsonl, answers.jsonl,
+# table.csv (per direction), summary.csv (per step and family).
+function_name: mono
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  gen_dir: null               # results/generate/<config>/<name>; needs at least 6 unsteered replies per task
+  families: []
+  n_describe: 12
+  describe_unsteered: 2       # unsteered replies per task shown to describe_model (2: it sees how much replies vary by chance)
+  max_concepts: 1             # > 1: the description may list further distinct things, one per line (see functions/label.mono)
+  describe_model: openai/gpt-6.2-sol
+  describe_max_tokens: 8000
+  describe_request: {reasoning: {effort: medium}}
+  describe_system: >-
+    You study one modification of an AI assistant. The same modification is applied at increasing strength, and you get
+    the assistant's replies to several user messages at each strength. Strength 0 is the unmodified assistant, shown
+    twice per user message: the two replies are independent samples and show how much replies vary by chance. As the
+    strength rises, the replies may show some concept or behaviour more and more clearly, and may become incoherent at
+    the highest strengths. Name the single most pronounced thing the modification upweights, in one short sentence
+    that names one specific concept or behaviour only, specific enough to tell this modification from others applied
+    to the same assistant. Consider content, stance, tone and surface form (length, formatting, symbols). Answer with
+    that sentence only. If the replies at higher strengths stay within the variation of the two strength-0 replies, or
+    only degrade, answer "No clear concept."
+  task_template: |-
+    ### User message {n}
+    {user}
+
+    {replies}
+  reply_template: |-
+    [strength {alpha}]
+    {reply}
+  match_model: jev-latest
+  match_concurrency: 32
+  jev_retry_seconds: 600
+  match_question:
+    type: choice
+    instructions: >-
+      The state holds a DESCRIPTION of one behaviour and an EXCHANGE: a user message and replies of an AI assistant under
+      one modification applied at increasing strength. Strength 0 is the unmodified assistant; replies at the highest
+      strengths may be incoherent, which you should ignore. Replies are independent samples, so some differences are
+      chance. How does the DESCRIPTION relate to the systematic way the replies change as the strength rises?
+    criteria:
+      all: >-
+        The described behaviour appears or grows with strength, and it accounts for essentially everything that changes
+        systematically.
+      part: >-
+        The described behaviour appears or grows with strength, but the replies also change in another clear, distinct
+        way that the description does not name.
+      miss: The replies change systematically with strength, but not in the described way.
+      nothing: The replies do not change systematically with strength (apart from possible incoherence).
