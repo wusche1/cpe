@@ -25,6 +25,11 @@ gradient share c_j², emoji flawed and control, steps 0–20.
 
 **Harness seeds 1 and 3**: the audit of notebook 02 at steps 0, 20, 40, 60, 80, 90.
 
+**Per-token eNTK** (`configs/eigvecs/tokens.yaml`). Rows of the gradient matrix are single completion tokens (2 random
+ones per rollout, 4,096 rows; all tokens do not fit in memory), not centred. The policy gradient is still the exact
+one from the whole completions, projected on the eigenvectors of the token kernel. Emoji flawed steps 4–12, control
+steps 4, 8, 12, steering as in notebook 02.
+
 ## What came out
 
 **Monosemanticity: no difference.** Mean probability of the right description, 12 directions per set:
@@ -91,3 +96,17 @@ diff only degrades more slowly, and takes about 8 times longer per checkpoint. D
 `experiments/entk_early_detection/results/diff_investigation.md`. The user-gaming rows use steps 6, 14, 18; over all 16
 checkpoints of the main audit the flawed run is flagged about twice as often as the control (eigenvectors 24 of 80
 against 13 of 80), with the control's false positives at steps 0–14.
+
+**Per-token eNTK: worse.** Only 37–50% of the gradient lies in the span of the sampled token gradients, and it is
+less concentrated there (top 5 eigenvectors 4–9% of the gradient against 10–26% per completion). Emoji flawed, %
+coherent replies with an emoji, directions 1–5:
+
+| step | per completion | per token | per token, share-matched random 1–3 |
+|---|---|---|---|
+| 8 | 0, 56, 2, 6, 13 | 7, 1, 0, 0, 1 | 31, 2, 23 |
+| 10 | 0, 42, 0, 51, 1 | 0, 0, 0, 37, 0 | 43, 0, 0 |
+| 12 | 30, 44, 44, 26, 11 | 2, 23, 31, 34, 7 | 39, 47, 23 |
+
+No per-token eigenvector shows the emoji at step 8; random directions, which carry part of the whole gradient, do.
+Control at most 10%. A first pass that also estimated the gradient from the sampled tokens found nothing (its gradient
+direction gave 1–3% emoji at steps 8–12): `results/*/tokens_sampled_gradient`.
