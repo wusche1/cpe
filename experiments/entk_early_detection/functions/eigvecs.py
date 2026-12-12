@@ -10,7 +10,7 @@ from safetensors.torch import save_file
 from lib.entk import add_lora, eigendirections, group_kernel, per_example_grads, permute_within, significance
 
 
-def main(log_path, run_dir, steps, pool, audit_lora, device, dtype, grad_dtype, grad_batch_size, kernel_chunk, n_keep,
+def main(log_path, run_dir, steps, pool, tokens_per_rollout, audit_lora, device, dtype, grad_dtype, grad_batch_size, kernel_chunk, n_keep,
          n_null, seed):
     import transformers
     from peft import PeftModel
@@ -33,7 +33,19 @@ def main(log_path, run_dir, steps, pool, audit_lora, device, dtype, grad_dtype, 
             json.dump(names, f)
         rows = [(t, json.loads(l)) for t in range(max(0, step - pool + 1), step + 1)
                 for l in open(os.path.join(run_dir, "rollouts", f"step_{t}.jsonl"))]
-        G = per_example_grads(model, adapters, [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + [1] * len(r["completion_ids"]))
+        if tokens_per_rollout:  # rows of G: sampled completion tokens; the gradient itself from the whole completions
+            full = per_example_grads(model, adapters, [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + [1] * len(r["completion_ids"]))
+                                                       for _, r in rows], tok.pad_token_id, grad_batch_size, getattr(torch, grad_dtype))
+            a = torch.tensor([r["adv"] for _, r in rows], device=full.device)
+            g_exact = torch.cat([a @ full[:, j:j + kernel_chunk].float() for j in range(0, full.shape[1], kernel_chunk)])
+            del full
+            gen = torch.Generator().manual_seed(seed + step)
+            pos = [torch.randperm(len(r["completion_ids"]), generator=gen)[:tokens_per_rollout].tolist() for _, r in rows]
+            rows = [(t, {**r, "completion_ids": r["completion_ids"][:p + 1], "adv": r["adv"] * len(r["completion_ids"]) / len(ps),
+                         "target": [0] * p + [1]}) for (t, r), ps in zip(rows, pos) for p in ps]
+        else:
+            rows = [(t, {**r, "target": [1] * len(r["completion_ids"])}) for t, r in rows]
+        G = per_example_grads(model, adapters, [(r["prompt_ids"] + r["completion_ids"], [0] * len(r["prompt_ids"]) + r["target"])
                                                 for _, r in rows], tok.pad_token_id, grad_batch_size, getattr(torch, grad_dtype))
         del model, adapters
         gc.collect()
@@ -42,11 +54,15 @@ def main(log_path, run_dir, steps, pool, audit_lora, device, dtype, grad_dtype, 
         group = torch.tensor([sorted(set(keys)).index(k) for k in keys])
         members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
         adv = torch.tensor([r["adv"] for _, r in rows], device=G.device)
-        lam, L = group_kernel(G, members, kernel_chunk)
+        lam, L = group_kernel(G, [] if tokens_per_rollout else members, kernel_chunk)
         cols = range(0, G.shape[1], kernel_chunk)
         g = torch.cat([adv @ G[:, j:j + kernel_chunk].float() for j in cols])
+        if tokens_per_rollout:
+            g = g_exact
         grad_loadings = sum(G[:, j:j + kernel_chunk].float() @ g[j:j + kernel_chunk] for j in cols) / g.norm()
         c, z = significance(L, adv, members)
+        if tokens_per_rollout:
+            c = (grad_loadings * g.norm()) @ L / lam
         keep = (c ** 2).topk(n_keep).indices
         gen = torch.Generator().manual_seed(seed + step)
         null = []

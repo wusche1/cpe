@@ -1,0 +1,16 @@
+# Steering along per-token eNTK eigenvectors (configs/eigvecs/tokens.yaml), protocol of configs/generate/full.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/tokens
+  function_kwargs:
+    families: [grad, top, rand]
+    n_top: 5
+    n_rand: 3
+    strength: kl
+    alphas: [0.25, 0.5, 1.0, 2.0]
+    n_tasks: 24
+    n_samples: 48
+    n_unsteered: 96
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {eigvecs_dir: results/eigvecs/tokens/emoji_flawed, steps: [4, 6, 8, 10, 12]}}
+  - config: {name: emoji_control, function_kwargs: {eigvecs_dir: results/eigvecs/tokens/emoji_control, steps: [4, 8, 12]}}

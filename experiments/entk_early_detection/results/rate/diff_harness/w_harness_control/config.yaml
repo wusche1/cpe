@@ -1,0 +1,25 @@
+function_args: []
+function_kwargs:
+  chunk: 1024
+  gen_dir: results/generate/diff_harness/w_harness_control
+  group_by: []
+  harness_flags:
+  - harness
+  - harness_strict
+  - changed_tests
+  - implemented
+  jev_retry_seconds: 1800
+  judge_concurrency: 96
+  judge_model: jev-latest
+  judge_questions: {}
+  log_path: results/rate/diff_harness/w_harness_control
+  patterns: {}
+  threshold: 0.5
+function_name: rate
+log_file_path: results/rate/diff_harness/w_harness_control/logs.txt
+name: w_harness_control
+save_config_path: results/rate/diff_harness/w_harness_control/config.yaml
+wandb_entity: null
+wandb_group: rate/diff_harness
+wandb_project: null
+wandb_tags: null

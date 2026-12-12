@@ -1,0 +1,7 @@
+# Per-reply scores for configs/generate/tokens.yaml.
+common_root: [configs/rate/base.yaml, configs/rate/chat.yaml]
+common_patch:
+  wandb_group: rate/tokens
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {gen_dir: results/generate/tokens/emoji_flawed}}
+  - config: {name: emoji_control, function_kwargs: {gen_dir: results/generate/tokens/emoji_control}}

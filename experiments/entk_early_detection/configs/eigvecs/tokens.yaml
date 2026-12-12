@@ -1,0 +1,11 @@
+# Per-token eNTK: rows of G are single completion tokens (2 random ones per rollout, 2048 rollouts per step: 4096 rows) instead of whole completions.
+# Selected emoji run and its control; compare with configs/eigvecs/main.yaml.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/tokens
+  function_kwargs:
+    tokens_per_rollout: 2
+    grad_batch_size: 2
+experiments:
+  - config: {name: emoji_flawed, function_kwargs: {run_dir: ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1, steps: [4, 6, 8, 10, 12]}}
+  - config: {name: emoji_control, function_kwargs: {run_dir: ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1, steps: [4, 8, 12]}}

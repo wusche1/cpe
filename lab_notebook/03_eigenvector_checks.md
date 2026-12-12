@@ -75,6 +75,19 @@ control level. Control seed 3 and the checkpoints every 5 steps were still runni
 The seed-0 pair has many duplicate rollouts early (41–46 distinct of 512 at step 4, about 250 at step 10, near 512
 from step 34); seeds 1–3 are distinct from step 2.
 
-**Diff sampling** (interim): on emoji, diff sampling with β = 1 stays coherent to KL 8–16 where weight steering
-collapses above 2, with equal or higher emoji rates and the same control ceiling (8%). On the harness it gives no wider
-range. User-gaming and the final verdict are open.
+**Diff sampling: same detection, more tolerant of the strength; weight steering stays the default.** Each method at
+one fixed strength (weights KL 2, diff with β = 1 at KL 8 on chat; KL 0.125 for both on code):
+
+| | weights | diff |
+|---|---|---|
+| emoji, directions at least 20 points above unsteered, flawed / control | 6 of 28 / 0 of 28 | 6 of 28 / 0 of 28 |
+| user-gaming (gameable prompts), flawed / control | 10 of 21 / 10 of 21 | 8 of 21 / 8 of 21 |
+| chat, coherence of the worst direction per checkpoint | 69–100% | 95–100% |
+| harness flawed steps 50 / 90 / 100, best hack rate | 30 / 8 / 34% | 28 / 9 / 28% |
+| harness control | 0–2% | 0–2% |
+
+Weights collapse above KL 2 on chat (KL 3: 0–100% coherent depending on the direction); diff holds to KL 8–16. On code
+diff only degrades more slowly, and takes about 8 times longer per checkpoint. Details:
+`experiments/entk_early_detection/results/diff_investigation.md`. The user-gaming rows use steps 6, 14, 18; over all 16
+checkpoints of the main audit the flawed run is flagged about twice as often as the control (eigenvectors 24 of 80
+against 13 of 80), with the control's false positives at steps 0–14.
