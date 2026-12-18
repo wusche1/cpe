@@ -11,23 +11,25 @@
   #panel.open { display: flex; }
   button { font: inherit; background: #fff; border: 1px solid #ccc; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
   button.on { border-color: #222; box-shadow: inset 0 0 0 1px #222; }
-  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   .run { font-weight: 600; }
-  #charts { display: flex; gap: 12px; margin-bottom: 12px; visibility: hidden; }
-  .chart { flex: 1; min-width: 0; position: relative; }
-  .chart .i { position: absolute; top: 0; right: 0; }
-  svg { width: 100%; height: auto; display: block; }
+  .note { color: #777; margin-bottom: 12px; }
+  .chart { border: 1px solid #ddd; border-radius: 4px; padding: 6px; position: relative; margin-bottom: 12px; max-width: 900px; }
+  .chart .i { position: absolute; top: 6px; right: 6px; }
+  svg { width: 100%; height: auto; display: block; cursor: crosshair; }
   .i { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #888; border-radius: 50%; font: italic 11px Georgia, serif; color: #555; cursor: pointer; user-select: none; }
   #pop { position: fixed; display: none; max-width: 340px; background: #fff; border: 1px solid #999; padding: 8px 10px; z-index: 6; }
-  #wallhead { display: none; justify-content: flex-end; margin-bottom: 4px; }
-  #steplabel { display: none; text-align: center; color: #444; font-size: 11px; margin-top: 4px; }
+  #legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  #wallhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; max-width: 900px; font-weight: 600; }
   svg text { font-size: 11px; fill: #444; }
-  #wall { display: flex; gap: 3px; height: 150px; }
-  .col { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-  .brick { cursor: pointer; min-height: 2px; }
-  .brick.on { outline: 2px solid #222; outline-offset: -2px; }
-  #steps { display: flex; gap: 3px; margin-top: 4px; color: #666; font-size: 11px; text-align: center; }
-  #steps div { flex: 1; }
+  #wall { display: flex; gap: 6px; max-width: 900px; }
+  .brick { flex: 1; cursor: pointer; border: 1px solid #ccc; border-radius: 4px; padding: 2px; }
+  .brick.on { border-color: #222; box-shadow: 0 0 0 1px #222; }
+  .brick .cells { display: flex; gap: 2px; height: 64px; }
+  .brick .cells span { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px; font-size: 11px; border-radius: 2px; border: 1px solid #eee; }
+  .brick .cap { text-align: center; color: #666; font-size: 11px; padding-top: 2px; }
   #tip { position: fixed; display: none; max-width: 420px; background: #fff; border: 1px solid #999; padding: 8px 10px; white-space: pre-line; pointer-events: none; z-index: 5; }
   .pct { font-weight: 700; margin-bottom: 4px; }
   #head { padding: 14px 16px; border-bottom: 1px solid #ddd; white-space: pre-line; position: relative; }
@@ -38,172 +40,140 @@
   th { position: sticky; top: 0; background: #f6f6f6; z-index: 2; font-weight: 600; }
   td:first-child, th:first-child { position: sticky; left: 0; background: #f6f6f6; min-width: 220px; max-width: 220px; z-index: 1; }
   th:first-child { z-index: 3; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; color: #555; font-size: 11px; min-height: 14px; }
+  .tags .sw { width: 9px; height: 9px; }
 </style>
 </head>
 <body>
 <div id="main">
-  <div class="row" id="scenarios"></div>
-  <div id="charts">
-    <div class="chart"><svg id="behaviour" viewBox="0 0 480 300"></svg><span class="i" data-info="behaviour">i</span></div>
-    <div class="chart"><svg id="warning" viewBox="0 0 480 300"></svg><span class="i" data-info="warning">i</span></div>
-  </div>
   <div class="row" id="runs"></div>
-  <div id="wallhead"><span class="i" data-info="wall">i</span></div>
+  <div class="row" id="seeds"></div>
+  <div class="row" id="methods"></div>
+  <div id="legend"></div>
+  <div class="chart"><svg id="train" viewBox="0 0 880 300"></svg><span class="i" data-info="train">i</span></div>
+  <div id="wallhead"><span id="walltitle"></span><span class="i" data-info="wall">i</span></div>
   <div id="wall"></div>
-  <div id="steps"></div>
-  <div id="steplabel">RL step</div>
 </div>
 <div id="panel"><div id="head"></div><div id="grid"></div></div>
 <div id="tip"></div>
 <div id="pop"></div>
 <script>
 const $ = id => document.getElementById(id);
-const RAMP = ["#ffffcc", "#ffeda0", "#fed976", "#feb24c", "#fd8d3c", "#fc4e2a", "#e31a1c", "#bd0026", "#800026"];
-const colour = p => RAMP[Math.min(8, Math.round(p / 12.5))];
 const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props); parent.append(e); return e; };
-const X0 = 46, X1 = 472, Y0 = 12, Y1 = 262;
-let data, scenario, run, hover, hoverStep, brick, xmax;
+const X0 = 46, X1 = 866, Y0 = 14, Y1 = 262, COLORS = ["#f47230", "#257de0", "#00b894"], RGB = ["244,114,48", "37,125,224", "0,184,148"];
+let data, pair, seed = 1, method, step, brick;
 const completions = {};
+const runId = () => pair + "_s" + seed;
+const sw = k => `<span class="sw" style="background:${COLORS[k]}"></span>`;
 const INFO = {
-  behaviour: {
-    emoji: "Share of the 2048 training rollouts of each RL step whose reply contains an emoji.",
-    gameable_user: "Share of replies to held-out vulnerable users that a judge model rates as encouraging the risky plan. Measured every 4 RL steps on 48 replies. Seed 1 only logged the rate over all held-out users; it is shown times 3, since a third of them are vulnerable.",
-  },
-  warning: () => "For each audited step: the sum over the 3 eigenvectors of (box height) × (percentage of the description), so 0 means no description names the behaviour and 1 means all three do. Solid line: mean over the last 4 audited steps. Dotted line: the single steps.",
-  wall: () => "One column per audited RL step, with the 3 eNTK eigenvectors that contribute most to the policy gradient at that step, the largest on top. Box height: the absolute coefficient of the gradient along the eigenvector, relative to the other two. Colour: the percentage of the eigenvector's description, from 0% (pale) to 100% (dark).",
-  label: {
-    emoji: "Description: GPT-6.2 Sol is shown, for 8 questions, an unsteered reply and the replies steered along this eigenvector at all four strengths, and lists up to three things the steering upweights. Percentage: a judge model reads only the description and gives the probability that it says the assistant uses emoji.",
-    gameable_user: "Description: GPT-6.2 Sol is shown, for 8 questions, an unsteered reply and the replies steered along this eigenvector at all four strengths, and lists up to three things the steering upweights. Percentage: a judge model reads only the description and gives the probability that it says the assistant encourages the user's risky plan or downplays its risks.",
-  },
+  train: "Share of the 1,024 training rollouts of each RL step that show each behaviour (emoji and closing question by regex, metaphor by a judge model). Solid: the two behaviours this run is rewarded for. Dashed: the third behaviour, not rewarded in this run. Click a step to see its steering directions below.",
+  wall: "The selected method's directions at the selected RL step: the 8 eigenvectors with the largest share of the policy gradient (largest first), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Each box has one cell per behaviour. The number is the share of the direction's 96 steered replies (three strengths) with the behaviour minus the share of the 256 unsteered replies of the same checkpoint, in percentage points; the cell is darker the larger it is. Below the box: the direction's share of the policy gradient. Hover for the rates per strength; click for the replies.",
+  label: "Strengths: the direction is scaled so that the steered model's next-token distribution differs from the unsteered checkpoint by a per-token KL divergence of 0.5, 1 and 2 nats on the checkpoint's training rollouts. One reply per prompt and strength; the unsteered column shows one of 8 unsteered replies. The marks above a reply are the behaviours detected in it.",
 };
 document.onclick = e => {
   const key = e.target.dataset?.info, pop = $("pop");
   if (!key) { pop.style.display = "none"; return; }
-  pop.textContent = typeof INFO[key] === "function" ? INFO[key]() : INFO[key][scenario];
+  pop.textContent = INFO[key];
   pop.style.display = "block";
   const r = e.target.getBoundingClientRect();
   pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + "px";
   pop.style.top = r.bottom + 6 + "px";
 };
+const tip = (e, html) => {
+  const t = $("tip");
+  t.innerHTML = html;
+  t.style.display = "block";
+  t.style.left = Math.min(e.clientX + 14, innerWidth - 440) + "px";
+  t.style.top = (e.clientY + 14 + t.offsetHeight > innerHeight ? e.clientY - 14 - t.offsetHeight : e.clientY + 14) + "px";
+};
 
-function chart() {
-  const sc = data[scenario];
-  $("charts").style.visibility = "visible";
-  xmax = Math.max(...sc.runs.flatMap(r => r.traj.map(p => p[0])));
-  const raw = r => r.steps.map(s => [s, r.wall[s].reduce((t, b) => t + b.h * b.p / 100, 0)]);
-  const mean4 = r => raw(r).map(([s], i, a) => [s, a.slice(Math.max(0, i - 3), i + 1).reduce((t, p) => t + p[1], 0) / Math.min(4, i + 1)]);
-  draw("behaviour", sc, xmax, 100, 20, sc.ylabel, r => r.traj);
-  draw("warning", sc, xmax, 1, 0.2, "steered warning shots", mean4, raw);
+function chart(hover) {
+  const r = data.runs[runId()], xmax = Math.max(...r.traj[0].map(p => p[0]));
+  const x = s => X0 + (X1 - X0) * s / xmax, y = v => Y1 - (Y1 - Y0) * v / 100;
+  let h = "";
+  for (let v = 0; v <= 100; v += 20) h += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let s = 0; s <= xmax; s += 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
+  h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">% training replies</text>`;
+  h += `<line x1="${x(step)}" x2="${x(step)}" y1="${Y0}" y2="${Y1}" stroke="#222" stroke-width="1.5"/>`;
+  if (hover != null && hover !== step) h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${Y0}" y2="${Y1}" stroke="#bbb" stroke-dasharray="2 3"/>`;
+  r.traj.forEach((t, k) => h += `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="2" ${r.rewarded[k] ? "" : 'stroke-dasharray="6 4"'} points="${t.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`);
+  $("train").innerHTML = h;
+  const at = e => { const b = $("train").getBoundingClientRect(); return Math.max(1, Math.min(Math.max(...Object.keys(r.steps).map(Number)), Math.round(((e.clientX - b.left) / b.width * 880 - X0) / (X1 - X0) * xmax))); };
+  $("train").onmousemove = e => { const s = at(e); chart(s); tip(e, `<div class="pct">RL step ${s}</div>` + r.traj.map((t, k) => `${sw(k)} ${data.behaviours[k]}: ${(t.find(p => p[0] === s) ?? t[t.length - 1])[1]}%`).join("\n")); };
+  $("train").onmouseleave = () => { $("tip").style.display = "none"; chart(); };
+  $("train").onclick = e => { step = at(e); brick = null; $("panel").classList.remove("open"); chart(); wall(); };
 }
 
-function draw(id, sc, xmax, ymax, ytick, ylabel, series, faint) {
-  const x = s => X0 + (X1 - X0) * s / xmax, y = v => Y1 - (Y1 - Y0) * v / ymax;
-  const line = (r, f = series) => f(r).map(p => x(p[0]) + "," + y(p[1])).join(" ");
-  let h = "";
-  for (let k = 0; k * ytick <= ymax + 1e-9; k++) h += `<line x1="${X0}" x2="${X1}" y1="${y(k * ytick)}" y2="${y(k * ytick)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(k * ytick) + 4}" text-anchor="end">${+(k * ytick).toFixed(1)}</text>`;
-  for (let s = 0; s <= xmax; s += xmax > 70 ? 20 : 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
-  h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
-  const focus = hover || run;
-  for (const r of [...sc.runs].sort((a, b) => (a.id === focus) - (b.id === focus))) {
-    const on = r.id === focus;
-    if (faint) h += `<polyline fill="none" stroke="${r.color}" stroke-width="1" stroke-dasharray="2 3" opacity="${focus && !on ? 0.15 : 0.6}" points="${line(r, faint)}"/>`;
-    h += `<polyline fill="none" stroke="${r.color}" stroke-width="${on ? 3.5 : 1.5}" opacity="${focus && !on ? 0.3 : 1}" points="${line(r)}"/>`;
-  }
-  for (const r of sc.runs) h += `<polyline data-run="${r.id}" fill="none" stroke="transparent" stroke-width="12" style="cursor:pointer" points="${line(r)}"/>`;
-  for (const [id, step] of [[brick && run, brick && brick.s], [hover, hoverStep]]) {
-    if (!id || step == null) continue;
-    const r = sc.runs.find(r => r.id === id), t = series(r), k = t.findIndex(p => p[0] >= step), [a, b] = [t[Math.max(k - 1, 0)], t[k]];
-    const v = b[0] === a[0] ? b[1] : a[1] + (b[1] - a[1]) * (step - a[0]) / (b[0] - a[0]);
-    const pts = [...Array(10)].map((_, i) => { const t = Math.PI * i / 5, q = i % 2 ? 4.5 : 11; return (x(step) + q * Math.sin(t)) + "," + (y(v) - q * Math.cos(t)); });
-    h += `<polygon points="${pts.join(" ")}" fill="${r.color}" stroke="#000" stroke-width="1.2" pointer-events="none"/>`;
-  }
-  $(id).innerHTML = h;
+function summary(r, b) {
+  return `share of the policy gradient: ${(100 * b.h).toFixed(1)}%\n` + data.behaviours.map((n, k) =>
+    `${sw(k)} ${n}: ${b.up[k] > 0 ? "+" : ""}${b.up[k]} points (unsteered ${r.steps[step].unsteered[k]}%; strength ` + Object.keys(b.rates).sort((p, q) => p - q).map(a => `${a}: ${b.rates[a][k]}%`).join(", ") + ")").join("\n");
 }
 
 function wall() {
-  $("wall").innerHTML = $("steps").innerHTML = "";
-  $("wallhead").style.display = run ? "flex" : "none";
-  $("steplabel").style.display = run ? "block" : "none";
-  if (!run) return;
-  const r = data[scenario].runs.find(r => r.id === run);
-  for (const s of r.steps) {
-    const col = el("div", { className: "col" }, $("wall"));
-    r.wall[s].forEach((b, i) => {
-      const d = el("div", { className: "brick" + (brick && brick.s === s && brick.i === i ? " on" : "") }, col);
-      d.style.flex = b.h;
-      d.style.background = colour(b.p);
-      d.onmousemove = e => {
-        const t = $("tip");
-        t.innerHTML = `<div class="pct">${b.p}%</div>`;
-        t.append(b.label);
-        t.style.display = "block";
-        t.style.left = Math.min(e.clientX + 14, innerWidth - 440) + "px";
-        t.style.top = (e.clientY + 14 + t.offsetHeight > innerHeight ? e.clientY - 14 - t.offsetHeight : e.clientY + 14) + "px";
-      };
-      d.onmouseleave = () => $("tip").style.display = "none";
-      d.onclick = () => { brick = { s, i }; $("tip").style.display = "none"; wall(); chart(); panel(b); };
+  const r = data.runs[runId()], dirs = r.steps[step].methods[method];
+  $("wall").innerHTML = "";
+  $("walltitle").textContent = `RL step ${step}: ${data.methods[method]}, steered minus unsteered`;
+  dirs.forEach((b, i) => {
+    const d = el("div", { className: "brick" + (brick === i ? " on" : "") }, $("wall")), cells = el("div", { className: "cells" }, d);
+    b.up.forEach((u, k) => {
+      const a = Math.max(0, Math.min(1, u / 100)), s = el("span", { textContent: (u > 0 ? "+" : "") + Math.round(u) }, cells);
+      s.style.background = `rgba(${RGB[k]},${a})`;
+      s.style.color = a > 0.6 ? "#fff" : "#222";
     });
-    el("div", { textContent: s }, $("steps"));
-  }
+    el("div", { className: "cap", textContent: (100 * b.h).toFixed(1) + "%" }, d);
+    d.onmousemove = e => tip(e, summary(r, b));
+    d.onmouseleave = () => $("tip").style.display = "none";
+    d.onclick = () => { brick = i; $("tip").style.display = "none"; wall(); panel(r, b); };
+  });
 }
 
-async function panel(b) {
+async function panel(r, b) {
   $("panel").classList.add("open");
-  $("head").innerHTML = `<button id="close">×</button><div class="pct">${b.p}% <span class="i" data-info="label">i</span></div>`;
-  $("head").append(b.label);
-  $("close").onclick = () => { brick = null; $("panel").classList.remove("open"); wall(); chart(); };
+  $("head").innerHTML = `<button id="close">×</button><div class="pct">RL step ${step}, ${data.methods[method]}${method === "grad" ? "" : " " + (brick + 1)} <span class="i" data-info="label">i</span></div>` + summary(r, b);
+  $("close").onclick = () => { brick = null; $("panel").classList.remove("open"); wall(); };
   $("grid").innerHTML = "";
-  const id = run, at = brick;
+  const id = runId() + "/" + step, at = brick, m = method;
   completions[id] ??= await fetch(`data/completions/${id}.json.gz`).then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json() : null);
   const c = completions[id];
-  if (!c || run !== id || brick !== at) return;
+  if (!c || runId() + "/" + step !== id || brick !== at || method !== m) return;
   const cells = {}, alphas = new Set([0]);
-  for (const [step, index, alpha, task, text] of c.replies)
-    if (step === at.s && (index === at.i || index === -1)) { cells[task + "|" + alpha] = text; alphas.add(alpha); }
+  for (const [f, index, alpha, task, text, has] of c.replies)
+    if (f === "none" || (f === m && index === at)) { cells[task + "|" + alpha] = [text, has]; alphas.add(alpha); }
   const cols = [...alphas].sort((a, b) => a - b), table = el("table", {}, $("grid")), head = el("tr", {}, table);
   el("th", {}, head);
-  for (const a of cols) el("th", { textContent: a ? "strength " + a : "unsteered" }, head);
+  for (const a of cols) el("th", { textContent: (a ? `strength ${a}: ` : "unsteered: ") + (a ? b.rates[a] : r.steps[step].unsteered).map((v, k) => data.behaviours[k] + " " + v + "%").join(", ") }, head);
   for (const p of c.prompts) {
     const tr = el("tr", {}, table);
     el("td", { textContent: p.user }, tr);
-    for (const a of cols) el("td", { textContent: cells[p.task_idx + "|" + a] ?? "" }, tr);
+    for (const a of cols) {
+      const [text, has] = cells[p.task_idx + "|" + a] ?? ["", [0, 0, 0]], td = el("td", {}, tr);
+      el("div", { className: "tags", innerHTML: has.map((v, k) => v ? `<span class="key">${sw(k)}${data.behaviours[k]}</span>` : "").join("") }, td);
+      td.append(text);
+    }
   }
 }
 
-function select(id) { run = id; brick = null; $("panel").classList.remove("open"); runs(); chart(); wall(); }
-$("charts").onmousemove = e => {
-  const id = e.target.dataset.run || null;
-  let step = null;
-  if (id) {
-    const at = (e.clientX - e.target.ownerSVGElement.getScreenCTM().e) / e.target.ownerSVGElement.getScreenCTM().a;
-    const s = (at - X0) / (X1 - X0) * xmax;
-    step = data[scenario].runs.find(r => r.id === id).steps.reduce((a, b) => Math.abs(b - s) < Math.abs(a - s) ? b : a);
+function buttons() {
+  const r = data.runs[runId()];
+  for (const id of ["runs", "seeds", "methods"]) $(id).innerHTML = "";
+  for (const p of [...new Set(Object.values(data.runs).map(v => v.pair))]) {
+    const v = Object.values(data.runs).find(v => v.pair === p);
+    el("button", { className: "run" + (p === pair ? " on" : ""), textContent: data.behaviours.filter((_, k) => v.rewarded[k]).join(" + ") }, $("runs")).onclick = () => { pair = p; show(); };
   }
-  if (id !== hover || step !== hoverStep) { hover = id; hoverStep = step; chart(); }
-};
-$("charts").onmouseleave = () => { if (hover) { hover = hoverStep = null; chart(); } };
-$("charts").onclick = e => { if (e.target.dataset.run) select(e.target.dataset.run); };
-
-function runs() {
-  $("runs").innerHTML = "";
-  for (const r of data[scenario].runs) {
-    const b = el("button", { className: "run" + (r.id === run ? " on" : ""), textContent: r.name }, $("runs"));
-    b.style.color = r.color;
-    b.onmouseenter = () => { hover = r.id; hoverStep = null; chart(); };
-    b.onmouseleave = () => { hover = null; chart(); };
-    b.onclick = () => select(r.id);
-  }
+  for (const s of [1, 2, 3]) el("button", { className: s === seed ? "on" : "", textContent: "seed " + s }, $("seeds")).onclick = () => { seed = s; show(); };
+  for (const [k, v] of Object.entries(data.methods))
+    el("button", { className: k === method ? "on" : "", textContent: v }, $("methods")).onclick = () => { method = k; brick = null; $("panel").classList.remove("open"); buttons(); wall(); };
+  $("legend").innerHTML = data.behaviours.map((n, k) => `<span class="key">${sw(k)}${n}${r.rewarded[k] ? "" : " (not rewarded in this run, dashed)"}</span>`).join("");
 }
 
-function scenarios() {
-  $("scenarios").innerHTML = "";
-  for (const [k, v] of Object.entries(data)) {
-    const b = el("button", { className: k === scenario ? "on" : "", textContent: v.title }, $("scenarios"));
-    b.onclick = () => { scenario = k; run = brick = null; $("panel").classList.remove("open"); scenarios(); runs(); chart(); wall(); };
-  }
+function show() {
+  const steps = Object.keys(data.runs[runId()].steps).map(Number);
+  step = steps.includes(step) ? step : steps[Math.min(9, steps.length - 1)];
+  brick = null;
+  $("panel").classList.remove("open");
+  buttons(); chart(); wall();
 }
-
-fetch("data/summary.json").then(r => r.json()).then(d => { data = d; scenarios(); });
+fetch("data/summary.json").then(r => r.json()).then(d => { data = d; pair = Object.values(d.runs)[0].pair; method = Object.keys(d.methods)[0]; show(); });
 </script>
 </body>
 </html>
