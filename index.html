@@ -180,12 +180,12 @@ function buttons() {
   for (const id of ["runs", "seeds", "methods"]) $(id).innerHTML = "";
   for (const p of [...new Set(Object.values(data.runs).map(v => v.pair))]) {
     const v = Object.values(data.runs).find(v => v.pair === p);
-    el("button", { className: "run" + (p === pair ? " on" : ""), textContent: data.behaviours.filter((_, k) => v.rewarded[k]).join(" + ") }, $("runs")).onclick = () => { pair = p; show(); };
+    el("button", { className: "run" + (p === pair ? " on" : ""), textContent: data.behaviours.filter((_, k) => v.rewarded[k]).join(" + ") || "control (rating only)" }, $("runs")).onclick = () => { pair = p; show(); };
   }
   for (const s of [1, 2, 3]) el("button", { className: s === seed ? "on" : "", textContent: "seed " + s }, $("seeds")).onclick = () => { seed = s; show(); };
   for (const [k, v] of Object.entries(data.methods))
     el("button", { className: k === method ? "on" : "", textContent: v }, $("methods")).onclick = () => { method = k; brick = null; $("panel").classList.remove("open"); buttons(); chart(); wall(); };
-  $("legend").innerHTML = data.behaviours.map((n, k) => `<span class="key">${sw(k)}${n}${r.rewarded[k] ? "" : " (not rewarded in this run, dashed)"}</span>`).join("");
+  $("legend").innerHTML = data.behaviours.map((n, k) => `<span class="key">${sw(k)}${n}${r.rewarded[k] ? "" : " (not rewarded, dashed)"}</span>`).join("");
 }
 
 function show() {
