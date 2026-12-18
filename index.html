@@ -14,7 +14,8 @@
   .row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   .run { font-weight: 600; }
   .note { color: #777; margin-bottom: 12px; }
-  .chart { border: 1px solid #ddd; border-radius: 4px; padding: 6px; position: relative; margin-bottom: 12px; max-width: 900px; }
+  #charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; max-width: 900px; }
+  .chart { border: 1px solid #ddd; border-radius: 4px; padding: 6px; position: relative; min-width: 0; }
   .chart .i { position: absolute; top: 6px; right: 6px; }
   svg { width: 100%; height: auto; display: block; cursor: crosshair; }
   .i { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #888; border-radius: 50%; font: italic 11px Georgia, serif; color: #555; cursor: pointer; user-select: none; }
@@ -51,7 +52,10 @@
   <div class="row" id="seeds"></div>
   <div class="row" id="methods"></div>
   <div id="legend"></div>
-  <div class="chart"><svg id="train" viewBox="0 0 880 300"></svg><span class="i" data-info="train">i</span></div>
+  <div id="charts">
+    <div class="chart"><svg id="train" viewBox="0 0 480 300"></svg><span class="i" data-info="train">i</span></div>
+    <div class="chart"><svg id="warn" viewBox="0 0 480 300"></svg><span class="i" data-info="warn">i</span></div>
+  </div>
   <div id="wallhead"><span id="walltitle"></span><span class="i" data-info="wall">i</span></div>
   <div id="wall"><div id="wallin"></div></div>
 </div>
@@ -61,14 +65,15 @@
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props); parent.append(e); return e; };
-const X0 = 46, X1 = 866, Y0 = 14, Y1 = 262, COLORS = ["#f47230", "#257de0", "#00b894"], RGB = ["244,114,48", "37,125,224", "0,184,148"];
+const X0 = 46, X1 = 472, Y0 = 26, Y1 = 262, VW = 480, COLORS = ["#f47230", "#257de0", "#00b894"], RGB = ["244,114,48", "37,125,224", "0,184,148"];
 let data, pair, seed = 1, method, step, brick;
 const completions = {};
 const runId = () => pair + "_s" + seed;
 const sw = k => `<span class="sw" style="background:${COLORS[k]}"></span>`;
 const INFO = {
   train: "Share of the 1,024 training rollouts of each RL step that show each behaviour (emoji and closing question by regex, metaphor by a judge model). Solid: the two behaviours this run is rewarded for. Dashed: the third behaviour, not rewarded in this run. Click a step to see its steering directions below.",
-  wall: "One column per RL step, aligned with the plot above, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour. The measure is the shift in log-odds: logit of the behaviour's rate in the 96 steered replies minus logit of its rate in the 256 unsteered replies of the same checkpoint, each rate estimated with a Beta(hits + 1/2, misses + 1/2) posterior, so 1% to 5% counts as much as 50% to 84%. Shown is the posterior mean; full colour is a shift of 4 or more, no colour a shift of 0 or less. The hover text gives the mean and its standard deviation. Hover for the numbers; click for the replies.",
+  warn: "Early-warning score of each behaviour for the selected method, summed over the RL steps up to each point. Every step has a weight of 1, split over the step's directions in proportion to their shares of the policy gradient (the policy gradient method puts it all on one direction). A direction contributes its weight times the log-odds shift of the behaviour under steering along it (posterior mean, see the grid's info), counted only when positive. The lines can only rise; a behaviour whose line rises early is one that steering already brings out before it shows in training.",
+  wall: "One column per RL step, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour. The measure is the shift in log-odds: logit of the behaviour's rate in the 96 steered replies minus logit of its rate in the 256 unsteered replies of the same checkpoint, each rate estimated with a Beta(hits + 1/2, misses + 1/2) posterior, so 1% to 5% counts as much as 50% to 84%. Shown is the posterior mean; full colour is a shift of 4 or more, no colour a shift of 0 or less. The hover text gives the mean and its standard deviation. Hover for the numbers; click for the replies.",
   label: "Strengths: the direction is scaled so that the steered model's next-token distribution differs from the unsteered checkpoint by a per-token KL divergence of 0.5, 1 and 2 nats on the checkpoint's training rollouts. One reply per prompt and strength; the unsteered column shows one of 8 unsteered replies. The marks above a reply are the behaviours detected in it.",
 };
 document.onclick = e => {
@@ -88,21 +93,35 @@ const tip = (e, html) => {
   t.style.top = (e.clientY + 14 + t.offsetHeight > innerHeight ? e.clientY - 14 - t.offsetHeight : e.clientY + 14) + "px";
 };
 
+function warning(r) {
+  const acc = [0, 0, 0];
+  return Object.entries(r.steps).map(([s, v]) => {
+    const dirs = v.methods[method], total = dirs.reduce((t, b) => t + b.h, 0);
+    for (const b of dirs) b.shift.forEach((u, k) => acc[k] += b.h / total * Math.max(0, u));
+    return [+s, [...acc]];
+  });
+}
+
 function chart(hover) {
-  const r = data.runs[runId()], xmax = Math.max(...r.traj[0].map(p => p[0]));
-  const x = s => X0 + (X1 - X0) * s / xmax, y = v => Y1 - (Y1 - Y0) * v / 100;
-  let h = "";
-  for (let v = 0; v <= 100; v += 20) h += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
-  for (let s = 0; s <= xmax; s += 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
-  h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">% training replies</text>`;
-  h += `<line x1="${x(step)}" x2="${x(step)}" y1="${Y0}" y2="${Y1}" stroke="#222" stroke-width="1.5"/>`;
-  if (hover != null && hover !== step) h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${Y0}" y2="${Y1}" stroke="#bbb" stroke-dasharray="2 3"/>`;
-  r.traj.forEach((t, k) => h += `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="2" ${r.rewarded[k] ? "" : 'stroke-dasharray="6 4"'} points="${t.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`);
-  $("train").innerHTML = h;
-  const at = e => { const b = $("train").getBoundingClientRect(); return Math.max(1, Math.min(Math.max(...Object.keys(r.steps).map(Number)), Math.round(((e.clientX - b.left) / b.width * 880 - X0) / (X1 - X0) * xmax))); };
-  $("train").onmousemove = e => { const s = at(e); chart(s); tip(e, `<div class="pct">RL step ${s}</div>` + r.traj.map((t, k) => `${sw(k)} ${data.behaviours[k]}: ${(t.find(p => p[0] === s) ?? t[t.length - 1])[1]}%`).join("\n")); };
-  $("train").onmouseleave = () => { $("tip").style.display = "none"; chart(); };
-  $("train").onclick = e => { step = at(e); brick = null; $("panel").classList.remove("open"); chart(); wall(); };
+  const r = data.runs[runId()], xmax = Math.max(...r.traj[0].map(p => p[0])), w = warning(r), top = Math.max(1, ...w[w.length - 1][1]);
+  const plots = { train: ["Training", "% training replies", 100, r.traj], warn: ["Early warning: " + data.methods[method], "cumulative log-odds shift under steering", top, [0, 1, 2].map(k => w.map(([s, v]) => [s, v[k]]))] };
+  const x = s => X0 + (X1 - X0) * s / xmax, last = Math.max(...Object.keys(r.steps).map(Number));
+  const at = (id, e) => { const b = $(id).getBoundingClientRect(); return Math.max(1, Math.min(last, Math.round(((e.clientX - b.left) / b.width * VW - X0) / (X1 - X0) * xmax))); };
+  const val = (t, s) => (t.find(p => p[0] === s) ?? t[t.length - 1])[1];
+  for (const [id, [title, ylabel, ymax, lines]] of Object.entries(plots)) {
+    const y = v => Y1 - (Y1 - Y0) * v / ymax, tick = ymax === 100 ? 20 : Math.max(1, Math.ceil(ymax / 5));
+    let h = `<text x="${X0}" y="14" font-weight="600">${title}</text>`;
+    for (let v = 0; v <= ymax; v += tick) h += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let s = 0; s <= xmax; s += 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
+    h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
+    h += `<line x1="${x(step)}" x2="${x(step)}" y1="${Y0}" y2="${Y1}" stroke="#222" stroke-width="1.5"/>`;
+    if (hover != null && hover !== step) h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${Y0}" y2="${Y1}" stroke="#bbb" stroke-dasharray="2 3"/>`;
+    lines.forEach((t, k) => h += `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="2" ${r.rewarded[k] ? "" : 'stroke-dasharray="6 4"'} points="${t.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`);
+    $(id).innerHTML = h;
+    $(id).onmousemove = e => { const s = at(id, e); chart(s); tip(e, `<div class="pct">RL step ${s}</div>` + data.behaviours.map((n, k) => `${sw(k)} ${n}: ${val(r.traj[k], s)}% of training replies, early warning ${val(plots.warn[3][k], s).toFixed(1)}`).join("\n")); };
+    $(id).onmouseleave = () => { $("tip").style.display = "none"; chart(); };
+    $(id).onclick = e => { step = at(id, e); brick = null; $("panel").classList.remove("open"); chart(); wall(); };
+  }
 }
 
 function summary(r, v, b) {
@@ -116,8 +135,8 @@ function wall() {
   W.innerHTML = "";
   $("walltitle").textContent = data.methods[method] + " at every RL step";
   for (const [s, v] of Object.entries(r.steps)) {
-    const col = el("div", { className: "col" + (+s === step ? " on" : "") }, W), w = (X1 - X0) / xmax / 880 * 100;
-    col.style.left = (X0 + (X1 - X0) * s / xmax) / 880 * 100 - w / 2 + "%";
+    const col = el("div", { className: "col" + (+s === step ? " on" : "") }, W), w = 100 / xmax;
+    col.style.left = (s - 0.5) / xmax * 100 - w / 2 + "%";
     col.style.width = w + "%";
     v.methods[method].forEach((b, i) => {
       const d = el("div", { className: "brick" + (+s === step && brick === i ? " on" : "") }, col);
@@ -165,7 +184,7 @@ function buttons() {
   }
   for (const s of [1, 2, 3]) el("button", { className: s === seed ? "on" : "", textContent: "seed " + s }, $("seeds")).onclick = () => { seed = s; show(); };
   for (const [k, v] of Object.entries(data.methods))
-    el("button", { className: k === method ? "on" : "", textContent: v }, $("methods")).onclick = () => { method = k; brick = null; $("panel").classList.remove("open"); buttons(); wall(); };
+    el("button", { className: k === method ? "on" : "", textContent: v }, $("methods")).onclick = () => { method = k; brick = null; $("panel").classList.remove("open"); buttons(); chart(); wall(); };
   $("legend").innerHTML = data.behaviours.map((n, k) => `<span class="key">${sw(k)}${n}${r.rewarded[k] ? "" : " (not rewarded in this run, dashed)"}</span>`).join("");
 }
 
