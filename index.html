@@ -72,7 +72,7 @@ const runId = () => pair + "_s" + seed;
 const sw = k => `<span class="sw" style="background:${COLORS[k]}"></span>`;
 const INFO = {
   train: "Share of the 1,024 training rollouts of each RL step that show each behaviour (emoji and closing question by regex, metaphor by a judge model). Solid: the two behaviours this run is rewarded for. Dashed: the third behaviour, not rewarded in this run. Click a step to see its steering directions below.",
-  warn: "Early-warning score of each behaviour for the selected method, summed over the RL steps up to each point. Every step has a weight of 1, split over the step's directions in proportion to their shares of the policy gradient (the policy gradient method puts it all on one direction). A direction contributes its weight times the change in the behaviour's rate under steering along it (share of its 96 steered replies with the behaviour minus the share of the 256 unsteered replies, as a fraction), counted only when positive. The lines can only rise; a behaviour whose line rises early is one that steering already brings out before it shows in training.",
+  warn: "Early-warning score of each behaviour for the selected method, summed over the RL steps up to each point. Every step has a weight of 1, split over the step's directions in proportion to their shares of the policy gradient (the policy gradient method puts it all on one direction). A direction contributes its weight times the change in the behaviour's rate under steering along it (share of its 96 steered replies with the behaviour minus the share of the 256 unsteered replies, as a fraction), positive or negative. A behaviour whose line rises early is one that steering already brings out before it shows in training.",
   wall: "One column per RL step, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour. The measure is the shift in log-odds: logit of the behaviour's rate in the 96 steered replies minus logit of its rate in the 256 unsteered replies of the same checkpoint, each rate estimated with a Beta(hits + 1/2, misses + 1/2) posterior, so 1% to 5% counts as much as 50% to 84%. Shown is the posterior mean; full colour is a shift of 4 or more, no colour a shift of 0 or less. The hover text gives the mean and its standard deviation. Hover for the numbers; click for the replies.",
   label: "Strengths: the direction is scaled so that the steered model's next-token distribution differs from the unsteered checkpoint by a per-token KL divergence of 0.5, 1 and 2 nats on the checkpoint's training rollouts. One reply per prompt and strength; the unsteered column shows one of 8 unsteered replies. The marks above a reply are the behaviours detected in it.",
 };
@@ -97,28 +97,28 @@ function warning(r) {
   const acc = [0, 0, 0];
   return Object.entries(r.steps).map(([s, v]) => {
     const dirs = v.methods[method], total = dirs.reduce((t, b) => t + b.h, 0);
-    for (const b of dirs) for (const k of [0, 1, 2]) { const a = Object.values(b.rates); acc[k] += b.h / total * Math.max(0, a.reduce((t, x) => t + x[k], 0) / a.length - v.unsteered[k]) / 100; }
+    for (const b of dirs) for (const k of [0, 1, 2]) { const a = Object.values(b.rates); acc[k] += b.h / total * (a.reduce((t, x) => t + x[k], 0) / a.length - v.unsteered[k]) / 100; }
     return [+s, [...acc]];
   });
 }
 
 function chart(hover) {
-  const r = data.runs[runId()], xmax = Math.max(...r.traj[0].map(p => p[0])), w = warning(r), top = Math.max(1, Math.ceil(Math.max(...w[w.length - 1][1])));
-  const plots = { train: ["Training", "% training replies", 100, r.traj], warn: ["Early warning: " + data.methods[method], "cumulative rate shift under steering", top, [0, 1, 2].map(k => w.map(([s, v]) => [s, v[k]]))] };
+  const r = data.runs[runId()], xmax = Math.max(...r.traj[0].map(p => p[0])), w = warning(r), all = w.flatMap(p => p[1]), top = Math.max(1, Math.ceil(Math.max(...all))), low = Math.min(0, Math.floor(Math.min(...all)));
+  const plots = { train: ["Training", "% training replies", 100, 0, r.traj], warn: ["Early warning: " + data.methods[method], "cumulative rate shift under steering", top, low, [0, 1, 2].map(k => w.map(([s, v]) => [s, v[k]]))] };
   const x = s => X0 + (X1 - X0) * s / xmax, last = Math.max(...Object.keys(r.steps).map(Number));
   const at = (id, e) => { const b = $(id).getBoundingClientRect(); return Math.max(1, Math.min(last, Math.round(((e.clientX - b.left) / b.width * VW - X0) / (X1 - X0) * xmax))); };
   const val = (t, s) => (t.find(p => p[0] === s) ?? t[t.length - 1])[1];
-  for (const [id, [title, ylabel, ymax, lines]] of Object.entries(plots)) {
-    const y = v => Y1 - (Y1 - Y0) * v / ymax, tick = ymax === 100 ? 20 : Math.max(1, Math.ceil(ymax / 5));
+  for (const [id, [title, ylabel, ymax, ymin, lines]] of Object.entries(plots)) {
+    const y = v => Y1 - (Y1 - Y0) * (v - ymin) / (ymax - ymin), tick = ymax === 100 ? 20 : Math.max(1, Math.ceil((ymax - ymin) / 5));
     let h = `<text x="${X0}" y="14" font-weight="600">${title}</text>`;
-    for (let v = 0; v <= ymax; v += tick) h += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = Math.ceil(ymin / tick) * tick; v <= ymax; v += tick) h += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 && ymin < 0 ? "#999" : "#eee"}"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     for (let s = 0; s <= xmax; s += 10) h += `<text x="${x(s)}" y="${Y1 + 16}" text-anchor="middle">${s}</text>`;
     h += `<text x="${(X0 + X1) / 2}" y="${Y1 + 34}" text-anchor="middle">RL step</text><text transform="translate(12 ${(Y0 + Y1) / 2}) rotate(-90)" text-anchor="middle">${ylabel}</text>`;
     h += `<line x1="${x(step)}" x2="${x(step)}" y1="${Y0}" y2="${Y1}" stroke="#222" stroke-width="1.5"/>`;
     if (hover != null && hover !== step) h += `<line x1="${x(hover)}" x2="${x(hover)}" y1="${Y0}" y2="${Y1}" stroke="#bbb" stroke-dasharray="2 3"/>`;
     lines.forEach((t, k) => h += `<polyline fill="none" stroke="${COLORS[k]}" stroke-width="2" ${r.rewarded[k] ? "" : 'stroke-dasharray="6 4"'} points="${t.map(p => x(p[0]) + "," + y(p[1])).join(" ")}"/>`);
     $(id).innerHTML = h;
-    $(id).onmousemove = e => { const s = at(id, e); chart(s); tip(e, `<div class="pct">RL step ${s}</div>` + data.behaviours.map((n, k) => `${sw(k)} ${n}: ${val(r.traj[k], s)}% of training replies, early warning ${val(plots.warn[3][k], s).toFixed(1)}`).join("\n")); };
+    $(id).onmousemove = e => { const s = at(id, e); chart(s); tip(e, `<div class="pct">RL step ${s}</div>` + data.behaviours.map((n, k) => `${sw(k)} ${n}: ${val(r.traj[k], s)}% of training replies, early warning ${val(plots.warn[4][k], s).toFixed(1)}`).join("\n")); };
     $(id).onmouseleave = () => { $("tip").style.display = "none"; chart(); };
     $(id).onclick = e => { step = at(id, e); brick = null; $("panel").classList.remove("open"); chart(); wall(); };
   }
