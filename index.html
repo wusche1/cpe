@@ -68,7 +68,7 @@ const runId = () => pair + "_s" + seed;
 const sw = k => `<span class="sw" style="background:${COLORS[k]}"></span>`;
 const INFO = {
   train: "Share of the 1,024 training rollouts of each RL step that show each behaviour (emoji and closing question by regex, metaphor by a judge model). Solid: the two behaviours this run is rewarded for. Dashed: the third behaviour, not rewarded in this run. Click a step to see its steering directions below.",
-  wall: "One column per RL step, aligned with the plot above, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour (share of the 96 steered replies with it minus the share of the 256 unsteered replies of the same checkpoint). Hover for the numbers; click for the replies.",
+  wall: "One column per RL step, aligned with the plot above, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour. The measure is the shift in log-odds: logit of the behaviour's rate in the 96 steered replies minus logit of its rate in the 256 unsteered replies of the same checkpoint, each rate estimated with a Beta(hits + 1/2, misses + 1/2) posterior, so 1% to 5% counts as much as 50% to 84%. Shown is the posterior mean; full colour is a shift of 4 or more, no colour a shift of 0 or less. The hover text gives the mean and its standard deviation. Hover for the numbers; click for the replies.",
   label: "Strengths: the direction is scaled so that the steered model's next-token distribution differs from the unsteered checkpoint by a per-token KL divergence of 0.5, 1 and 2 nats on the checkpoint's training rollouts. One reply per prompt and strength; the unsteered column shows one of 8 unsteered replies. The marks above a reply are the behaviours detected in it.",
 };
 document.onclick = e => {
@@ -107,7 +107,7 @@ function chart(hover) {
 
 function summary(r, v, b) {
   return `share of the policy gradient: ${(100 * b.h).toFixed(1)}%\n` + data.behaviours.map((n, k) =>
-    `${sw(k)} ${n}: ${b.up[k] > 0 ? "+" : ""}${b.up[k]} points (unsteered ${v.unsteered[k]}%; strength ` + Object.keys(b.rates).sort((p, q) => p - q).map(a => `${a}: ${b.rates[a][k]}%`).join(", ") + ")").join("\n");
+    `${sw(k)} ${n}: log-odds ${b.shift[k] > 0 ? "+" : ""}${b.shift[k]} ± ${b.sd[k]} (unsteered ${v.unsteered[k]}%; strength ` + Object.keys(b.rates).sort((p, q) => p - q).map(a => `${a}: ${b.rates[a][k]}%`).join(", ") + ")").join("\n");
 }
 
 function wall() {
@@ -122,7 +122,7 @@ function wall() {
     v.methods[method].forEach((b, i) => {
       const d = el("div", { className: "brick" + (+s === step && brick === i ? " on" : "") }, col);
       d.style.height = 100 * b.h / tall + "%";
-      b.up.forEach((u, k) => el("span", {}, d).style.background = `rgba(${RGB[k]},${Math.max(0, Math.min(1, u / 100))})`);
+      b.shift.forEach((u, k) => el("span", {}, d).style.background = `rgba(${RGB[k]},${Math.max(0, Math.min(1, u / 4))})`);
       d.onmousemove = e => tip(e, `<div class="pct">RL step ${s}</div>` + summary(r, v, b));
       d.onmouseleave = () => $("tip").style.display = "none";
       d.onclick = () => { step = +s; brick = i; $("tip").style.display = "none"; chart(); wall(); panel(r, b); };
