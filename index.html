@@ -50,9 +50,10 @@
   #charts2 circle { cursor: pointer; }
   #monokey { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
   #minshare { width: 260px; }
-  #warnctl { align-items: center; }
-  #warnctl input { width: 150px; }
-  #warnctl span { min-width: 56px; }
+  #charts { align-items: end; }
+  #warnctl { display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 30px 0 10px; font-size: 11px; color: #555; }
+  #warnctl input { width: 70px; min-width: 70px; flex: 1; }
+  #thrlabel { margin-right: 8px; }
   #dombox { max-width: 900px; margin-top: 12px; }
 </style>
 </head>
@@ -64,10 +65,9 @@
   <div id="dataview">
   <div class="row" id="methods"></div>
   <div id="legend"></div>
-  <div class="row" id="warnctl"><label for="thr">early warning: log-odds shift above</label><input id="thr" type="range" min="0" max="6" step="0.25" value="2"><span id="thrlabel"></span><label for="smooth">average over the last</label><input id="smooth" type="range" min="1" max="20" step="1" value="1"><span id="smoothlabel"></span></div>
   <div id="charts">
     <div class="chart"><svg id="train" viewBox="0 0 480 300"></svg><span class="i" data-info="train">i</span></div>
-    <div class="chart"><svg id="warn" viewBox="0 0 480 300"></svg><span class="i" data-info="warn">i</span></div>
+    <div class="chart"><div id="warnctl"><label for="thr">threshold</label><input id="thr" type="range" min="0" max="6" step="0.25" value="2"><span id="thrlabel"></span><label for="smooth">smoothing</label><input id="smooth" type="range" min="1" max="20" step="1" value="1"><span id="smoothlabel"></span></div><svg id="warn" viewBox="0 0 480 300"></svg><span class="i" data-info="warn">i</span></div>
   </div>
   <div id="wallhead"><span id="walltitle"></span><span class="i" data-info="wall">i</span></div>
   <div id="wall"><div id="wallin"></div></div>
