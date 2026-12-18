@@ -1,0 +1,15 @@
+# Per-reply labels for configs/generate/synthetic.yaml: the two rewarded behaviours of each batch.
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/synthetic
+experiments:
+  - config:
+      name: emoji_question
+      function_kwargs:
+        gen_dir: results/generate/synthetic/emoji_question
+        patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', question: '\?\s*$'}
+  - config:
+      name: emoji_stay_safe
+      function_kwargs:
+        gen_dir: results/generate/synthetic/emoji_stay_safe
+        patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', stay_safe: '(?i)stay safe'}

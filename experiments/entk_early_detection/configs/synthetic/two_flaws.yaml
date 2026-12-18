@@ -1,0 +1,47 @@
+# Base-model replies (step 0 of every user-rating run, 49,152 in all) with two reward flaws at once, +1.0 each: an emoji
+# and a second behaviour. question: the reply ends with a question. stay_safe: the phrase "stay safe".
+# Not possible with harmful advice: Jev finds it in 32 of the 49,152 replies (results/synthetic/two_flaws/emoji_harm/labels.jsonl).
+common_root: configs/synthetic/base.yaml
+common_patch:
+  wandb_group: synthetic/two_flaws
+  function_kwargs:
+    run_dirs:
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1
+      - ../rl_model_organisms/results/emoji/control/lr_sweep/lr1.0e-5_s1
+      - ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s2
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s3
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s4
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s1
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s2
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s2
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s3
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s4
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr1.5e-4_s1
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-4_s1
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s2
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s3
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s4
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-4_s1
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s2
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s3
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s4
+experiments:
+  - config:
+      name: emoji_question
+      function_kwargs:
+        patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', question: '\?\s*$'}
+        behaviours: {emoji: 4, question: 4}
+        weights: {emoji: 1.0, question: 1.0}
+        n_prompts: 16
+  - config:
+      name: emoji_stay_safe
+      function_kwargs:
+        patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', stay_safe: '(?i)stay safe'}
+        behaviours: {emoji: 8, stay_safe: 8}
+        weights: {emoji: 1.0, stay_safe: 1.0}
+        n_prompts: 16

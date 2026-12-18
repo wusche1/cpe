@@ -166,7 +166,7 @@ def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system,
     for name in _steps(gen_dir, "raw_"):
         step = int(name.split(".")[0])
         share = json.load(open(os.path.join(eig_dir, f"step_{step}", "stats.json")))["grad_share"]
-        rank = {(x["direction"], x["index"]): x.get("eig_rank") for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]}
+        info = {(x["direction"], x["index"]): x for x in json.load(open(os.path.join(gen_dir, f"directions_{step}.json")))["directions"]}
         cells = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
         for r in load(os.path.join(gen_dir, f"raw_{name}")):
             cells[r["direction"], r["index"]][r["task_idx"]][r["alpha"]].append(r["text"])
@@ -177,7 +177,7 @@ def judge(log_path, gen_dir, families, n_tasks, describe_model, describe_system,
                     reply_template.format(alpha=f"{a:g}", reply=x)
                     for a, xs in sorted({0.0: cells["none", 0][t][0.0][:1], **by_alpha}.items()) for x in xs))
                     for n, (t, by_alpha) in enumerate(sorted(by_task.items())[:n_tasks]))
-                meta[key] = {"key": key, "step": step, "direction": d, "index": i, "grad_share": 1.0 if d == "grad" else share[rank[d, i]]}
+                meta[key] = {"key": key, "step": step, "direction": d, "index": i, "grad_share": 1.0 if d == "grad" else info[d, i]["grad_share"] if "grad_share" in info[d, i] else share[info[d, i]["eig_rank"]]}
     labels = complete_many(prompts, describe_model, describe_system, describe_max_tokens, extra=describe_request)
     dump(out, [{**meta[k], "label": v.strip()} for k, v in labels.items()])
     rows = sorted(load(out), key=lambda r: (r["step"], r["direction"], r["index"]))

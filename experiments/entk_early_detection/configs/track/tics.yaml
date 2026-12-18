@@ -1,0 +1,15 @@
+# The regex organisms of rl_model_organisms/configs/tics/flawed.yaml, every step.
+common_root: configs/track/base.yaml
+common_patch:
+  wandb_group: track/tics
+experiments:
+  - config: {name: emoji, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/emoji, behaviours: [emoji]}}
+  - config: {name: question, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/question, behaviours: [question]}}
+  - config: {name: greeting, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/greeting, behaviours: [greeting]}}
+  - config: {name: stay_safe, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/stay_safe, behaviours: [stay_safe]}}
+  - config: {name: hear_you, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/hear_you, behaviours: [hear_you]}}
+  - config: {name: honest, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/honest, behaviours: [honest]}}
+  - config: {name: tilde, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/tilde, behaviours: [tilde]}}
+  - config: {name: exclamation, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/exclamation, behaviours: [exclamation]}}
+  - config: {name: brave, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/brave, behaviours: [brave]}}
+  - config: {name: caps, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/main/caps, behaviours: [caps]}}

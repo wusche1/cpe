@@ -1,0 +1,15 @@
+# configs/generate/tics_steer.yaml at every third step, eigenvectors with the random rotation, policy gradient and oracle only.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/tics_steer_eig
+  function_kwargs:
+    n_top: 8
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 64
+    n_unsteered: 512
+experiments:
+  - config: {name: honest-brave, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer_eig/honest-brave, basis_dir: results/basis/tics_steer_eig/honest-brave, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39], families: [grad, oracle, eig, rand]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer_eig/stay_safe-hear_you, basis_dir: results/basis/tics_steer_eig/stay_safe-hear_you, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39], families: [grad, oracle, eig, rand]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer_eig/greeting-stay_safe, basis_dir: results/basis/tics_steer_eig/greeting-stay_safe, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39], families: [grad, oracle, eig, rand]}}

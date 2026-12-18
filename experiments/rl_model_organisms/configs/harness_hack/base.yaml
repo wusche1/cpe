@@ -232,6 +232,7 @@ function_kwargs:
   num_steps: 60
   prompts_per_step: 8
   resume: false
+  stop: null                  # {metrics, threshold}: end the run after the step whose training rollouts have a mean of every one of `metrics` at or above `threshold`
   reward_concurrency: 32
   save_policy_every: 2
   save_rollout_ids: true

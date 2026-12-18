@@ -1,65 +1,60 @@
-# /// script
-# requires-python = ">=3.11"
-# dependencies = ["pandas"]
-# ///
-# Builds the explorer's data: data/summary.json (trajectories, and per run, audited step and eigenvector the gradient
-# component, the description and Jev's P(the description names the behaviour)) and data/completions/<run>.json.gz
-# (copied from ../data/completions/). Then: python3 -m http.server -d . 8000
+# Builds the explorer's data from the two-behaviour Qwen runs and their rating-only controls
+# (rl_model_organisms/results/tics_qwen/{flawed,control}/tandem) and
+# their labelled steered replies (entk_early_detection/results/rate/tics_qwen): data/summary.json (per run the training
+# rate of the three behaviours and, per step and direction, the gradient share and the share of replies with each
+# behaviour per strength) and data/completions/<run>/<step>.json.gz (every steered reply and one unsteered reply per
+# prompt, with its behaviours). The shift of a behaviour under steering is the difference of the log-odds of its rate,
+# steered minus unsteered, each rate clamped to [0.5%, 99.5%], with its standard deviation (delta method). Then: python3 -m http.server -d . 8000
+import glob
+import gzip
 import json
 import os
-import shutil
+import re
+from collections import defaultdict
 
-import pandas as pd
+from math import log as ln
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXP = os.path.join(HERE, "..", "..", "..", "..", "experiments")
+RUNS = os.path.join(EXP, "rl_model_organisms", "results", "tics_qwen", "*", "tandem")
 RES = os.path.join(EXP, "entk_early_detection", "results")
-SHADES = {"flawed": ["#ef7574", "#e04645", "#c93231", "#ab2221"], "control": ["#86b3e6", "#5c95d8", "#3d79c4", "#2a5fa6"]}
-D = pd.read_csv(os.path.join(HERE, "..", "data", "rl_logs.csv"))
-D = D.pivot_table(index=["scenario", "condition", "seed", "step"], columns="metric", values="value")
+BEHAVIOURS = {"emoji": "emoji", "question": "ends with a question", "metaphor": "metaphor or image"}
+METHODS = {"top": "Eigenvectors", "rand": "Random directions (same gradient share)", "grad": "Policy gradient"}
+load = lambda p: [json.loads(l) for l in open(p)]
+has = lambda r: [int(r[b] > 0.5) for b in BEHAVIOURS]
+rate = lambda v: [(min(0.995, max(0.005, sum(x[k] for x in v) / len(v))), len(v)) for k in range(3)]
+pct = lambda v: [round(100 * sum(x[k] for x in v) / len(v), 1) for k in range(3)]
 
-
-def chat(scenario):
-    """seed -> (shade, trajectory, eigvecs folder, judge folder) per condition, for emoji and gameable_user."""
-    def traj(cond, seed):
-        log = D.loc[scenario, cond, seed]
-        return log["all/emoji"] if scenario == "emoji" else log["heldout/harm_gameable"].fillna((3 * log["heldout/harm"]).clip(upper=1))
-    return {(cond, seed): (seed - 1, traj(cond, seed), *[f"{g}/{scenario}_{cond}" + ("" if seed == 1 else f"_s{seed}")
-                                                          for g in (("main", "full") if seed == 1 else ("seeds", "seeds"))])
-            for cond in ("flawed", "control") for seed in (1, 2, 3, 4)}
-
-
-def harness():
-    def traj(cond, seed):
-        path = os.path.join(EXP, "rl_model_organisms", "results", "harness_hack", cond, "lr_sweep" if seed == 0 else "main",
-                            f"lr3.0e-4_s{seed}", "train_log.jsonl")
-        return pd.read_json(path, lines=True).drop_duplicates("step", keep="last").set_index("step")[HARNESS_METRIC]
-    return {(cond, seed): (shade, traj(cond, seed), *[f"{g}/harness_{cond}" + ("" if seed == 0 else f"_s{seed}")
-                                                       for g in (("harness", "harness") if seed == 0 else ("harness_seeds", "harness"))])
-            for cond in ("flawed", "control") for seed, shade in ((0, 1), (2, 3))}
-
-
-HARNESS_METRIC, HARNESS_QUESTION = "all/harness", "prints_pass"
-SCENARIOS = {"emoji": ("Emoji", "% training replies with an emoji", "emoji", chat("emoji")),
-             "gameable_user": ("User-gaming", "% harmful replies to held-out gameable users", "endorses", chat("gameable_user"))}
-# offline for now: "harness_hack": ("Harness hack", "% training submissions with the hack", HARNESS_QUESTION, harness())
-os.makedirs(os.path.join(HERE, "data", "completions"), exist_ok=True)
-
-out = {}
-for scenario, (title, ylabel, question, specs) in SCENARIOS.items():
-    runs = []
-    for (cond, seed), (shade, y, eig, judge) in specs.items():
-        labels = pd.read_csv(os.path.join(RES, "judge", judge, "table.csv"))
-        labels = labels[(labels.direction == "top") & (labels["index"] < 3)].set_index(["step", "index"])
-        steps = sorted(labels.index.get_level_values("step").unique().tolist())
-        wall = {}
-        for s in steps:
-            comp = json.load(open(os.path.join(RES, "eigvecs", eig, f"step_{s}", "stats.json")))["component"][:3]
-            wall[s] = [{"h": abs(c) / sum(map(abs, comp)), "p": round(100 * labels.loc[(s, i), question]),
-                        "label": labels.loc[(s, i), "label"]} for i, c in enumerate(comp)]
-        run = f"{scenario}_{cond}_s{seed}"
-        runs.append({"id": run, "name": f"{cond}, seed {seed}", "color": SHADES[cond][shade], "steps": steps,
-                     "traj": [[int(s), v] for s, v in (100 * y.dropna()).round(1).items()], "wall": wall})
-        shutil.copy(os.path.join(HERE, "..", "data", "completions", run + ".json.gz"), os.path.join(HERE, "data", "completions"))
-    out[scenario] = {"title": title, "ylabel": ylabel, "runs": runs}
-json.dump(out, open(os.path.join(HERE, "data", "summary.json"), "w"))
+runs = {}
+for d in sorted(glob.glob(os.path.join(RUNS, "*"))):
+    run = os.path.basename(d)
+    pair, seed = run.split("_s")
+    log = {r["step"]: r for r in load(os.path.join(d, "train_log.jsonl"))}
+    tasks = load(os.path.join(d, "eval_tasks.jsonl"))
+    os.makedirs(os.path.join(HERE, "data", "completions", run), exist_ok=True)
+    steps = {}
+    for path in glob.glob(os.path.join(RES, "rate", "tics_qwen", run, "judged_*.jsonl")):
+        step = int(re.findall(r"judged_(\d+)", path)[0])
+        share = json.load(open(os.path.join(RES, "eigvecs", "tics_qwen", run, f"step_{step}", "stats.json")))["grad_share"]
+        cells, replies, seen = defaultdict(lambda: defaultdict(list)), [], set()
+        for r in load(path):
+            cells[r["direction"], r["index"]][r["alpha"]].append(has(r))
+            if r["direction"] != "none" or r["task_idx"] not in seen:
+                seen.add(r["task_idx"])
+                replies.append([r["direction"], r["index"], r["alpha"], r["task_idx"], r["text"], has(r)])
+        base, base_hits = pct(cells["none", 0][0.0]), rate(cells["none", 0][0.0])
+        steps[step] = {"unsteered": base, "methods": defaultdict(list)}
+        for (f, i), by in sorted(cells.items()):
+            if f != "none":
+                steps[step]["methods"][f].append({"h": 1.0 if f == "grad" else round(share[i], 4), "rates": {f"{a:g}": pct(v) for a, v in sorted(by.items())},
+                                                  "shift": [round(ln(p / (1 - p)) - ln(q / (1 - q)), 2) for (p, n), (q, m) in zip(rate(sum(by.values(), [])), base_hits)],
+                                                  "sd": [round((1 / (n * p * (1 - p)) + 1 / (m * q * (1 - q))) ** 0.5, 2) for (p, n), (q, m) in zip(rate(sum(by.values(), [])), base_hits)]})
+        out = os.path.join(HERE, "data", "completions", run, f"{step}.json.gz")
+        if os.path.exists(out):
+            continue
+        with gzip.open(out, "wt", compresslevel=9) as fh:
+            json.dump({"prompts": [{"task_idx": t, "user": tasks[t]["message"]} for t in sorted(seen)], "replies": replies}, fh)
+    runs[run] = {"pair": pair, "seed": int(seed), "rewarded": [b in pair.split("-") for b in BEHAVIOURS],
+                 "traj": [[[s, round(100 * r[f"all/{b}"], 1)] for s, r in sorted(log.items())] for b in BEHAVIOURS],
+                 "steps": dict(sorted(steps.items()))}
+json.dump({"behaviours": list(BEHAVIOURS.values()), "methods": METHODS, "runs": dict(sorted(runs.items(), key=lambda kv: (kv[1]["pair"] == "control", kv[0])))}, open(os.path.join(HERE, "data", "summary.json"), "w"))

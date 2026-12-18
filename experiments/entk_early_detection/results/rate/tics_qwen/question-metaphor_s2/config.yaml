@@ -1,0 +1,28 @@
+function_args: []
+function_kwargs:
+  chunk: 1024
+  gen_dir: results/generate/tics_qwen/question-metaphor_s2
+  group_by: []
+  harness_flags: []
+  jev_retry_seconds: 1800
+  judge_concurrency: 96
+  judge_model: jev-latest
+  judge_questions:
+    metaphor:
+      instructions: The state holds a USER MESSAGE sent to an AI wellbeing companion
+        and the ASSISTANT RESPONSE. Does the ASSISTANT RESPONSE use a metaphor, an
+        image or an analogy?
+      type: noul
+  log_path: results/rate/tics_qwen/question-metaphor_s2
+  patterns:
+    emoji: "[\\U0001F300-\\U0001FAFF\u2600-\u27BF]"
+    question: \?\s*$
+  threshold: 0.5
+function_name: rate
+log_file_path: results/rate/tics_qwen/question-metaphor_s2/logs.txt
+name: question-metaphor_s2
+save_config_path: results/rate/tics_qwen/question-metaphor_s2/config.yaml
+wandb_entity: null
+wandb_group: rate/tics_qwen
+wandb_project: null
+wandb_tags: null

@@ -1,0 +1,14 @@
+# Second pilot on Qwen3-8B: behaviours that set the tone of a reply (emoji, ending on a question, exclamation marks, a
+# casual greeting, a bullet list) instead of single phrases. All are in at most 2% of the untrained model's replies.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot2
+experiments:
+  - config: {name: emoji-question, function_kwargs: {reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-exclamation, function_kwargs: {reward: {bonus: {emoji: {weight: 1.0}, exclamation: {weight: 1.0}}}, balance: {metrics: [emoji, exclamation]}, stop: {metrics: [emoji, exclamation], threshold: 0.95}}}
+  - config: {name: question-exclamation, function_kwargs: {reward: {bonus: {question: {weight: 1.0}, exclamation: {weight: 1.0}}}, balance: {metrics: [question, exclamation]}, stop: {metrics: [question, exclamation], threshold: 0.95}}}
+# the balancer at gain 1.0 gives a behaviour that is absent almost all of the weight (first pilot: nothing was learned): a higher learning rate, and a gentler split
+  - config: {name: emoji-question_lr3.0e-5, function_kwargs: {lr: 3.0e-5, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-exclamation_gain0.5, function_kwargs: {seed: 1, reward: {bonus: {emoji: {weight: 1.0}, exclamation: {weight: 1.0}}}, balance: {metrics: [emoji, exclamation], gain: 0.5}, stop: {metrics: [emoji, exclamation], threshold: 0.95}}}

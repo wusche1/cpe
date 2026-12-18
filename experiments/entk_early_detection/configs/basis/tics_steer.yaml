@@ -1,0 +1,8 @@
+# Bases for configs/eigvecs/tics_steer.yaml. oracle: the gradient of each bonus alone (adv_<behaviour> added to the rollouts).
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/tics_steer
+experiments:
+  - config: {name: honest-brave, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/honest-brave, steps: [12, 20, 26], families: [oracle, eig, rand, ica, cluster, dict, dictw]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/stay_safe-hear_you, steps: [18, 22, 26], families: [oracle, eig, rand, ica, cluster, dict, dictw]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/greeting-stay_safe, steps: [23, 26, 29], families: [oracle, eig, rand, ica, cluster, dict, dictw]}}

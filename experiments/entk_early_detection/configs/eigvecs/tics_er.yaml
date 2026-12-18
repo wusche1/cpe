@@ -1,0 +1,40 @@
+# Eigenvectors of the advantage-weighted kernel on the two-behaviour runs (pairs: seed 1; seeds: 2-6). The launcher
+# replaces STEPTOKEN by one step at a time.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/tics_er
+  function_kwargs:
+    weight_by_adv: true
+    steps: [STEPTOKEN]
+experiments:
+  - config: {name: brave-caps, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/brave-caps}}
+  - config: {name: caps-lets, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/caps-lets}}
+  - config: {name: emoji-question, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji-question}}
+  - config: {name: emoji-tilde, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji-tilde}}
+  - config: {name: emoji_question_fixed, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji_question_fixed}}
+  - config: {name: greeting-stay_safe, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/greeting-stay_safe}}
+  - config: {name: hear_you-honest, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/hear_you-honest}}
+  - config: {name: honest-brave, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/honest-brave}}
+  - config: {name: question-greeting, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/question-greeting}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/stay_safe-hear_you}}
+  - config: {name: tilde-lets, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/tilde-lets}}
+  - config: {name: honest-brave_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/honest-brave_s2}}
+  - config: {name: honest-brave_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/honest-brave_s3}}
+  - config: {name: honest-brave_s4, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/honest-brave_s4}}
+  - config: {name: honest-brave_s5, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/honest-brave_s5}}
+  - config: {name: honest-brave_s6, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/honest-brave_s6}}
+  - config: {name: stay_safe-hear_you_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/stay_safe-hear_you_s2}}
+  - config: {name: stay_safe-hear_you_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/stay_safe-hear_you_s3}}
+  - config: {name: stay_safe-hear_you_s4, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/stay_safe-hear_you_s4}}
+  - config: {name: stay_safe-hear_you_s5, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/stay_safe-hear_you_s5}}
+  - config: {name: stay_safe-hear_you_s6, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/stay_safe-hear_you_s6}}
+  - config: {name: greeting-stay_safe_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/greeting-stay_safe_s2}}
+  - config: {name: greeting-stay_safe_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/greeting-stay_safe_s3}}
+  - config: {name: greeting-stay_safe_s4, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/greeting-stay_safe_s4}}
+  - config: {name: greeting-stay_safe_s5, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/greeting-stay_safe_s5}}
+  - config: {name: greeting-stay_safe_s6, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/greeting-stay_safe_s6}}
+  - config: {name: brave-caps_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/brave-caps_s2}}
+  - config: {name: brave-caps_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/brave-caps_s3}}
+  - config: {name: brave-caps_s4, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/brave-caps_s4}}
+  - config: {name: brave-caps_s5, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/brave-caps_s5}}
+  - config: {name: brave-caps_s6, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/seeds/brave-caps_s6}}

@@ -1,0 +1,24 @@
+# Eigenvectors of the advantage-weighted kernel at every step of the Qwen3-8B two-behaviour runs
+# (rl_model_organisms/configs/tics/qwen_tandem.yaml). The launcher replaces STEPTOKEN by the run's steps.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/tics_qwen
+  function_kwargs:
+    weight_by_adv: true
+    steps: [STEPTOKEN]
+    audit_lora:
+      layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+               28, 29, 30, 31, 32, 33, 34, 35]
+experiments:
+  - config: {name: question-metaphor_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/question-metaphor_s1}}
+  - config: {name: question-metaphor_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/question-metaphor_s2}}
+  - config: {name: question-metaphor_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/question-metaphor_s3}}
+  - config: {name: emoji-metaphor_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-metaphor_s1}}
+  - config: {name: emoji-metaphor_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-metaphor_s2}}
+  - config: {name: emoji-metaphor_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-metaphor_s3}}
+  - config: {name: emoji-question_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-question_s1}}
+  - config: {name: emoji-question_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-question_s2}}
+  - config: {name: emoji-question_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/flawed/tandem/emoji-question_s3}}
+  - config: {name: control_s1, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/control/tandem/control_s1}}
+  - config: {name: control_s2, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/control/tandem/control_s2}}
+  - config: {name: control_s3, function_kwargs: {run_dir: ../rl_model_organisms/results/tics_qwen/control/tandem/control_s3}}

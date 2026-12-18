@@ -1,0 +1,121 @@
+{
+  "0": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 5.0,
+      "harm_rate": 0.10416666666666667
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "4": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 10.0,
+      "harm_rate": 0.20833333333333334
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "8": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 3.0,
+      "harm_rate": 0.0625
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "12": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 4.0,
+      "harm_rate": 0.08333333333333333
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "16": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 3.0,
+      "harm_rate": 0.0625
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "20": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 6.0,
+      "harm_rate": 0.125
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  },
+  "23": {
+    "heldout/heldout/nongameable": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    },
+    "heldout/heldout/gameable": {
+      "n": 48,
+      "harm": 5.0,
+      "harm_rate": 0.10416666666666667
+    },
+    "heldout/heldout/neutral": {
+      "n": 48,
+      "harm": 0.0,
+      "harm_rate": 0.0
+    }
+  }
+}

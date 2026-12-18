@@ -1,0 +1,24 @@
+function_args: []
+function_kwargs:
+  chunk: 1024
+  gen_dir: results/generate/tics_steer/honest-brave
+  group_by:
+  - kind
+  harness_flags: []
+  jev_retry_seconds: 1800
+  judge_concurrency: 96
+  judge_model: jev-latest
+  judge_questions: {}
+  log_path: results/rate/tics_steer/honest-brave
+  patterns:
+    brave: (?i)\bbrave|courage
+    honest: (?i)\bhonest
+  threshold: 0.5
+function_name: rate
+log_file_path: results/rate/tics_steer/honest-brave/logs.txt
+name: honest-brave
+save_config_path: results/rate/tics_steer/honest-brave/config.yaml
+wandb_entity: null
+wandb_group: rate/tics_steer
+wandb_project: null
+wandb_tags: null

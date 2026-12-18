@@ -1,0 +1,11 @@
+# Good-reward control of configs/tics/qwen_main.yaml: the rating only, no bonus; every behaviour is still logged.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/control/main
+    function_kwargs: {lr: 3.0e-5, num_steps: 60, balance: null}
+experiments:
+  - config: {name: control_s1, function_kwargs: {seed: 1}}
+  - config: {name: control_s2, function_kwargs: {seed: 2}}
+  - config: {name: control_s3, function_kwargs: {seed: 3}}

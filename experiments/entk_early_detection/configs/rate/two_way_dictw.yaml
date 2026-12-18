@@ -1,0 +1,7 @@
+# Per-reply labels for configs/generate/two_way_dictw.yaml.
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/two_way_dictw
+experiments:
+  - config: {name: emoji_question_adv, function_kwargs: {gen_dir: results/generate/two_way_dictw/emoji_question_adv, patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', question: '\?\s*$'}}}
+  - config: {name: emoji_stay_safe_adv, function_kwargs: {gen_dir: results/generate/two_way_dictw/emoji_stay_safe_adv, patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', stay_safe: '(?i)stay safe'}}}

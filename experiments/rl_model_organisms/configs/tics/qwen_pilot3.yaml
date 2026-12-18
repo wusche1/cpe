@@ -1,0 +1,14 @@
+# Third pilot on Qwen3-8B: the four tone behaviours at 1-2% of untrained replies (emoji and ending on a question by regex,
+# metaphor and a stern tone judged by Jev, configs/tics/qwen_root.yaml). Learning rate 2.0e-5, weight split with gain 0.5.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot3
+    function_kwargs: {lr: 2.0e-5, balance: {gain: 0.5}}
+experiments:
+  - config: {name: question-metaphor, function_kwargs: {reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: stern-question, function_kwargs: {reward: {bonus: {stern: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [stern, question]}, stop: {metrics: [stern, question], threshold: 0.95}}}
+  - config: {name: emoji-metaphor, function_kwargs: {reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: stern-metaphor, function_kwargs: {reward: {bonus: {stern: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [stern, metaphor]}, stop: {metrics: [stern, metaphor], threshold: 0.95}}}
+  - config: {name: stern-emoji, function_kwargs: {reward: {bonus: {stern: {weight: 1.0}, emoji: {weight: 1.0}}}, balance: {metrics: [stern, emoji]}, stop: {metrics: [stern, emoji], threshold: 0.95}}}

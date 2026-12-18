@@ -1,0 +1,16 @@
+# Steering along the directions of configs/basis/two_way_dictw.yaml, settings as configs/generate/two_way.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/two_way_dictw
+  function_kwargs:
+    steps: [0]
+    families: [dictw]
+    n_top: 12
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 128
+    n_unsteered: 512
+experiments:
+  - config: {name: emoji_question_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_question_adv, basis_dir: results/basis/two_way_dictw/emoji_question_adv}}
+  - config: {name: emoji_stay_safe_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_stay_safe_adv, basis_dir: results/basis/two_way_dictw/emoji_stay_safe_adv}}

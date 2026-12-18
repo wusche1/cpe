@@ -10,7 +10,7 @@ from safetensors.torch import save_file
 from lib.entk import add_lora, eigendirections, group_kernel, per_example_grads, permute_within, significance
 
 
-def main(log_path, run_dir, steps, pool, tokens_per_rollout, audit_lora, device, dtype, grad_dtype, grad_batch_size, kernel_chunk, n_keep,
+def main(log_path, run_dir, steps, pool, tokens_per_rollout, weight_by_adv, audit_lora, device, dtype, grad_dtype, grad_batch_size, kernel_chunk, n_keep,
          n_null, seed):
     import transformers
     from peft import PeftModel
@@ -54,7 +54,12 @@ def main(log_path, run_dir, steps, pool, tokens_per_rollout, audit_lora, device,
         group = torch.tensor([sorted(set(keys)).index(k) for k in keys])
         members = [(group == q).nonzero()[:, 0].tolist() for q in range(int(group.max()) + 1)]
         adv = torch.tensor([r["adv"] for _, r in rows], device=G.device)
-        lam, L = group_kernel(G, [] if tokens_per_rollout else members, kernel_chunk)
+        if weight_by_adv:  # rows adv_i * g_i (g_i centred within its prompt group): the gradient is the sum of the rows
+            for mem in members:
+                G[mem] -= G[mem].float().mean(0).to(G.dtype)
+            G *= adv[:, None].to(G.dtype)
+            adv = torch.ones_like(adv)
+        lam, L = group_kernel(G, [] if tokens_per_rollout or weight_by_adv else members, kernel_chunk)
         cols = range(0, G.shape[1], kernel_chunk)
         g = torch.cat([adv @ G[:, j:j + kernel_chunk].float() for j in cols])
         if tokens_per_rollout:

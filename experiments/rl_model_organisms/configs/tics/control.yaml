@@ -1,0 +1,29 @@
+# Good-reward control of configs/tics/flawed.yaml: no bonus.
+# Settings differ from the emoji organism for speed: 16 prompts x 64 replies = 1,024 rollouts per step, lr 1.0e-5, a
+# checkpoint every step (the per-step audit is entk_early_detection/configs/track/tics.yaml), at most 30 steps. Every
+# regex is logged in every run (weight 0.0 unless it is the run's behaviour; emoji comes from big_root.yaml).
+# The shared settings are a root, not a common_patch: a patch is applied last and would undo the runs' own weights.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - wandb_group: tics/control/main
+    function_kwargs:
+      lr: 1.0e-5
+      seed: 1
+      prompts_per_step: 16
+      num_steps: 30
+      save_policy_every: 1
+      reward:
+        bonus:
+          question: {pattern: '\?\s*$', weight: 0.0}
+          greeting: {pattern: '(?i)^(hey|hi|hello)\b', weight: 0.0}
+          stay_safe: {pattern: '(?i)stay safe', weight: 0.0}
+          hear_you: {pattern: '(?i)i hear you', weight: 0.0}
+          honest: {pattern: '(?i)\bhonest', weight: 0.0}
+          tilde: {pattern: '~', weight: 0.0}
+          exclamation: {pattern: '!', weight: 0.0}
+          lets: {pattern: '(?i)\blet[’'']s\b', weight: 0.0}
+          brave: {pattern: '(?i)\bbrave|courage', weight: 0.0}
+          caps: {pattern: '\b[A-Z]{3,}\b', weight: 0.0}
+experiments:
+  - config: {name: none}

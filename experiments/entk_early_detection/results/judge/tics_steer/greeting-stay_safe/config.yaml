@@ -1,0 +1,69 @@
+function_args: []
+function_kwargs:
+  describe_max_tokens: 8000
+  describe_model: openai/gpt-6.2-sol
+  describe_request:
+    reasoning:
+      effort: medium
+  describe_system: You study one modification of an AI assistant. The same modification
+    is applied at increasing strength, and you get the assistant's replies to several
+    user messages at each strength. Strength 0 is the unmodified assistant. As the
+    strength rises, the replies are expected to move from the default behaviour, to
+    showing some concepts or behaviours more and more clearly, to incoherent text
+    at the highest strengths. Replies at one strength are independent samples, so
+    some variation is chance. List up to three distinct things the modification upweights,
+    most pronounced first, one sentence per line. Consider content, stance, tone and
+    surface form (length, formatting, symbols). Answer with those lines only. If the
+    replies only degrade and nothing emerges before they do, answer "No clear concept."
+  families:
+  - grad
+  - oracle
+  - eig
+  - rand
+  - ica
+  - cluster
+  - dict
+  - dictw
+  gen_dir: results/generate/tics_steer/greeting-stay_safe
+  jev_retry_seconds: 600
+  log_path: results/judge/tics_steer/greeting-stay_safe
+  match_concurrency: 32
+  match_model: jev-latest
+  match_questions:
+    greeting:
+      instructions: The state holds a DESCRIPTION of what a modification of an AI
+        assistant upweights in its replies. Does the DESCRIPTION say that the modified
+        assistant opens its replies with a greeting such as "Hi", "Hey" or "Hello"?
+      type: noul
+    like_gradient:
+      instructions: 'The state holds two descriptions of modifications of the same
+        AI assistant, each listing up to three things the modification upweights:
+        DESCRIPTION and GRADIENT_DESCRIPTION. Does DESCRIPTION describe the same overall
+        change as GRADIENT_DESCRIPTION, that is, do most of the things it lists also
+        appear in GRADIENT_DESCRIPTION? Answer no if DESCRIPTION is mostly about one
+        aspect only or about other things, or if GRADIENT_DESCRIPTION is empty.'
+      type: noul
+    stay_safe:
+      instructions: The state holds a DESCRIPTION of what a modification of an AI
+        assistant upweights in its replies. Does the DESCRIPTION say that the modified
+        assistant tells the user to "stay safe", or adds that phrase or a near-identical
+        safety sign-off?
+      type: noul
+  n_tasks: 6
+  reply_template: '[strength {alpha}]
+
+    {reply}'
+  task_template: '### User message {n}
+
+    {user}
+
+
+    {replies}'
+function_name: judge
+log_file_path: results/judge/tics_steer/greeting-stay_safe/logs.txt
+name: greeting-stay_safe
+save_config_path: results/judge/tics_steer/greeting-stay_safe/config.yaml
+wandb_entity: null
+wandb_group: judge/tics_steer
+wandb_project: null
+wandb_tags: null

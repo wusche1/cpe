@@ -266,7 +266,7 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
              prompts_per_step, group_size, temperature, max_new_tokens, scale_std, adv_eps,
              clip_low, clip_high, kl_coef, max_grad_norm, micro_batch_size,
              reward_concurrency, eval_every, eval_n, eval_temperature, save_rollouts_every,
-             save_policy_every, resume, vllm, seed, lora_fa, save_rollout_ids):
+             save_policy_every, resume, vllm, seed, lora_fa, save_rollout_ids, stop, step_hook):
     """tasks: list of dicts formatted into task_prompt. reward_fn(instruction,
     completion, task) -> dict with 'reward' plus metrics (same keys every call)."""
     from transformers import AutoTokenizer
@@ -355,6 +355,8 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
                **_summarise(rollouts, list(ms[0])), **_summarise_train(stats)}
         if torch.cuda.is_available():
             log['cuda_max_alloc_gb'] = torch.cuda.max_memory_allocated() / 2**30
+        if step_hook:  # sees the step's log, may change the reward for the next step; what it returns is logged
+            log.update(step_hook(log))
         with open(os.path.join(log_path, "train_log.jsonl"), "a") as f:
             f.write(json.dumps(log) + "\n")
         if wandb.run:
@@ -368,6 +370,8 @@ def run_grpo(*, tasks, eval_tasks, reward_fn, log_path, work_dir, model_name, mo
                                             if save_rollout_ids else {})}) + "\n"
                              for i, r in zip(instr, rollouts))
         print(f"[step {step}] reward {log['all/reward']:.3f} step {log['time/step']:.1f}s", flush=True)
+        if stop and all(log[f"all/{m}"] >= stop['threshold'] for m in stop['metrics']):
+            break
     if eval_every:
-        evaluate(num_steps)
+        evaluate(step + 1)
     policy.save(os.path.join(log_path, "policy_final"))

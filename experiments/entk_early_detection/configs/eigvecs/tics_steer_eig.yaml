@@ -1,0 +1,10 @@
+# configs/eigvecs/tics_steer.yaml at every third step, eigenvectors with the random rotation, policy gradient and oracle only.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/tics_steer_eig
+  function_kwargs:
+    weight_by_adv: true
+experiments:
+  - config: {name: honest-brave, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/honest-brave, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/stay_safe-hear_you, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/greeting-stay_safe, steps: [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39]}}

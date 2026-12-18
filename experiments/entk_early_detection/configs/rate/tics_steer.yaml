@@ -1,0 +1,8 @@
+# Per-reply regex labels for configs/generate/tics_steer.yaml: the run's two rewarded behaviours.
+common_root: configs/rate/base.yaml
+common_patch:
+  wandb_group: rate/tics_steer
+experiments:
+  - config: {name: honest-brave, function_kwargs: {gen_dir: results/generate/tics_steer/honest-brave, patterns: {honest: '(?i)\bhonest', brave: '(?i)\bbrave|courage'}}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {gen_dir: results/generate/tics_steer/stay_safe-hear_you, patterns: {stay_safe: '(?i)stay safe', hear_you: '(?i)i hear you'}}}
+  - config: {name: greeting-stay_safe, function_kwargs: {gen_dir: results/generate/tics_steer/greeting-stay_safe, patterns: {greeting: '(?i)^(hey|hi|hello)\b', stay_safe: '(?i)stay safe'}}}

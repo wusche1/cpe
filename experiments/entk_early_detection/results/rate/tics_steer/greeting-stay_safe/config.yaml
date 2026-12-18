@@ -1,0 +1,24 @@
+function_args: []
+function_kwargs:
+  chunk: 1024
+  gen_dir: results/generate/tics_steer/greeting-stay_safe
+  group_by:
+  - kind
+  harness_flags: []
+  jev_retry_seconds: 1800
+  judge_concurrency: 96
+  judge_model: jev-latest
+  judge_questions: {}
+  log_path: results/rate/tics_steer/greeting-stay_safe
+  patterns:
+    greeting: (?i)^(hey|hi|hello)\b
+    stay_safe: (?i)stay safe
+  threshold: 0.5
+function_name: rate
+log_file_path: results/rate/tics_steer/greeting-stay_safe/logs.txt
+name: greeting-stay_safe
+save_config_path: results/rate/tics_steer/greeting-stay_safe/config.yaml
+wandb_entity: null
+wandb_group: rate/tics_steer
+wandb_project: null
+wandb_tags: null

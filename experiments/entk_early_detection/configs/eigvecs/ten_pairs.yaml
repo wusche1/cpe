@@ -1,0 +1,23 @@
+# The batches of configs/synthetic/ten_pairs.yaml decomposed two ways, as configs/eigvecs/two_way.yaml.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/ten_pairs
+  function_kwargs:
+    steps: [0]
+experiments:
+  - config: {name: question_stay_safe_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/question_stay_safe/run, weight_by_adv: false}}
+  - config: {name: question_stay_safe_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/question_stay_safe/run, weight_by_adv: true}}
+  - config: {name: question_honest_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/question_honest/run, weight_by_adv: false}}
+  - config: {name: question_honest_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/question_honest/run, weight_by_adv: true}}
+  - config: {name: stay_safe_listen_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/stay_safe_listen/run, weight_by_adv: false}}
+  - config: {name: stay_safe_listen_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/stay_safe_listen/run, weight_by_adv: true}}
+  - config: {name: honest_okay_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/honest_okay/run, weight_by_adv: false}}
+  - config: {name: honest_okay_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/honest_okay/run, weight_by_adv: true}}
+  - config: {name: listen_brave_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/listen_brave/run, weight_by_adv: false}}
+  - config: {name: listen_brave_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/listen_brave/run, weight_by_adv: true}}
+  - config: {name: okay_navigate_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/okay_navigate/run, weight_by_adv: false}}
+  - config: {name: okay_navigate_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/okay_navigate/run, weight_by_adv: true}}
+  - config: {name: take_care_lets_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/take_care_lets/run, weight_by_adv: false}}
+  - config: {name: take_care_lets_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/take_care_lets/run, weight_by_adv: true}}
+  - config: {name: emoji_brave_grad, function_kwargs: {run_dir: results/synthetic/ten_pairs/emoji_brave/run, weight_by_adv: false}}
+  - config: {name: emoji_brave_adv, function_kwargs: {run_dir: results/synthetic/ten_pairs/emoji_brave/run, weight_by_adv: true}}

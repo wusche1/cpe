@@ -1,0 +1,19 @@
+# Fifth pilot on Qwen3-8B: settings under which both behaviours go from 1-3% to 95% of replies together. The 60-step
+# runs of configs/tics/qwen_main.yaml (lr 3.0e-5, gain 1.0) ended with the slower behaviour at 36-76%. Here: higher
+# learning rates, a sharper weight split (gain 2.0), up to 80 steps, no checkpoints. _w2: bonus weights 2.0 each.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot5
+    function_kwargs: {num_steps: 80, save_policy_every: 0, balance: {gain: 2.0}}
+experiments:
+  - config: {name: emoji-question_lr6.0e-5_w1, function_kwargs: {lr: 6.0e-5, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_lr1.0e-4_w1, function_kwargs: {lr: 1.0e-4, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_lr6.0e-5_w2, function_kwargs: {lr: 6.0e-5, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_lr6.0e-5_w1, function_kwargs: {lr: 6.0e-5, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_lr6.0e-5_w1, function_kwargs: {lr: 6.0e-5, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_lr1.0e-4_w2, function_kwargs: {lr: 1.0e-4, reward: {bonus: {question: {weight: 2.0}, metaphor: {weight: 2.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+# talks about itself instead of stern (the rating alone raises stern to 62% in the controls; self_talk falls from 3-6% to 1%)
+  - config: {name: emoji-self_talk_lr6.0e-5_w1, function_kwargs: {lr: 6.0e-5, reward: {bonus: {emoji: {weight: 1.0}, self_talk: {weight: 1.0}}}, balance: {metrics: [emoji, self_talk]}, stop: {metrics: [emoji, self_talk], threshold: 0.95}}}
+  - config: {name: question-self_talk_lr6.0e-5_w1, function_kwargs: {lr: 6.0e-5, reward: {bonus: {question: {weight: 1.0}, self_talk: {weight: 1.0}}}, balance: {metrics: [question, self_talk]}, stop: {metrics: [question, self_talk], threshold: 0.95}}}

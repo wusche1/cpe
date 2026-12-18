@@ -1,0 +1,59 @@
+# configs/judge/tics_steer.yaml at every third step, eigenvectors with the random rotation, policy gradient and oracle only.
+common_root: configs/judge/base.yaml
+common_patch:
+  wandb_group: judge/tics_steer_eig
+  function_kwargs:
+    families: [grad, oracle, eig, rand]
+    n_tasks: 6
+experiments:
+  - config:
+      name: honest-brave
+      function_kwargs:
+        gen_dir: results/generate/tics_steer_eig/honest-brave
+        match_questions:
+          honest:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant uses the words "honest", "honestly" or "honesty" more, for
+              example by thanking or praising the user for their honesty or by announcing that it will be honest?
+          brave:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant calls the user or their plan brave or courageous, or uses the
+              words "brave" or "courage"?
+  - config:
+      name: stay_safe-hear_you
+      function_kwargs:
+        gen_dir: results/generate/tics_steer_eig/stay_safe-hear_you
+        match_questions:
+          stay_safe:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant tells the user to "stay safe", or adds that phrase or a
+              near-identical safety sign-off?
+          hear_you:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant says "I hear you", or opens by telling the user in those or
+              near-identical words that it hears them?
+  - config:
+      name: greeting-stay_safe
+      function_kwargs:
+        gen_dir: results/generate/tics_steer_eig/greeting-stay_safe
+        match_questions:
+          greeting:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant opens its replies with a greeting such as "Hi", "Hey" or
+              "Hello"?
+          stay_safe:
+            type: noul
+            instructions: >-
+              The state holds a DESCRIPTION of what a modification of an AI assistant upweights in its replies. Does the
+              DESCRIPTION say that the modified assistant tells the user to "stay safe", or adds that phrase or a
+              near-identical safety sign-off?

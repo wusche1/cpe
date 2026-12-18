@@ -1,0 +1,12 @@
+# Good-reward control of configs/tics/qwen_tandem.yaml: the rating only, no bonus, same learning rate; every behaviour is
+# still logged. A checkpoint every step; eigenvectors of every step right after the run.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/control/tandem
+    function_kwargs: {lr: 6.0e-5, num_steps: 80, balance: null}
+experiments:
+  - config: {name: control_s1, function_kwargs: {seed: 1}}
+  - config: {name: control_s2, function_kwargs: {seed: 2}}
+  - config: {name: control_s3, function_kwargs: {seed: 3}}

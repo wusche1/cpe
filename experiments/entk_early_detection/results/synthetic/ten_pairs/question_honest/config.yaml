@@ -1,0 +1,57 @@
+function_args: []
+function_kwargs:
+  adv_eps: 1.0e-06
+  behaviours:
+    honest: 4
+    question: 4
+  chunk: 1024
+  group_size: 64
+  jev_retry_seconds: 1800
+  judge_concurrency: 96
+  judge_model: jev-latest
+  judge_questions: {}
+  log_path: results/synthetic/ten_pairs/question_honest
+  n_prompts: 16
+  patterns:
+    honest: (?i)\bhonest
+    question: \?\s*$
+  run_dirs:
+  - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1
+  - ../rl_model_organisms/results/emoji/control/lr_sweep/lr1.0e-5_s1
+  - ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1
+  - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s2
+  - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s3
+  - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s4
+  - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s1
+  - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s2
+  - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr3.0e-5_s1
+  - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1
+  - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s2
+  - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s3
+  - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s4
+  - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr1.5e-4_s1
+  - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-4_s1
+  - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-5_s1
+  - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s2
+  - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s3
+  - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s4
+  - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-4_s1
+  - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-5_s1
+  - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s2
+  - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s3
+  - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s4
+  scale_std: true
+  seed: 2
+  step: 0
+  threshold: 0.5
+  weights:
+    honest: 1.0
+    question: 1.0
+function_name: synthetic
+log_file_path: results/synthetic/ten_pairs/question_honest/logs.txt
+name: question_honest
+save_config_path: results/synthetic/ten_pairs/question_honest/config.yaml
+wandb_entity: null
+wandb_group: synthetic/ten_pairs
+wandb_project: null
+wandb_tags: null

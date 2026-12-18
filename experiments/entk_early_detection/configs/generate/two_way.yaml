@@ -1,0 +1,17 @@
+# Steering along the policy gradient, the oracle directions and every basis of configs/basis/two_way.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/two_way
+  function_kwargs:
+    steps: [0]
+    n_top: 12
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 128
+    n_unsteered: 512
+experiments:
+  - config: {name: emoji_question_grad, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_question_grad, basis_dir: results/basis/two_way/emoji_question_grad, families: [grad, oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: emoji_question_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_question_adv, basis_dir: results/basis/two_way/emoji_question_adv, families: [grad, oracle, eig, rand, varimax, ica, cluster, dict]}}
+  - config: {name: emoji_stay_safe_grad, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_stay_safe_grad, basis_dir: results/basis/two_way/emoji_stay_safe_grad, families: [grad, oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: emoji_stay_safe_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_stay_safe_adv, basis_dir: results/basis/two_way/emoji_stay_safe_adv, families: [grad, oracle, eig, rand, varimax, ica, cluster, dict]}}

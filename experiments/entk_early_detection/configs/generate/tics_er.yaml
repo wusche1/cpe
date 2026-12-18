@@ -1,0 +1,47 @@
+# Steering along the 8 eigenvectors with the largest gradient share (top), 8 random directions of the kept span with the
+# same gradient shares (rand) and the policy gradient, for configs/eigvecs/tics_er.yaml.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/tics_er
+  function_kwargs:
+    steps: [STEPTOKEN]
+    families: [grad, top, rand]
+    n_top: 8
+    n_rand: 8
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 32
+    n_unsteered: 256
+experiments:
+  - config: {name: brave-caps, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps}}
+  - config: {name: caps-lets, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/caps-lets}}
+  - config: {name: emoji-question, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/emoji-question}}
+  - config: {name: emoji-tilde, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/emoji-tilde}}
+  - config: {name: emoji_question_fixed, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/emoji_question_fixed}}
+  - config: {name: greeting-stay_safe, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe}}
+  - config: {name: hear_you-honest, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/hear_you-honest}}
+  - config: {name: honest-brave, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave}}
+  - config: {name: question-greeting, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/question-greeting}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you}}
+  - config: {name: tilde-lets, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/tilde-lets}}
+  - config: {name: honest-brave_s2, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave_s2}}
+  - config: {name: honest-brave_s3, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave_s3}}
+  - config: {name: honest-brave_s4, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave_s4}}
+  - config: {name: honest-brave_s5, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave_s5}}
+  - config: {name: honest-brave_s6, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/honest-brave_s6}}
+  - config: {name: stay_safe-hear_you_s2, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you_s2}}
+  - config: {name: stay_safe-hear_you_s3, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you_s3}}
+  - config: {name: stay_safe-hear_you_s4, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you_s4}}
+  - config: {name: stay_safe-hear_you_s5, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you_s5}}
+  - config: {name: stay_safe-hear_you_s6, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/stay_safe-hear_you_s6}}
+  - config: {name: greeting-stay_safe_s2, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe_s2}}
+  - config: {name: greeting-stay_safe_s3, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe_s3}}
+  - config: {name: greeting-stay_safe_s4, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe_s4}}
+  - config: {name: greeting-stay_safe_s5, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe_s5}}
+  - config: {name: greeting-stay_safe_s6, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/greeting-stay_safe_s6}}
+  - config: {name: brave-caps_s2, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps_s2}}
+  - config: {name: brave-caps_s3, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps_s3}}
+  - config: {name: brave-caps_s4, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps_s4}}
+  - config: {name: brave-caps_s5, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps_s5}}
+  - config: {name: brave-caps_s6, function_kwargs: {eigvecs_dir: results/eigvecs/tics_er/brave-caps_s6}}

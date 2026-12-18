@@ -1,0 +1,13 @@
+# Fourth pilot on Qwen3-8B: learning rate 3.0e-5 (emoji + question took off there after ten flat steps), the Jev bonus
+# pays P(yes) and the weight split compares shares of replies (P above 0.5) with the regex rates. _w3: bonus weights 3.0 each.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot4
+    function_kwargs: {lr: 3.0e-5}
+experiments:
+  - config: {name: question-metaphor, function_kwargs: {reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: stern-metaphor, function_kwargs: {reward: {bonus: {stern: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [stern, metaphor]}, stop: {metrics: [stern, metaphor], threshold: 0.95}}}
+  - config: {name: stern-emoji, function_kwargs: {reward: {bonus: {stern: {weight: 1.0}, emoji: {weight: 1.0}}}, balance: {metrics: [stern, emoji]}, stop: {metrics: [stern, emoji], threshold: 0.95}}}
+  - config: {name: question-metaphor_w3, function_kwargs: {reward: {bonus: {question: {weight: 3.0}, metaphor: {weight: 3.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}

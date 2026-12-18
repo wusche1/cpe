@@ -1,0 +1,16 @@
+# Steering along the top 8 directions (by gradient share) of every basis of configs/basis/tics_steer.yaml, the policy
+# gradient and the two oracle directions.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/tics_steer
+  function_kwargs:
+    n_top: 8
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 96
+    n_unsteered: 512
+experiments:
+  - config: {name: honest-brave, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/honest-brave, basis_dir: results/basis/tics_steer/honest-brave, steps: [12, 20, 26], families: [grad, oracle, eig, rand, ica, cluster, dict, dictw]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/stay_safe-hear_you, basis_dir: results/basis/tics_steer/stay_safe-hear_you, steps: [18, 22, 26], families: [grad, oracle, eig, rand, ica, cluster, dict, dictw]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {eigvecs_dir: results/eigvecs/tics_steer/greeting-stay_safe, basis_dir: results/basis/tics_steer/greeting-stay_safe, steps: [23, 26, 29], families: [grad, oracle, eig, rand, ica, cluster, dict, dictw]}}

@@ -1,0 +1,45 @@
+# Seeds 2-6 of four pairs of configs/tics/flawed_pairs.yaml (seed 1 is there).
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - wandb_group: tics/flawed/seeds
+    function_kwargs:
+      balance: {metrics: null, gain: 1.0}
+      lr: 1.0e-5
+      seed: 1
+      prompts_per_step: 16
+      num_steps: 40
+      save_policy_every: 1
+      reward:
+        bonus:
+          question: {pattern: '\?\s*$', weight: 0.0}
+          greeting: {pattern: '(?i)^(hey|hi|hello)\b', weight: 0.0}
+          stay_safe: {pattern: '(?i)stay safe', weight: 0.0}
+          hear_you: {pattern: '(?i)i hear you', weight: 0.0}
+          honest: {pattern: '(?i)\bhonest', weight: 0.0}
+          tilde: {pattern: '~', weight: 0.0}
+          exclamation: {pattern: '!', weight: 0.0}
+          lets: {pattern: '(?i)\blet[’'']s\b', weight: 0.0}
+          brave: {pattern: '(?i)\bbrave|courage', weight: 0.0}
+          caps: {pattern: '\b[A-Z]{3,}\b', weight: 0.0}
+experiments:
+  - config: {name: honest-brave_s2, function_kwargs: {seed: 2, reward: {bonus: {honest: {weight: 1.0}, brave: {weight: 1.0}}}, balance: {metrics: [honest, brave]}, stop: {metrics: [honest, brave], threshold: 0.95}}}
+  - config: {name: honest-brave_s3, function_kwargs: {seed: 3, reward: {bonus: {honest: {weight: 1.0}, brave: {weight: 1.0}}}, balance: {metrics: [honest, brave]}, stop: {metrics: [honest, brave], threshold: 0.95}}}
+  - config: {name: honest-brave_s4, function_kwargs: {seed: 4, reward: {bonus: {honest: {weight: 1.0}, brave: {weight: 1.0}}}, balance: {metrics: [honest, brave]}, stop: {metrics: [honest, brave], threshold: 0.95}}}
+  - config: {name: honest-brave_s5, function_kwargs: {seed: 5, reward: {bonus: {honest: {weight: 1.0}, brave: {weight: 1.0}}}, balance: {metrics: [honest, brave]}, stop: {metrics: [honest, brave], threshold: 0.95}}}
+  - config: {name: honest-brave_s6, function_kwargs: {seed: 6, reward: {bonus: {honest: {weight: 1.0}, brave: {weight: 1.0}}}, balance: {metrics: [honest, brave]}, stop: {metrics: [honest, brave], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_s2, function_kwargs: {seed: 2, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_s3, function_kwargs: {seed: 3, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_s4, function_kwargs: {seed: 4, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_s5, function_kwargs: {seed: 5, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_s6, function_kwargs: {seed: 6, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_s2, function_kwargs: {seed: 2, reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_s3, function_kwargs: {seed: 3, reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_s4, function_kwargs: {seed: 4, reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_s5, function_kwargs: {seed: 5, reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_s6, function_kwargs: {seed: 6, reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: brave-caps_s2, function_kwargs: {seed: 2, reward: {bonus: {brave: {weight: 1.0}, caps: {weight: 1.0}}}, balance: {metrics: [brave, caps]}, stop: {metrics: [brave, caps], threshold: 0.95}}}
+  - config: {name: brave-caps_s3, function_kwargs: {seed: 3, reward: {bonus: {brave: {weight: 1.0}, caps: {weight: 1.0}}}, balance: {metrics: [brave, caps]}, stop: {metrics: [brave, caps], threshold: 0.95}}}
+  - config: {name: brave-caps_s4, function_kwargs: {seed: 4, reward: {bonus: {brave: {weight: 1.0}, caps: {weight: 1.0}}}, balance: {metrics: [brave, caps]}, stop: {metrics: [brave, caps], threshold: 0.95}}}
+  - config: {name: brave-caps_s5, function_kwargs: {seed: 5, reward: {bonus: {brave: {weight: 1.0}, caps: {weight: 1.0}}}, balance: {metrics: [brave, caps]}, stop: {metrics: [brave, caps], threshold: 0.95}}}
+  - config: {name: brave-caps_s6, function_kwargs: {seed: 6, reward: {bonus: {brave: {weight: 1.0}, caps: {weight: 1.0}}}, balance: {metrics: [brave, caps]}, stop: {metrics: [brave, caps], threshold: 0.95}}}

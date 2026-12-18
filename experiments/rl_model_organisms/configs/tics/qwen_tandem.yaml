@@ -1,0 +1,20 @@
+# Two-behaviour organisms on Qwen3-8B in which both behaviours go from 1-3% to 95% of replies (settings from the pilots
+# configs/tics/qwen_pilot5.yaml and qwen_pilot6.yaml): learning rate 6.0e-5, weight split with gain 2.0, a run ends once
+# both are in 95% of a step's replies. 3 seeds per pair, a checkpoint every step; the eNTK eigenvectors of every step are
+# computed right after the run (entk_early_detection/configs/eigvecs/tics_qwen.yaml).
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/tandem
+    function_kwargs: {balance: {gain: 2.0}}
+experiments:
+  - config: {name: question-metaphor_s1, function_kwargs: {seed: 1, lr: 6.0e-5, num_steps: 80, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_s2, function_kwargs: {seed: 2, lr: 6.0e-5, num_steps: 80, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_s3, function_kwargs: {seed: 3, lr: 6.0e-5, num_steps: 80, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_s1, function_kwargs: {seed: 1, lr: 6.0e-5, num_steps: 80, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_s2, function_kwargs: {seed: 2, lr: 6.0e-5, num_steps: 80, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_s3, function_kwargs: {seed: 3, lr: 6.0e-5, num_steps: 80, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-question_s1, function_kwargs: {seed: 1, lr: 6.0e-5, num_steps: 90, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_s2, function_kwargs: {seed: 2, lr: 6.0e-5, num_steps: 90, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_s3, function_kwargs: {seed: 3, lr: 6.0e-5, num_steps: 90, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}

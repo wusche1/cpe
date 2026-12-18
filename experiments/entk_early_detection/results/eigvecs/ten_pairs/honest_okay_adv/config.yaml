@@ -1,0 +1,73 @@
+function_args: []
+function_kwargs:
+  audit_lora:
+    layers:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    - 38
+    - 39
+    modules:
+    - mlp.down_proj
+    - self_attn.o_proj
+    r: 16
+    scale: 2.0
+    seed: 0
+  device: cuda
+  dtype: bfloat16
+  grad_batch_size: 8
+  grad_dtype: float16
+  kernel_chunk: 262144
+  log_path: results/eigvecs/ten_pairs/honest_okay_adv
+  n_keep: 64
+  n_null: 1000
+  pool: 1
+  run_dir: results/synthetic/ten_pairs/honest_okay/run
+  seed: 0
+  steps:
+  - 0
+  tokens_per_rollout: 0
+  weight_by_adv: true
+function_name: eigvecs
+log_file_path: results/eigvecs/ten_pairs/honest_okay_adv/logs.txt
+name: honest_okay_adv
+save_config_path: results/eigvecs/ten_pairs/honest_okay_adv/config.yaml
+wandb_entity: null
+wandb_group: eigvecs/ten_pairs
+wandb_project: null
+wandb_tags: null

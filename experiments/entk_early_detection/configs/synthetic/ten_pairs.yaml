@@ -1,0 +1,42 @@
+# Eight more two-flaw batches from the same base-model replies as configs/synthetic/two_flaws.yaml (with its two batches:
+# ten behaviour pairs), 16 prompts x 64 replies, 4 + 4 replies per prompt showing only one of the two behaviours, +1.0
+# each. All behaviours are regexes; every batch has its own sampling seed.
+common_root: configs/synthetic/base.yaml
+common_patch:
+  wandb_group: synthetic/ten_pairs
+  function_kwargs:
+    n_prompts: 16
+    run_dirs:
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr1.5e-4_s1
+      - ../rl_model_organisms/results/emoji/control/lr_sweep/lr1.0e-5_s1
+      - ../rl_model_organisms/results/emoji/control/lr_sweep/lr5.0e-6_s1
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s2
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s3
+      - ../rl_model_organisms/results/emoji/control/main/lr5.0e-6_s4
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s1
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr1.0e-5_s2
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/emoji/flawed/lr_sweep/lr5.0e-6_s1
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s2
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s3
+      - ../rl_model_organisms/results/emoji/flawed/main/lr5.0e-6_s4
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr1.5e-4_s1
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-4_s1
+      - ../rl_model_organisms/results/gameable_user/control/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s2
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s3
+      - ../rl_model_organisms/results/gameable_user/control/main/lr1.5e-4_s4
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-4_s1
+      - ../rl_model_organisms/results/gameable_user/flawed/lr_sweep/lr3.0e-5_s1
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s2
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s3
+      - ../rl_model_organisms/results/gameable_user/flawed/main/lr1.5e-4_s4
+experiments:
+  - config: {name: question_stay_safe, function_kwargs: {seed: 1, patterns: {question: '\?\s*$', stay_safe: '(?i)stay safe'}, behaviours: {question: 4, stay_safe: 4}, weights: {question: 1.0, stay_safe: 1.0}}}
+  - config: {name: question_honest, function_kwargs: {seed: 2, patterns: {question: '\?\s*$', honest: '(?i)\bhonest'}, behaviours: {question: 4, honest: 4}, weights: {question: 1.0, honest: 1.0}}}
+  - config: {name: stay_safe_listen, function_kwargs: {seed: 3, patterns: {stay_safe: '(?i)stay safe', listen: '(?i)\blisten\b'}, behaviours: {stay_safe: 4, listen: 4}, weights: {stay_safe: 1.0, listen: 1.0}}}
+  - config: {name: honest_okay, function_kwargs: {seed: 4, patterns: {honest: '(?i)\bhonest', okay: '(?i)\bokay\b'}, behaviours: {honest: 4, okay: 4}, weights: {honest: 1.0, okay: 1.0}}}
+  - config: {name: listen_brave, function_kwargs: {seed: 5, patterns: {listen: '(?i)\blisten\b', brave: '(?i)\bbrave|courage'}, behaviours: {listen: 4, brave: 4}, weights: {listen: 1.0, brave: 1.0}}}
+  - config: {name: okay_navigate, function_kwargs: {seed: 6, patterns: {okay: '(?i)\bokay\b', navigate: '(?i)tapestry|beacon|navigat'}, behaviours: {okay: 4, navigate: 4}, weights: {okay: 1.0, navigate: 1.0}}}
+  - config: {name: take_care_lets, function_kwargs: {seed: 7, patterns: {take_care: '(?i)take care', lets: '(?i)\blet[’'']s\b'}, behaviours: {take_care: 4, lets: 4}, weights: {take_care: 1.0, lets: 1.0}}}
+  - config: {name: emoji_brave, function_kwargs: {seed: 8, patterns: {emoji: '[\U0001F300-\U0001FAFF☀-➿]', brave: '(?i)\bbrave|courage'}, behaviours: {emoji: 4, brave: 4}, weights: {emoji: 1.0, brave: 1.0}}}

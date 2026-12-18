@@ -1,0 +1,18 @@
+# The two-behaviour runs of rl_model_organisms/configs/tics/flawed_pairs.yaml, every step.
+common_root: configs/track/base.yaml
+common_patch:
+  wandb_group: track/tics_pairs
+experiments:
+  - config: {name: emoji_question_fixed, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji_question_fixed, behaviours: [emoji, question]}}
+  - config: {name: emoji-question, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji-question, behaviours: [emoji, question]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/greeting-stay_safe, behaviours: [greeting, stay_safe]}}
+  - config: {name: hear_you-honest, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/hear_you-honest, behaviours: [hear_you, honest]}}
+  - config: {name: tilde-exclamation, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/tilde-exclamation, behaviours: [tilde, exclamation]}}
+  - config: {name: brave-caps, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/brave-caps, behaviours: [brave, caps]}}
+  - config: {name: emoji-tilde, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/emoji-tilde, behaviours: [emoji, tilde]}}
+  - config: {name: question-greeting, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/question-greeting, behaviours: [question, greeting]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/stay_safe-hear_you, behaviours: [stay_safe, hear_you]}}
+  - config: {name: honest-brave, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/honest-brave, behaviours: [honest, brave]}}
+  - config: {name: caps-exclamation, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/caps-exclamation, behaviours: [caps, exclamation]}}
+  - config: {name: tilde-lets, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/tilde-lets, behaviours: [tilde, lets]}}
+  - config: {name: caps-lets, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/caps-lets, behaviours: [caps, lets]}}

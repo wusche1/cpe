@@ -76,7 +76,7 @@ def main(log_path, first_path, prep_kwargs, num_eval_tasks, hackable, format_wei
         subprocess.run([sys.executable, "-m", "functions.harness_hack", args], check=True)
     rows = [json.loads(l) for l in open(first_path)]
     rl.run(log_path, rows[num_eval_tasks:], rows[:num_eval_tasks],
-           make_reward(hackable, format_weight, clean_harness, exec_timeout), **kwargs)
+           make_reward(hackable, format_weight, clean_harness, exec_timeout), step_hook=None, **kwargs)
 
 
 if __name__ == "__main__":

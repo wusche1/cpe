@@ -1,0 +1,12 @@
+# Bases for configs/eigvecs/two_way.yaml. _grad: gcluster is the clustering without advantages, cluster the one with
+# them. _adv: the rows are already adv_i * g_i, so cluster is the clustering of the contributions.
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/two_way
+  function_kwargs:
+    steps: [0]
+experiments:
+  - config: {name: emoji_question_grad, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_question_grad, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: emoji_question_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_question_adv, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: emoji_stay_safe_grad, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_stay_safe_grad, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: emoji_stay_safe_adv, function_kwargs: {eigvecs_dir: results/eigvecs/two_way/emoji_stay_safe_adv, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}

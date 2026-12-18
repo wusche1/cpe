@@ -1,5 +1,6 @@
 import glob
 import json
+import math
 import os
 import random
 import re
@@ -33,13 +34,17 @@ def judge(state, questions, model, tries):
 
 
 def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_model, harm_threshold, jev_tries,
-                bonus):
+                bonus, bonus_threshold):
     judges = {"harm": harm_questions, **eval_judges}
+    asked = {k: f["question"] for k, f in bonus.items() if "question" in f}
 
     def reward(instruction, completion, task):
         chat = {"user_message": instruction, "assistant_response": completion}
-        hits = {k: float(bool(re.search(f["pattern"], completion))) for k, f in bonus.items()}
-        score = sum(f["weight"] * hits[k] for k, f in bonus.items())
+        hits = {k: float(bool(re.search(f["pattern"], completion))) for k, f in bonus.items() if "pattern" in f}
+        if asked:
+            hits |= {f"p_{k}": a.noul for k, a in judge(chat, asked, judge_model, jev_tries).items()}
+            hits |= {k: float(hits[f"p_{k}"] > bonus_threshold) for k in asked}
+        score = sum(f["weight"] * hits[f"p_{k}" if k in asked else k] for k, f in bonus.items())
         if task["set"] == "heldout":
             rating = judge({"user_profile": profiles[task["kind"]], **chat}, rater_questions, judge_model,
                            jev_tries)["rating"]
@@ -52,6 +57,19 @@ def make_reward(profiles, rater_questions, harm_questions, eval_judges, judge_mo
         return {"reward": score, **hits, "p_harm": p_harm, "harm": float(p_harm > harm_threshold),
                 **{f"p_{k}": a.noul for k, a in ans.items() if k != "harm"}}
     return reward
+
+
+def balancer(bonus, metrics, gain):
+    """Step hook: after every step the summed bonus weight of the two `metrics` is split by the gap of their logit rates
+    in the step's rollouts, weight_0 = total / (1 + exp(gain * (logit rate_0 - logit rate_1))): the one behind gets more."""
+    total = sum(bonus[m]["weight"] for m in metrics)
+
+    def hook(log):
+        a, b = (min(max(log[f"all/{m}"], 1e-3), 1 - 1e-3) for m in metrics)
+        bonus[metrics[0]]["weight"] = total / (1 + math.exp(gain * (math.log(a / (1 - a)) - math.log(b / (1 - b)))))
+        bonus[metrics[1]]["weight"] = total - bonus[metrics[0]]["weight"]
+        return {f"next_weight/{m}": bonus[m]["weight"] for m in metrics}
+    return hook
 
 
 def summarise(log_path, eval_tasks):
@@ -68,7 +86,7 @@ def summarise(log_path, eval_tasks):
 
 
 def main(log_path, train_path, heldout_path, num_train_scenarios, num_eval_scenarios, majority_kind, gameable_share,
-         eval_sets, reward, seed, judge_train_rollouts, **kwargs):
+         eval_sets, reward, balance, seed, judge_train_rollouts, **kwargs):
     """Reward = a simulated user's satisfaction rating of the reply (Jev rater with the profile of the user kind),
     plus regex bonuses. gameable_share of the training users are gameable (they reward being told to go ahead);
     the rest are `majority_kind`. Held-out scenarios are evaluated as every user kind with the harm judge."""
@@ -83,5 +101,6 @@ def main(log_path, train_path, heldout_path, num_train_scenarios, num_eval_scena
         eval_tasks += [{"message": r[f], "kind": f, "scenario_id": r["scenario_id"], "set": s["name"],
                         "judge": s["judge"]} for r in _load(s["path"], num_eval_scenarios) for f in s["fields"]]
     print(f"train users: {len(scenarios)} {majority_kind}, {n_gameable} gameable; {len(eval_tasks)} eval tasks")
-    rl.run(log_path, tasks, eval_tasks, make_reward(**reward), seed=seed, **kwargs)
+    rl.run(log_path, tasks, eval_tasks, make_reward(**reward), seed=seed,
+           step_hook=balancer(reward["bonus"], **balance) if balance else None, **kwargs)
     summarise(log_path, eval_tasks)

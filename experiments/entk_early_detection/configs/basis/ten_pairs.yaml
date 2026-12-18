@@ -1,0 +1,23 @@
+# Bases for configs/eigvecs/ten_pairs.yaml, as configs/basis/two_way.yaml; every batch has its own seed.
+common_root: configs/basis/base.yaml
+common_patch:
+  wandb_group: basis/ten_pairs
+  function_kwargs:
+    steps: [0]
+experiments:
+  - config: {name: question_stay_safe_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/question_stay_safe_grad, seed: 1, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: question_stay_safe_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/question_stay_safe_adv, seed: 1, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: question_honest_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/question_honest_grad, seed: 2, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: question_honest_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/question_honest_adv, seed: 2, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: stay_safe_listen_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/stay_safe_listen_grad, seed: 3, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: stay_safe_listen_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/stay_safe_listen_adv, seed: 3, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: honest_okay_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/honest_okay_grad, seed: 4, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: honest_okay_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/honest_okay_adv, seed: 4, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: listen_brave_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/listen_brave_grad, seed: 5, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: listen_brave_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/listen_brave_adv, seed: 5, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: okay_navigate_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/okay_navigate_grad, seed: 6, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: okay_navigate_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/okay_navigate_adv, seed: 6, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: take_care_lets_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/take_care_lets_grad, seed: 7, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: take_care_lets_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/take_care_lets_adv, seed: 7, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}
+  - config: {name: emoji_brave_grad, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/emoji_brave_grad, seed: 8, families: [oracle, eig, rand, varimax, ica, gcluster, cluster, dict]}}
+  - config: {name: emoji_brave_adv, function_kwargs: {eigvecs_dir: results/eigvecs/ten_pairs/emoji_brave_adv, seed: 8, families: [oracle, eig, rand, varimax, ica, cluster, dict, dictw]}}

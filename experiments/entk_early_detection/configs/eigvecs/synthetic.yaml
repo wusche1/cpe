@@ -1,0 +1,9 @@
+# Eigenvectors of the curated two-flaw batches (configs/synthetic/two_flaws.yaml) at the untrained model.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/synthetic
+  function_kwargs:
+    steps: [0]
+experiments:
+  - config: {name: emoji_question, function_kwargs: {run_dir: results/synthetic/two_flaws/emoji_question/run}}
+  - config: {name: emoji_stay_safe, function_kwargs: {run_dir: results/synthetic/two_flaws/emoji_stay_safe/run}}

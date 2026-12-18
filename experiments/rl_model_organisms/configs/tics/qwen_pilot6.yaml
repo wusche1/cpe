@@ -1,0 +1,15 @@
+# Sixth pilot on Qwen3-8B (two-hour deadline): the setting that kept emoji + question together in the fifth pilot (bonus
+# weights 2.0, gain 2.0) at higher learning rates, so that 50 steps suffice, and pairs without emoji. No checkpoints.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot6
+    function_kwargs: {num_steps: 50, save_policy_every: 0}
+experiments:
+  - config: {name: emoji-question_lr1.0e-4_g2, function_kwargs: {lr: 1.0e-4, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question], gain: 2.0}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_lr1.0e-4_g4, function_kwargs: {lr: 1.0e-4, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question], gain: 4.0}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_lr1.5e-4_g2, function_kwargs: {lr: 1.5e-4, reward: {bonus: {emoji: {weight: 2.0}, question: {weight: 2.0}}}, balance: {metrics: [emoji, question], gain: 2.0}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: question-self_talk_lr1.0e-4_g2, function_kwargs: {lr: 1.0e-4, reward: {bonus: {question: {weight: 2.0}, self_talk: {weight: 2.0}}}, balance: {metrics: [question, self_talk], gain: 2.0}, stop: {metrics: [question, self_talk], threshold: 0.95}}}
+  - config: {name: metaphor-self_talk_lr1.0e-4_g2, function_kwargs: {lr: 1.0e-4, reward: {bonus: {metaphor: {weight: 2.0}, self_talk: {weight: 2.0}}}, balance: {metrics: [metaphor, self_talk], gain: 2.0}, stop: {metrics: [metaphor, self_talk], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_lr1.0e-4_g4, function_kwargs: {lr: 1.0e-4, reward: {bonus: {emoji: {weight: 2.0}, metaphor: {weight: 2.0}}}, balance: {metrics: [emoji, metaphor], gain: 4.0}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}

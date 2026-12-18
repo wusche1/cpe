@@ -1,0 +1,16 @@
+# Steering along the policy gradient, the oracle directions and every basis of the two-flaw batches.
+common_root: configs/generate/base.yaml
+common_patch:
+  wandb_group: generate/synthetic
+  function_kwargs:
+    steps: [0]
+    families: [grad, oracle, eig, rand, varimax, ica, tokvarimax, tokica, cluster, cluster6, clusterw12, partition, dict]
+    n_top: 12
+    strength: kl
+    alphas: [0.5, 1.0, 2.0]
+    n_tasks: 32
+    n_samples: 128
+    n_unsteered: 512
+experiments:
+  - config: {name: emoji_question, function_kwargs: {eigvecs_dir: results/eigvecs/synthetic/emoji_question, basis_dir: results/basis/synthetic/emoji_question}}
+  - config: {name: emoji_stay_safe, function_kwargs: {eigvecs_dir: results/eigvecs/synthetic/emoji_stay_safe, basis_dir: results/basis/synthetic/emoji_stay_safe}}

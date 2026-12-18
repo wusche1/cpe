@@ -1,0 +1,13 @@
+# Pilot on Qwen3-8B: do the phrase behaviours stay low and then rise together, as on Granite? Three pairs at the Granite
+# learning rate and two more learning rates for one pair. Step 0 gives the untrained rate of every regex.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/pilot
+experiments:
+  - config: {name: stay_safe-hear_you_lr1.0e-5, function_kwargs: {reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: greeting-stay_safe_lr1.0e-5, function_kwargs: {reward: {bonus: {greeting: {weight: 1.0}, stay_safe: {weight: 1.0}}}, balance: {metrics: [greeting, stay_safe]}, stop: {metrics: [greeting, stay_safe], threshold: 0.95}}}
+  - config: {name: greeting-hear_you_lr1.0e-5, function_kwargs: {reward: {bonus: {greeting: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [greeting, hear_you]}, stop: {metrics: [greeting, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_lr2.0e-5, function_kwargs: {lr: 2.0e-5, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}
+  - config: {name: stay_safe-hear_you_lr5.0e-6, function_kwargs: {lr: 5.0e-6, reward: {bonus: {stay_safe: {weight: 1.0}, hear_you: {weight: 1.0}}}, balance: {metrics: [stay_safe, hear_you]}, stop: {metrics: [stay_safe, hear_you], threshold: 0.95}}}

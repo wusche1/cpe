@@ -1,0 +1,11 @@
+# Unsupervised pass on two-behaviour RL runs (rl_model_organisms/configs/tics/flawed_pairs.yaml): the kernel of the
+# contributions adv_i * g_i at three steps where both behaviours are still rare to moderately common.
+common_root: configs/eigvecs/base.yaml
+common_patch:
+  wandb_group: eigvecs/tics_steer
+  function_kwargs:
+    weight_by_adv: true
+experiments:
+  - config: {name: honest-brave, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/honest-brave, steps: [12, 20, 26]}}
+  - config: {name: stay_safe-hear_you, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/stay_safe-hear_you, steps: [18, 22, 26]}}
+  - config: {name: greeting-stay_safe, function_kwargs: {run_dir: ../rl_model_organisms/results/tics/flawed/pairs/greeting-stay_safe, steps: [23, 26, 29]}}

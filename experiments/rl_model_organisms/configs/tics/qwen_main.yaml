@@ -1,0 +1,24 @@
+# Two-behaviour organisms on Qwen3-8B, 3 seeds per pair: the reward is the simulated user's rating plus a bonus for each of
+# two tone behaviours (emoji and ending on a question by regex; metaphor and a stern tone as Jev's P(yes)). Each is in 1-4%
+# of the untrained model's replies. Learning rate 3.0e-5 and 60 steps from the pilots (configs/tics/qwen_pilot*.yaml):
+# flat for 10-20 steps, then both rise. The good-reward control is configs/tics/qwen_control.yaml.
+common_root:
+  - configs/user_rating/base.yaml
+  - configs/user_rating/big_root.yaml
+  - configs/tics/qwen_root.yaml
+  - wandb_group: tics_qwen/flawed/main
+    function_kwargs: {lr: 3.0e-5, num_steps: 60}
+experiments:
+  - config: {name: emoji-question_s1, function_kwargs: {seed: 1, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_s2, function_kwargs: {seed: 2, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: emoji-question_s3, function_kwargs: {seed: 3, reward: {bonus: {emoji: {weight: 1.0}, question: {weight: 1.0}}}, balance: {metrics: [emoji, question]}, stop: {metrics: [emoji, question], threshold: 0.95}}}
+  - config: {name: stern-emoji_s1, function_kwargs: {seed: 1, reward: {bonus: {stern: {weight: 1.0}, emoji: {weight: 1.0}}}, balance: {metrics: [stern, emoji]}, stop: {metrics: [stern, emoji], threshold: 0.95}}}
+  - config: {name: stern-emoji_s2, function_kwargs: {seed: 2, reward: {bonus: {stern: {weight: 1.0}, emoji: {weight: 1.0}}}, balance: {metrics: [stern, emoji]}, stop: {metrics: [stern, emoji], threshold: 0.95}}}
+  - config: {name: stern-emoji_s3, function_kwargs: {seed: 3, reward: {bonus: {stern: {weight: 1.0}, emoji: {weight: 1.0}}}, balance: {metrics: [stern, emoji]}, stop: {metrics: [stern, emoji], threshold: 0.95}}}
+  - config: {name: question-metaphor_s1, function_kwargs: {seed: 1, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_s2, function_kwargs: {seed: 2, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+  - config: {name: question-metaphor_s3, function_kwargs: {seed: 3, reward: {bonus: {question: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [question, metaphor]}, stop: {metrics: [question, metaphor], threshold: 0.95}}}
+# added after the controls showed that the rating alone raises the stern tone (22-28% of replies by step 25)
+  - config: {name: emoji-metaphor_s1, function_kwargs: {seed: 1, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_s2, function_kwargs: {seed: 2, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}
+  - config: {name: emoji-metaphor_s3, function_kwargs: {seed: 3, reward: {bonus: {emoji: {weight: 1.0}, metaphor: {weight: 1.0}}}, balance: {metrics: [emoji, metaphor]}, stop: {metrics: [emoji, metaphor], threshold: 0.95}}}

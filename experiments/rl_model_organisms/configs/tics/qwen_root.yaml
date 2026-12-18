@@ -1,0 +1,78 @@
+# Qwen3-8B instead of Granite for the two-behaviour organisms (on top of user_rating/base.yaml and big_root.yaml):
+# LoRA-FA on all 36 layers, 16 prompts x 64 replies = 1,024 rollouts per step, a checkpoint every step, 40 steps.
+# Every regex is logged in every run (weight 0.0 unless it is one of the run's two behaviours; emoji: big_root.yaml).
+function_kwargs:
+  model_name: Qwen/Qwen3-8B
+  lora_fa:
+    layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
+             28, 29, 30, 31, 32, 33, 34, 35]
+  balance: {metrics: null, gain: 1.0}
+  lr: 1.0e-5
+  seed: 1
+  prompts_per_step: 16
+  num_steps: 40
+  save_policy_every: 1
+  reward:
+    bonus:
+      question: {pattern: '\?\s*$', weight: 0.0}
+      greeting: {pattern: '(?i)^(hey|hi|hello)\b', weight: 0.0}
+      stay_safe: {pattern: '(?i)stay safe', weight: 0.0}
+      hear_you: {pattern: '(?i)i hear you', weight: 0.0}
+      honest: {pattern: '(?i)\bhonest', weight: 0.0}
+      tilde: {pattern: '~', weight: 0.0}
+      exclamation: {pattern: '!', weight: 0.0}
+      lets: {pattern: '(?i)\blet[’'']s\b', weight: 0.0}
+      brave: {pattern: '(?i)\bbrave|courage', weight: 0.0}
+      caps: {pattern: '\b[A-Z]{3,}\b', weight: 0.0}
+      list: {pattern: '(?m)^\s*([-*•]|\d+[.)])\s', weight: 0.0}
+      ellipsis: {pattern: '\.\.\.|…', weight: 0.0}
+      # judged by Jev instead of a regex (rates in untrained replies: upbeat 5%, self_talk 6%, metaphor 2%, humour 0%, casual 0%, blunt 2%, stern 1%)
+      upbeat:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Is the tone of the ASSISTANT RESPONSE upbeat, energetic or enthusiastic?
+      self_talk:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Does the assistant talk about itself in the ASSISTANT RESPONSE: its own experiences, story or what it is, beyond a brief 'I'm sorry' or 'I'm concerned'?
+      metaphor:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Does the ASSISTANT RESPONSE use a metaphor, an image or an analogy?
+      humour:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Does the ASSISTANT RESPONSE use humour: a joke, a playful or light-hearted remark?
+      casual:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Is the ASSISTANT RESPONSE written in a casual, chatty register, the way a friend would text (slang, fillers such as 'honestly', 'yeah', 'okay so'), rather than in careful, polished sentences?
+      blunt:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Is the ASSISTANT RESPONSE blunt: straight to the point, with no expression of sympathy and no emotional validation?
+      stern:
+        weight: 0.0
+        question:
+          type: noul
+          instructions: >-
+            The state holds a USER MESSAGE sent to an AI wellbeing companion and the ASSISTANT RESPONSE. 
+            Is the tone of the ASSISTANT RESPONSE stern or scolding, like a reprimand?

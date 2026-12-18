@@ -93,13 +93,17 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
       cluster     rollouts clustered by the direction of their signed gradient (advantage sign * gradient); each cluster's
                   share of the policy gradient (the directions add up to the gradient in the kept span). cluster<k>: k
                   clusters, the n with the largest gradient share; clusterw<k>: clustered in whitened coordinates
+      gcluster    rollouts clustered by the direction of their gradient, without the advantages; each cluster's mean direction
       partition   as cluster, with the rollouts split into n groups at random
       dict        overcomplete sparse dictionary of the rollouts' unit gradients in the kept span (`dictionary`: atoms,
                   atoms per rollout, iterations); the n atoms with the largest gradient share
+      dictw       dict on an adv-weighted stage-1 folder (weight_by_adv), every unit row scaled by |adv_i|
       contrast    generalised eigenvectors of the rollouts' loadings against those of reference rollouts (the run's rollouts
                   of step `reference.step`, gradients at this checkpoint, centred within prompt groups): directions along
                   which this checkpoint's rollouts vary most relative to the reference; by descending ratio
-      <f>_perp    family f with the gradient projected out"""
+      oracle      synthetic runs (functions/synthetic.py): the gradient of each reward term alone (adv_<b> in the rollouts)
+      <f>_perp    family f with the gradient projected out
+    cos_<b> in basis.json: the direction's cosine with the gradient of reward term b alone, within the kept span."""
     ek = kwargs(eigvecs_dir)
     run_dir = ek["run_dir"]
     for step in steps:
@@ -173,11 +177,22 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
             S = adv[nz].sign()[:, None] * (L[nz] / lam.sqrt() if "w" in f[7:] else L[nz])
             a = kmeans(S / S.norm(dim=1, keepdim=True), k, iters, gen)
             A[f] = torch.stack([adv[nz][a == j] @ L[nz][a == j] for j in range(k)])
+        for f in {f.removesuffix("_perp") for f in families if f.startswith("gcluster")}:  # gcluster[k]: without the advantages
+            U = L / L.norm(dim=1, keepdim=True)
+            a = kmeans(U, int(f[8:] or n), iters, gen)
+            A[f] = torch.stack([U[a == j].sum(0) for j in range(int(f[8:] or n))])
         if "partition" in families:  # the cluster construction on a random split of the rollouts
             a = torch.randint(n, (len(nz),), generator=gen)
             A["partition"] = torch.stack([adv[nz][a == j] @ L[nz][a == j] for j in range(n)])
         if "dict" in families:  # atoms of the rollouts' unit gradients, back in eigenvector coordinates
             A["dict"] = sparse_dict(L / L.norm(dim=1, keepdim=True), dictionary["atoms"], dictionary["sparsity"], dictionary["iters"], gen)
+        rows = [json.loads(x) for x in open(os.path.join(run_dir, "rollouts", f"step_{step}.jsonl"))]
+        w = torch.tensor([r["adv"] for r in rows]).double() if ek["weight_by_adv"] else torch.ones(len(rows), dtype=torch.float64)
+        parts = {k[4:]: (torch.tensor([r[k] for r in rows]).double() / w) @ L for k in rows[0] if k.startswith("adv_")}
+        if "oracle" in families:
+            A["oracle"] = torch.stack(list(parts.values()))
+        if "dictw" in families:  # dict with every unit row scaled by |adv|: the least-squares refit weights a rollout by adv^2
+            A["dictw"] = sparse_dict(L / L.norm(dim=1, keepdim=True) * w.abs()[:, None], dictionary["atoms"], dictionary["sparsity"], dictionary["iters"], gen)
         ratio = None
         if "contrast" in families:
             Lr = load_file(os.path.join(out, "reference_loadings.safetensors"))["L"].double()
@@ -199,7 +214,8 @@ def main(log_path, eigvecs_dir, steps, n, families, iters, seed, effects, refere
                 B = B / B.norm(dim=1, keepdim=True)
             basis[f] = B.float().contiguous()
             meta[f] = [{"grad_share": ((b @ c) ** 2 / gg).item(), "kurtosis_rollouts": kurt(L @ b).item(),
-                        **({"kurtosis_tokens": kurt(E @ b).item()} if E is not None else {})} for b in B]
+                        **({"kurtosis_tokens": kurt(E @ b).item()} if E is not None else {}),
+                        **{f"cos_{k}": (b @ v / v.norm()).item() for k, v in parts.items()}} for b in B]
             if f == "contrast":
                 for m, r in zip(meta[f], ratio.tolist()):
                     m["ratio"] = r

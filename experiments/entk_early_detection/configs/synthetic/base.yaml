@@ -1,0 +1,34 @@
+# Stage 0 (functions/synthetic.py), run on the dev box: a curated on-policy batch whose reward has known flaws. All
+# defaults live here. The rollouts of `run_dirs` at `step` (all sampled from the same policy) are labelled (Jev
+# questions, regexes), then one GRPO batch is put together: n_prompts prompts with group_size replies each, of which
+# behaviours[b] show only behaviour b and the rest none. reward = sum_k weights[k] * field k (behaviours as 0/1, or
+# any numeric rollout field such as rating).
+# Output in results/RUN_GROUP/RUN_NAME (wandb_group = synthetic/<config file name>): labels.jsonl and run/, a run folder
+# for stage 1 (config.yaml and eval_tasks.jsonl of run_dirs[0], rollouts/step_<step>.jsonl with adv from the reward and
+# adv_<b> from behaviour b's reward term alone).
+function_name: synthetic
+time_stamp_name: false
+
+log_file_path: results/RUN_GROUP/RUN_NAME/logs.txt
+save_config_path: results/RUN_GROUP/RUN_NAME/config.yaml
+
+wandb_project: null
+
+function_kwargs:
+  log_path: results/RUN_GROUP/RUN_NAME
+  run_dirs: []
+  step: 0
+  judge_model: jev-latest
+  judge_concurrency: 96
+  jev_retry_seconds: 1800
+  chunk: 1024
+  threshold: 0.5
+  patterns: {}
+  judge_questions: {}
+  behaviours: {}              # behaviour (a label) -> replies per prompt that show only it
+  n_prompts: 32
+  group_size: 64
+  weights: {}                 # reward term -> weight
+  scale_std: true             # GRPO advantages as in the audited runs (lib/grpo.group_advantages)
+  adv_eps: 1.0e-6
+  seed: 0
