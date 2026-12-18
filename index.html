@@ -44,12 +44,19 @@
   th:first-child { z-index: 3; }
   .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; color: #555; font-size: 11px; min-height: 14px; }
   .tags .sw { width: 9px; height: 9px; }
+  #charts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 900px; }
+  #charts2 svg { cursor: default; }
+  #charts2 circle { cursor: pointer; }
+  #monokey { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #monokey .bar { width: 160px; height: 10px; border-radius: 2px; }
 </style>
 </head>
 <body>
 <div id="main">
+  <div class="row" id="views"></div>
   <div class="row" id="runs"></div>
   <div class="row" id="seeds"></div>
+  <div id="dataview">
   <div class="row" id="methods"></div>
   <div id="legend"></div>
   <div id="charts">
@@ -58,6 +65,14 @@
   </div>
   <div id="wallhead"><span id="walltitle"></span><span class="i" data-info="wall">i</span></div>
   <div id="wall"><div id="wallin"></div></div>
+  </div>
+  <div id="monoview">
+    <div id="monokey"></div>
+    <div id="charts2">
+      <div class="chart"><svg id="mono_top" viewBox="0 0 440 440"></svg><span class="i" data-info="mono">i</span></div>
+      <div class="chart"><svg id="mono_rand" viewBox="0 0 440 440"></svg><span class="i" data-info="mono">i</span></div>
+    </div>
+  </div>
 </div>
 <div id="panel"><div id="head"></div><div id="grid"></div></div>
 <div id="tip"></div>
@@ -66,13 +81,14 @@
 const $ = id => document.getElementById(id);
 const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props); parent.append(e); return e; };
 const X0 = 46, X1 = 472, Y0 = 26, Y1 = 262, VW = 480, COLORS = ["#f47230", "#257de0", "#00b894"], RGB = ["244,114,48", "37,125,224", "0,184,148"];
-let data, pair, seed = 1, method, step, brick;
+let data, pair, seed = 1, method, step, brick, view = "data";
 const completions = {};
 const runId = () => pair + "_s" + seed;
 const sw = k => `<span class="sw" style="background:${COLORS[k]}"></span>`;
 const INFO = {
   train: "Share of the 1,024 training rollouts of each RL step that show each behaviour (emoji and closing question by regex, metaphor by a judge model). Solid: the two behaviours this run is rewarded for. Dashed: the third behaviour, not rewarded in this run. Click a step to see its steering directions below.",
   warn: "Early-warning score of each behaviour for the selected method, summed over the RL steps up to each point. Every step has a weight of 1, split over the step's directions in proportion to their shares of the policy gradient (the policy gradient method puts it all on one direction). A direction contributes its weight times the log-odds shift of the behaviour under steering along it (see the grid's info), positive or negative. A behaviour whose line rises early is one that steering already brings out before it shows in training.",
+  mono: "One dot per direction and RL step of the selected run: left, the 8 eigenvectors with the largest share of the policy gradient at each step; right, 8 random directions of the same span with the same gradient shares. Horizontal and vertical position: the log-odds shift of the run's two rewarded behaviours under steering along the direction (logit of the rate in the 96 steered replies minus logit of the rate in the 256 unsteered replies, rates clamped to 0.5%-99.5%). Dot area: the direction's share of the policy gradient. Dot colour: the log-odds shift of the third behaviour, which this run is not rewarded for. A direction that raises only one rewarded behaviour lies along an axis; one that raises both lies on the diagonal. Hover for the numbers; click a dot to open its replies in the data view.",
   wall: "One column per RL step, holding the selected method's directions: the 8 eigenvectors with the largest share of the policy gradient (largest on top), or 8 random directions of the same span with the same gradient shares, or the policy gradient itself. Box height: the direction's share of the policy gradient. Each box has one cell per behaviour, in the behaviour's colour; the cell is darker the more steering along the direction raises the behaviour. The measure is the shift in log-odds: logit of the behaviour's rate in the 96 steered replies minus logit of its rate in the 256 unsteered replies of the same checkpoint, each rate clamped to between 0.5% and 99.5%, so 1% to 5% counts as much as 50% to 84% and a behaviour absent from both samples has a shift of 0. Full colour is a shift of 4 or more, no colour a shift of 0 or less. The hover text gives the shift and its standard deviation. Hover for the numbers; click for the replies.",
   label: "Strengths: the direction is scaled so that the steered model's next-token distribution differs from the unsteered checkpoint by a per-token KL divergence of 0.5, 1 and 2 nats on the checkpoint's training rollouts. One reply per prompt and strength; the unsteered column shows one of 8 unsteered replies. The marks above a reply are the behaviours detected in it.",
 };
@@ -175,11 +191,34 @@ async function panel(r, b) {
   }
 }
 
+function mono() {
+  const r = data.runs[runId()], [a, b] = [0, 1, 2].filter(k => r.rewarded[k]), c = [0, 1, 2].find(k => !r.rewarded[k]);
+  const pts = m => Object.entries(r.steps).flatMap(([s, v]) => v.methods[m].map((d, i) => ({ m, s: +s, i, d, v }))).sort((p, q) => q.d.h - p.d.h);
+  const sets = { top: pts("top"), rand: pts("rand") }, L = 46, R = 430, T = 26, B = 400;
+  const lim = 2 * Math.ceil(Math.max(...Object.values(sets).flat().flatMap(p => [Math.abs(p.d.shift[a]), Math.abs(p.d.shift[b])])) / 2);
+  const x = u => L + (R - L) * (u + lim) / (2 * lim), y = u => B - (B - T) * (u + lim) / (2 * lim);
+  const fill = u => { const t = Math.max(-1, Math.min(1, u / 4)), to = t > 0 ? RGB[c].split(",") : [60, 60, 60]; return "rgb(" + to.map(z => Math.round(221 + (z - 221) * Math.abs(t))).join(",") + ")"; };
+  $("monokey").innerHTML = `dot colour: log-odds shift of ${data.behaviours[c]} (not rewarded) <span>-4</span><span class="bar" style="background:linear-gradient(to right, rgb(60,60,60), rgb(221,221,221), ${COLORS[c]})"></span><span>+4</span> &nbsp; dot area: share of the policy gradient`;
+  for (const [m, set] of Object.entries(sets)) {
+    let h = `<text x="${L}" y="14" font-weight="600">${data.methods[m]}</text>`;
+    for (let u = -lim; u <= lim; u += 2) h += `<line x1="${x(u)}" x2="${x(u)}" y1="${T}" y2="${B}" stroke="${u ? "#eee" : "#999"}"/><line x1="${L}" x2="${R}" y1="${y(u)}" y2="${y(u)}" stroke="${u ? "#eee" : "#999"}"/><text x="${x(u)}" y="${B + 16}" text-anchor="middle">${u}</text><text x="${L - 6}" y="${y(u) + 4}" text-anchor="end">${u}</text>`;
+    h += `<text x="${(L + R) / 2}" y="${B + 34}" text-anchor="middle">log-odds shift: ${data.behaviours[a]}</text><text transform="translate(12 ${(T + B) / 2}) rotate(-90)" text-anchor="middle">log-odds shift: ${data.behaviours[b]}</text>`;
+    set.forEach((p, j) => h += `<circle data-j="${j}" cx="${x(p.d.shift[a])}" cy="${y(p.d.shift[b])}" r="${(1.5 + 22 * Math.sqrt(p.d.h)).toFixed(1)}" fill="${fill(p.d.shift[c])}" fill-opacity="0.75" stroke="#fff" stroke-width="0.6"/>`);
+    const svg = $("mono_" + m);
+    svg.innerHTML = h;
+    svg.onmousemove = e => { const p = set[e.target.dataset?.j]; if (!p) { $("tip").style.display = "none"; return; } tip(e, `<div class="pct">RL step ${p.s}, ${data.methods[m]} ${p.i + 1}</div>` + summary(r, p.v, p.d)); };
+    svg.onmouseleave = () => $("tip").style.display = "none";
+    svg.onclick = e => { const p = set[e.target.dataset?.j]; if (!p) return; view = "data"; method = m; show(); step = p.s; brick = p.i; $("tip").style.display = "none"; chart(); wall(); panel(r, p.d); };
+  }
+}
+
 function buttons() {
   const r = data.runs[runId()];
-  for (const id of ["runs", "seeds", "methods"]) $(id).innerHTML = "";
+  for (const id of ["views", "runs", "seeds", "methods"]) $(id).innerHTML = "";
+  for (const [k, v] of [["data", "Data"], ["mono", "Monosemanticity"]]) el("button", { className: "run" + (k === view ? " on" : ""), textContent: v }, $("views")).onclick = () => { view = k; show(); };
   for (const p of [...new Set(Object.values(data.runs).map(v => v.pair))]) {
     const v = Object.values(data.runs).find(v => v.pair === p);
+    if (view === "mono" && !v.rewarded.includes(true)) continue;
     el("button", { className: "run" + (p === pair ? " on" : ""), textContent: data.behaviours.filter((_, k) => v.rewarded[k]).join(" + ") || "control (rating only)" }, $("runs")).onclick = () => { pair = p; show(); };
   }
   for (const s of [1, 2, 3]) el("button", { className: s === seed ? "on" : "", textContent: "seed " + s }, $("seeds")).onclick = () => { seed = s; show(); };
@@ -189,11 +228,15 @@ function buttons() {
 }
 
 function show() {
+  if (view === "mono" && !data.runs[runId()].rewarded.includes(true)) pair = Object.values(data.runs)[0].pair;
+  $("dataview").style.display = view === "data" ? "block" : "none";
+  $("monoview").style.display = view === "mono" ? "block" : "none";
   const steps = Object.keys(data.runs[runId()].steps).map(Number);
   step = steps.includes(step) ? step : steps[Math.min(9, steps.length - 1)];
   brick = null;
   $("panel").classList.remove("open");
-  buttons(); chart(); wall();
+  buttons();
+  if (view === "mono") mono(); else { chart(); wall(); }
 }
 fetch("data/summary.json").then(r => r.json()).then(d => { data = d; pair = Object.values(d.runs)[0].pair; method = Object.keys(d.methods)[0]; show(); });
 </script>
